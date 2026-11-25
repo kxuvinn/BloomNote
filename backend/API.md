@@ -14,8 +14,14 @@
 
 ## 기본 호출 예시 (React Native / Expo)
 
+프론트 프로젝트의 `.env`에 서버 주소를 넣습니다(끝에 `/` 없이). 바꾼 뒤에는 `npx expo start`를 다시 실행하세요.
+
+```
+EXPO_PUBLIC_API_URL=https://bloomnote-api-smu1-d2bbcxf3cfeqa6gk.koreacentral-01.azurewebsites.net
+```
+
 ```ts
-const BASE = "https://bloomnote-api-smu1-d2bbcxf3cfeqa6gk.koreacentral-01.azurewebsites.net";
+const BASE = process.env.EXPO_PUBLIC_API_URL;
 
 async function api(path: string, userId: string, init: RequestInit = {}) {
   const res = await fetch(BASE + path, {
@@ -43,7 +49,31 @@ form.append("flower_ids", "tulip");
 api("/bouquets", userId, { method: "POST", body: form });
 ```
 
-사진은 **jpg/png만, 10MB 이하**입니다. (예시 코드는 앱에서 실행해 확인하지 않았습니다.)
+사진은 **jpg/png만, 10MB 이하**입니다. 아이폰의 HEIC 사진은 jpg로 변환해서 보내야 합니다.
+
+### 사용자 ID 만들기와 QR 스캔
+
+```ts
+import * as Crypto from "expo-crypto";
+import * as SecureStore from "expo-secure-store";
+
+export async function getUserId() {
+  let id = await SecureStore.getItemAsync("userId");
+  if (!id) {
+    id = Crypto.randomUUID();
+    await SecureStore.setItemAsync("userId", id);
+  }
+  return id;
+}
+
+// expo-camera의 onBarcodeScanned에서 받은 data(QR 주소)로 카드 조회
+const token = data.split("/cards/")[1];
+const card = await api(`/cards/${token}`, await getUserId());
+```
+
+이미지는 `<Image source={{ uri: BASE + card.photo_url }} />`처럼 씁니다(`photo_url`이 `/`로 시작할 때).
+
+(예시 코드는 앱에서 실행해 확인하지 않았습니다.)
 
 ## 엔드포인트
 
