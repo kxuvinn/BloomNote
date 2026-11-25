@@ -11,6 +11,10 @@ def _env(name: str, default: str = "") -> str:
 
 USE_MOCK = _env("USE_MOCK", "true").lower() != "false"
 DATABASE_URL = _env("DATABASE_URL", "sqlite:///./bloomnote.db")
+# Azure Portal에서 복사한 postgresql:// 주소도 psycopg 드라이버로 연결되게 한다
+for _prefix in ("postgresql://", "postgres://"):
+    if DATABASE_URL.startswith(_prefix):
+        DATABASE_URL = "postgresql+psycopg://" + DATABASE_URL[len(_prefix):]
 QR_BASE_URL = _env("QR_BASE_URL", "http://localhost:8000/cards").rstrip("/")
 UPLOAD_DIR = _env("UPLOAD_DIR", "uploads")
 STORAGE_CONNECTION_STRING = _env("AZURE_STORAGE_CONNECTION_STRING")

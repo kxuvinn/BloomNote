@@ -1,9 +1,9 @@
-"""Azure SQL용 CREATE TABLE 스크립트(sql/schema.sql)를 models.py에서 생성한다.
+"""PostgreSQL용 CREATE TABLE 스크립트(sql/schema.sql)를 models.py에서 생성한다.
 python -m scripts.make_schema
 """
 from pathlib import Path
 
-from sqlalchemy.dialects import mssql
+from sqlalchemy.dialects import postgresql
 from sqlalchemy.schema import CreateIndex, CreateTable
 
 from app import models  # noqa: F401
@@ -11,9 +11,7 @@ from app.db import Base
 
 
 def main() -> None:
-    dialect = mssql.dialect()
-    dialect.server_version_info = (16,)  # JSON/NVARCHAR(max)를 최신 문법으로
-    dialect.deprecate_large_types = True
+    dialect = postgresql.dialect()
     statements = []
     for table in Base.metadata.sorted_tables:
         statements.append(str(CreateTable(table).compile(dialect=dialect)).strip())

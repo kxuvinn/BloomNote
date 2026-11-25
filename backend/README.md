@@ -1,6 +1,6 @@
 # BloomNote 백엔드 + DB
 
-FastAPI + Azure SQL. 로그인 없이 `X-User-Id`(UUID) 헤더로 사용자를 구분합니다.
+FastAPI + Azure Database for PostgreSQL. 로그인 없이 `X-User-Id`(UUID) 헤더로 사용자를 구분합니다.
 
 ## 로컬 실행 (PowerShell)
 
@@ -45,12 +45,15 @@ API 문서: http://localhost:8000/docs
 
 > 선행 조건: 리소스 그룹의 **읽기 전용 잠금**이 풀려 있어야 리소스를 만들 수 있습니다.
 
-1. Web App 생성: Linux, Python 3.12, **Free F1**
-2. SQL Database 생성: **Free 오퍼** 적용 확인 (Managed Instance 아님)
-3. SQL 서버 > 네트워킹: "Azure 서비스 및 리소스의 액세스 허용" 켜기
+1. Web App 생성: Linux, Python 3.12, **Free F1** (할당량 오류가 나면 지역 변경)
+2. **Azure Database for PostgreSQL 유연한 서버** 생성 (유료)
+   - 워크로드 유형 개발/테스트, 컴퓨팅 **Burstable B1ms**, 스토리지 32GB, 고가용성 사용 안 함
+   - 인증은 PostgreSQL 인증, 데이터베이스는 `bloomnote` 생성
+3. 서버 > 네트워킹: 공용 액세스, "Azure 서비스에서 이 서버에 액세스하도록 허용" 켜기
 4. Web App > 환경 변수
    - `USE_MOCK=true`
-   - `DATABASE_URL=mssql+pymssql://<user>:<password>@<server>.database.windows.net:1433/<db>`
+   - `DATABASE_URL=postgresql://<user>:<password>@<server>.postgres.database.azure.com:5432/bloomnote?sslmode=require`
+     (비밀번호의 `@ : / # ?`는 URL 인코딩)
    - `SCM_DO_BUILD_DURING_DEPLOYMENT=true`
    - `UPLOAD_DIR=/home/uploads` (재배포해도 사진 유지)
    - `QR_BASE_URL=https://<앱주소>/cards`
@@ -66,6 +69,9 @@ API 문서: http://localhost:8000/docs
 
 테이블과 초기 꽃 5종(데이지·민들레·장미·해바라기·튤립)은 앱이 시작할 때 자동 생성됩니다. 직접 만들려면 `sql/schema.sql`을 사용하세요.
 이미 만들어진 테이블의 컬럼 변경은 자동 반영되지 않습니다.
+
+비용: PostgreSQL 서버는 켜져 있는 동안 과금됩니다. 안 쓸 때는 **중지**하세요(컴퓨팅 요금만 멈추고 스토리지는 계속 과금,
+7일 뒤 자동으로 다시 시작). 프로젝트가 끝나면 서버를 삭제하세요.
 
 ## API
 

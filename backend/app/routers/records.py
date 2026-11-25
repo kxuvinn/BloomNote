@@ -54,7 +54,7 @@ def list_records(q: str | None = None, sort: Literal["latest", "oldest"] = "late
     query = select(FlowerRecord).where(FlowerRecord.user_id == user.user_id)
     if q:
         query = query.where(or_(*(
-            column.contains(q, autoescape=True)
+            column.icontains(q, autoescape=True)  # PostgreSQL LIKE는 대소문자를 구분
             for column in (FlowerRecord.title, FlowerRecord.giver_name,
                            FlowerRecord.reason, FlowerRecord.memo)
         )))

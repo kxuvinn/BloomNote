@@ -1,7 +1,7 @@
 """기능명세서 7번의 11개 테이블 + Shops.
 
-한글 저장을 위해 문자열은 모두 Unicode(NVARCHAR)를 쓴다.
-Azure SQL은 다중 cascade 경로를 허용하지 않아 삭제 전파는 ORM에서 처리한다.
+테이블 이름에 대문자가 있어 psql에서 직접 조회할 때는 "Users"처럼 따옴표가 필요하다.
+삭제 전파는 DB가 아니라 ORM에서 처리한다.
 """
 import uuid
 from datetime import date, datetime, timezone

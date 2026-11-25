@@ -1,3 +1,3 @@
 # flower
 
-- [backend](backend/README.md): FastAPI + Azure SQL
+- [backend](backend/README.md): FastAPI + PostgreSQL
