@@ -1,4 +1,6 @@
-import { Image, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+
+import { BouquetArt } from './flower-art';
 
 type Props = {
   subtitle?: string;
@@ -10,11 +12,7 @@ type Props = {
 export function BrandLogo({ subtitle, size = 140 }: Props) {
   return (
     <View className="items-center">
-      <Image
-        source={require('@/assets/images/bouquet.png')}
-        style={{ width: size, height: size * (153 / 140) }}
-        resizeMode="contain"
-      />
+      <BouquetArt width={size} />
       <Text className="mt-1 text-[32px] font-bold leading-[44px] tracking-tight text-ink">BloomNote</Text>
       {subtitle ? <Text className="mt-1 text-body text-muted">{subtitle}</Text> : null}
     </View>

@@ -1,19 +1,80 @@
 // 화면에서는 이 파일의 함수만 가져다 쓰기: import { getFlowers } from '@/api';
 // 새 API가 필요하면 여기에 함수 하나씩 추가 (노션 "API 연동 안내사항" 참고)
-import { api } from './client';
-import type { Flower, FlowerRecord, ListResponse } from './types';
+import { api, ApiError } from './client';
+import type {
+  Bouquet,
+  Card,
+  ChatAnswer,
+  Flower,
+  FlowerRecord,
+  ListResponse,
+  QrIssue,
+  RecordImage,
+  RecordInput,
+  Shop,
+  ShopInput,
+} from './types';
 
 export { ApiError, API_URL, toAbsoluteUrl } from './client';
 export type * from './types';
+
+/** 폰 사진을 FormData에 넣을 수 있는 모양으로 (서버는 jpg/png만 받음) */
+export type LocalPhoto = { uri: string; mimeType?: string };
+
+function appendPhoto(form: FormData, field: string, photo: LocalPhoto) {
+  const type = photo.mimeType === 'image/png' ? 'image/png' : 'image/jpeg';
+  // React Native의 FormData는 { uri, name, type } 객체를 파일로 보낸다
+  form.append(field, { uri: photo.uri, name: type === 'image/png' ? 'photo.png' : 'photo.jpg', type } as never);
+}
 
 // ── 꽃 도감 (헤더 없이도 됨) ──
 export const getFlowers = (q?: string) => api<ListResponse<Flower>>('/flowers', { query: { q } });
 export const getFlower = (flowerId: string) => api<Flower>(`/flowers/${flowerId}`);
 
+// ── 플라워 카드 (QR) ──
+export const getCard = (accessToken: string) => api<Card>(`/cards/${accessToken}`);
+/** QR 이미지 주소 (Image에 바로 쓰기) */
+export const cardQrPath = (accessToken: string) => `/cards/${accessToken}/qr.png`;
+
 // ── 수령자: 내 꽃다발 기록 ──
 export const getRecords = (opts: { q?: string; sort?: 'latest' | 'oldest' } = {}) =>
   api<ListResponse<FlowerRecord>>('/records', { query: opts });
 export const getRecord = (recordId: string) => api<FlowerRecord>(`/records/${recordId}`);
+export const createRecord = (body: RecordInput) => api<FlowerRecord>('/records', { method: 'POST', body });
+export const deleteRecord = (recordId: string) => api<null>(`/records/${recordId}`, { method: 'DELETE' });
+export const addRecordImage = (recordId: string, photo: LocalPhoto) => {
+  const form = new FormData();
+  appendPhoto(form, 'image', photo);
+  return api<RecordImage>(`/records/${recordId}/images`, { method: 'POST', body: form });
+};
+
+// ── AI ──
+export const chat = (body: { message: string; record_id?: string; flower_ids?: string[] }) =>
+  api<ChatAnswer>('/chat', { method: 'POST', body });
+
+// ── 사장님: 매장 ──
+/** 내 매장. 등록 안 했으면 null (서버는 404) */
+export const getMyShop = async (): Promise<Shop | null> => {
+  try {
+    return await api<Shop>('/shops/me');
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 404) return null;
+    throw e;
+  }
+};
+export const registerShop = (body: ShopInput) => api<Shop>('/shops', { method: 'POST', body });
+
+// ── 사장님: 꽃다발 등록 → 승인 → QR 발급 ──
+export const getBouquets = () => api<ListResponse<Bouquet>>('/bouquets');
+export const createBouquet = (photo: LocalPhoto, flowerIds: string[]) => {
+  const form = new FormData();
+  appendPhoto(form, 'photo', photo);
+  flowerIds.forEach((id) => form.append('flower_ids', id));
+  return api<Bouquet>('/bouquets', { method: 'POST', body: form });
+};
+export const approveBouquet = (bouquetId: string) =>
+  api<Bouquet>(`/bouquets/${bouquetId}/approve`, { method: 'POST' });
+export const issueQr = (bouquetId: string) => api<QrIssue>(`/bouquets/${bouquetId}/qr`, { method: 'POST' });
 
 // ── 서버 상태 확인 ──
 export const getHealth = () => api<{ status: string; use_mock: boolean }>('/health');

@@ -14,7 +14,7 @@ type Props = {
  */
 export function Placeholder({ figma, todo }: Props) {
   return (
-    <View className="mx-6 mt-4 gap-3 rounded-2xl border border-dashed border-line bg-cream-soft p-5">
+    <View className="mx-6 mt-4 gap-3 rounded-2xl border border-dashed border-line bg-gold-soft p-5">
       <View className="flex-row items-center gap-2">
         <Ionicons name="construct-outline" size={18} color="#D9475C" />
         <Text className="text-subtitle font-bold text-ink">UI 확정 전</Text>

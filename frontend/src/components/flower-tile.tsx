@@ -1,41 +1,63 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, Text, View } from 'react-native';
 
 import type { Flower } from '@/api';
+import { dots } from '@/lib/format';
 
-// 꽃 사진/일러스트가 정해지기 전까지 쓰는 임시 이모지·배경색
-const LOOK: Record<string, { emoji: string; bg: string }> = {
-  tulip: { emoji: '🌷', bg: 'bg-primary-soft' },
-  daisy: { emoji: '🌼', bg: 'bg-cream-soft' },
-  rose: { emoji: '🌹', bg: 'bg-mint-soft' },
-  sunflower: { emoji: '🌻', bg: 'bg-cream-soft' },
-  dandelion: { emoji: '🌾', bg: 'bg-mint-soft' },
-};
+import { FlowerArt, flowerBg } from './flower-art';
 
-type Props = {
+type TileProps = {
   flower: Flower;
   onPress?: () => void;
   className?: string;
 };
 
-/** 홈 "꽃 도감"의 꽃 카드 한 칸: 그림 + 이름 + 꽃말 */
-export function FlowerTile({ flower, onPress, className = '' }: Props) {
-  const look = LOOK[flower.flower_id] ?? { emoji: '💐', bg: 'bg-primary-soft' };
-
+/** 피그마 B-01 홈 "꽃 도감"의 한 칸 (SeasonFlower): 그림 + 이름 + 꽃말 */
+export function FlowerTile({ flower, onPress, className = '' }: TileProps) {
   return (
-    <Pressable onPress={onPress} className={`gap-2 active:opacity-70 ${className}`}>
-      <View className={`aspect-square items-center justify-center rounded-xl ${look.bg}`}>
-        <Text className="text-[40px]">{look.emoji}</Text>
+    <Pressable onPress={onPress} className={`gap-0.5 active:opacity-70 ${className}`}>
+      <View className={`mb-1 h-[88px] items-center justify-center rounded-card ${flowerBg(flower.flower_id)}`}>
+        <FlowerArt flowerId={flower.flower_id} size={66} />
       </View>
-      <View>
-        <Text className="text-label font-bold text-ink">{flower.name}</Text>
-        <Text className="text-[11px] text-muted" numberOfLines={1}>
-          {flower.meaning.replace(/,\s*/g, ' · ')}
-        </Text>
-      </View>
+      <Text className="text-label font-medium text-ink">{flower.name}</Text>
+      <Text className="text-caption text-muted" numberOfLines={1}>
+        {dots(flower.meaning)}
+      </Text>
     </Pressable>
   );
 }
 
-export function flowerEmoji(flowerId: string) {
-  return LOOK[flowerId]?.emoji ?? '💐';
+type RowProps = {
+  flower: Flower;
+  /** 꽃말 아래 설명 (기본: 특징) */
+  description?: string;
+  onPress?: () => void;
+};
+
+/** 피그마 D-02 · B-05 의 꽃 한 줄: [그림] 이름 꽃말 / 설명  [>] */
+export function FlowerRow({ flower, description, onPress }: RowProps) {
+  return (
+    <Pressable onPress={onPress} disabled={!onPress} className="flex-row items-center gap-3.5 active:opacity-70">
+      <View className={`size-14 items-center justify-center rounded-card ${flowerBg(flower.flower_id)}`}>
+        <FlowerArt flowerId={flower.flower_id} size={46} />
+      </View>
+      <View className="flex-1 gap-0.5">
+        <View className="flex-row items-center gap-2">
+          <Text className="text-subtitle font-bold text-ink">{flower.name}</Text>
+          <Text className="flex-1 text-label font-medium text-primary" numberOfLines={1}>
+            {dots(flower.meaning)}
+          </Text>
+        </View>
+        <Text className="text-caption text-muted" numberOfLines={1}>
+          {description ?? flower.features}
+        </Text>
+      </View>
+      {onPress ? <Ionicons name="chevron-forward" size={18} color="#8E8E8E" /> : null}
+    </Pressable>
+  );
+}
+
+/** 카드 안 줄 사이 구분선 */
+export function Divider() {
+  return <View className="h-px bg-line" />;
 }

@@ -41,19 +41,31 @@ src/
     (auth)/login.tsx    → A-03 로그인 (페이크)
     (auth)/signup.tsx   → 회원가입 (페이크, 피그마 없음)
     (tabs)/_layout.tsx  → 아래 탭 5개
-    (tabs)/home.tsx     → 홈 (꽃 도감·아카이브는 실제 API)
-    (tabs)/archive.tsx  → 아카이브   ┐
-    (tabs)/scan.tsx     → QR 스캔    │ UI 확정 전 (Placeholder)
-    (tabs)/ai.tsx       → AI 관리    │
-    (tabs)/my.tsx       → 마이       ┘ (개발용 정보 표시 중)
-    flowers/index.tsx   → 꽃 도감 전체 (실제 API)
-    flowers/[id].tsx    → 꽃 상세 (실제 API)
+    (tabs)/home.tsx     → B-01 홈 (매장 등록하면 사장님 홈으로 바뀜)
+    (tabs)/archive.tsx  → C-02 나의 꽃 아카이브
+    (tabs)/scan.tsx     → B-03 QR 스캔 (expo-camera, 탭바 숨김)
+    (tabs)/ai.tsx       → D-01 AI 꽃 관리 (?recordId= / ?flowerId= 로 기준 지정)
+    (tabs)/my.tsx       → E-01/E-02 마이페이지
+    notifications.tsx   → B-02 알림 (알림 API 없어서 예시 문구)
+    recognize.tsx       → B-04 AI 인식 (Placeholder — 사진 업로드 API 필요)
+    cards/[token].tsx   → B-05 디지털 플라워 카드
+    records/new.tsx     → C-01 꽃다발 기록하기
+    records/[id].tsx    → C-03 꽃다발 상세
+    flowers/index.tsx   → D-02 꽃 도감
+    flowers/[id].tsx    → D-03 꽃 상세
+    shop/register.tsx   → E-05 내 꽃집 등록
+    shop/done.tsx       → E-06 사장님 모드 추가 완료
+    shop/new-bouquet.tsx→ F-06 꽃다발 등록 · QR 발급
+    shop/bouquets.tsx   → F-03 QR 발급 내역
+    shop/manage.tsx     → F-04 매장 관리 (보기만)
+    settings.tsx        → 설정 (개발용 정보 · 로그아웃)
   api/                  ← 백엔드 호출은 전부 여기
     client.ts           → 주소, X-User-Id 헤더, 에러 처리, 20초 제한
     index.ts            → getFlowers() 같은 함수 모음 (새 API는 여기에 추가)
     types.ts            → 응답 타입
   components/           ← 여러 화면에서 같이 쓰는 부품
-    ui/                 → Button, TextField, NavBar, Screen, Placeholder
+    ui/                 → Button, TextField, NavBar, Screen, Chip·Pill, Placeholder
+    flower-art.tsx      → 꽃·꽃다발 그림 (피그마 SVG, assets/images/flowers/)
   hooks/use-api.ts      ← 화면에서 API 부를 때: loading / error / reload 처리
   lib/user-id.ts        ← 처음 실행 때 UUID 만들어 저장
   global.css
@@ -72,7 +84,8 @@ tailwind.config.js      ← 피그마 색상·글자 크기
 ## 아직 할 것
 
 - [ ] 폰트: 피그마는 Noto Sans KR → `npx expo install @expo-google-fonts/noto-sans-kr expo-font`
-- [ ] 꽃다발 일러스트 고해상도로 교체 (`assets/images/bouquet.png`, 지금은 피그마 1x 캡처)
-- [ ] 꽃 사진/일러스트 (지금은 이모지)
 - [ ] 앱 아이콘
-- [ ] QR 스캔: `npx expo install expo-camera`
+- [ ] 아이콘: 지금은 Ionicons로 비슷한 모양 사용 (피그마 아이콘 SVG로 바꿀지 결정)
+- [ ] 백엔드에 요청할 것: 수령자 사진 업로드(B-04 AI 인식), 알림 API, 기록 수정 화면 디자인, 매장 정보 수정·영업시간·QR 라벨 설정
+- [ ] 사장님 전용 탭바(🧩 OwnerTabBar)는 아직 안 씀 — 지금은 홈·마이페이지에 사장님 메뉴가 붙는 방식
+- [ ] 카메라·사진은 Expo Go에서도 되지만, 권한 문구(app.json)는 개발 빌드에서만 반영됨

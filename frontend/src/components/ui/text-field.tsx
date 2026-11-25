@@ -1,30 +1,44 @@
+import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { Text, TextInput, View, type TextInputProps } from 'react-native';
 
-type Props = TextInputProps & { label: string };
+type Props = TextInputProps & {
+  label: string;
+  /** 입력칸 오른쪽 아이콘 (달력, 사람 등) */
+  right?: ReactNode;
+  /** 입력칸 아래 오른쪽 작은 글자 (예: 42/300) */
+  counter?: string;
+};
 
-/** 피그마 A-03의 입력칸: 위에 라벨, 포커스되면 테두리가 빨간색 */
-export function TextField({ label, onFocus, onBlur, ...rest }: Props) {
+/** 피그마 입력칸: 위에 라벨, 포커스되면 테두리가 빨간색 */
+export function TextField({ label, right, counter, multiline, onFocus, onBlur, ...rest }: Props) {
   const [focused, setFocused] = useState(false);
 
   return (
     <View className="gap-2">
       <Text className="text-label font-medium text-muted">{label}</Text>
-      <TextInput
-        placeholderTextColor="#8E8E8E"
-        className={`h-[52px] rounded-xl border bg-surface px-4 text-body text-ink ${
-          focused ? 'border-primary' : 'border-line'
-        }`}
-        onFocus={(e) => {
-          setFocused(true);
-          onFocus?.(e);
-        }}
-        onBlur={(e) => {
-          setFocused(false);
-          onBlur?.(e);
-        }}
-        {...rest}
-      />
+      <View
+        className={`rounded-card border bg-surface pl-4 pr-3.5 ${focused ? 'border-primary' : 'border-line'} ${
+          multiline ? 'py-3.5' : 'h-[52px] flex-row items-center'
+        }`}>
+        <TextInput
+          placeholderTextColor="#8E8E8E"
+          multiline={multiline}
+          className={`text-body text-ink ${multiline ? 'min-h-[22px]' : 'flex-1'}`}
+          style={multiline ? { textAlignVertical: 'top' } : undefined}
+          onFocus={(e) => {
+            setFocused(true);
+            onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setFocused(false);
+            onBlur?.(e);
+          }}
+          {...rest}
+        />
+        {right}
+        {counter ? <Text className="mt-1 text-right text-caption text-muted">{counter}</Text> : null}
+      </View>
     </View>
   );
 }
