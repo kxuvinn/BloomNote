@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, useWindowDimensions, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, View } from 'react-native';
 
 import { getRecords } from '@/api';
 import { BouquetArt, FlowerArt, flowerBg } from '@/components/flower-art';
@@ -18,10 +18,8 @@ import { formatDate } from '@/lib/format';
 /** 카드 높이 (피그마 ArchiveCard 182) */
 const CARD_H = 'h-[182px]';
 
-/** 2열 카드 한 칸 너비: (화면 - 좌우 여백 24×2 - 사이 12) / 2 */
-function useCardWidth() {
-  return (useWindowDimensions().width - 48 - 12) / 2;
-}
+/** 홀수 개일 때 마지막 줄을 채우는 빈칸 (마지막 카드가 혼자 넓어지지 않게) */
+const FILLER = { key: '__filler__' } as const;
 
 /**
  * 피그마 C-02 나의 꽃 아카이브 (GET /records?sort=latest)
@@ -36,6 +34,7 @@ export default function Archive() {
   // 연도 칩은 보여주는 카드에 있는 연도로 만든다
   const years = useMemo(() => [...new Set(items.map((i) => i.date.slice(0, 4)))].sort().reverse(), [items]);
   const shown = year ? items.filter((i) => i.date.startsWith(year)) : items;
+  const cells: (ArchiveItem | typeof FILLER)[] = shown.length % 2 ? [...shown, FILLER] : shown;
 
   return (
     <Screen bottomInset={false}>
@@ -67,13 +66,15 @@ export default function Archive() {
         </View>
       ) : (
         <FlatList
-          data={shown}
+          data={cells}
           keyExtractor={(c) => c.key}
           numColumns={2}
-          contentContainerClassName="gap-3 px-6 pb-6"
-          columnWrapperClassName="gap-3"
+          // 화면 폭을 계산하지 않고, 실제 목록 폭을 두 칸이 flex: 1로 똑같이 나눠 가진다.
+          // (FlatList 줄 묶음에는 className이 안 먹는 경우가 있어 style로 직접 지정)
+          contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 24, gap: 12 }}
+          columnWrapperStyle={{ gap: 12 }}
           refreshControl={<RefreshControl refreshing={false} onRefresh={reload} />}
-          renderItem={({ item }) => <ArchiveCard item={item} />}
+          renderItem={({ item }) => ('open' in item ? <ArchiveCard item={item} /> : <View style={{ flex: 1 }} />)}
         />
       )}
     </Screen>
@@ -83,10 +84,9 @@ export default function Archive() {
 /** 피그마 ArchiveCard: 위 그림(또는 사진) + 제목 / From / 날짜 */
 function ArchiveCard({ item }: { item: ArchiveItem }) {
   const bouquet = item.art === 'bouquet';
-  const width = useCardWidth();
   return (
     <Pressable
-      style={{ width }}
+      style={{ flex: 1 }}
       className={`overflow-hidden rounded-card bg-surface-alt active:opacity-70 ${CARD_H}`}
       onPress={item.open}>
       <View className={`h-[104px] items-center justify-center ${flowerBg(bouquet ? undefined : item.art)}`}>

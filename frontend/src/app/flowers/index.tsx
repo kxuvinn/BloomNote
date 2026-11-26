@@ -11,7 +11,7 @@ import { NavBar } from '@/components/ui/nav-bar';
 import { Screen } from '@/components/ui/screen';
 import { FONT, Text } from '@/components/ui/text';
 import { useApi } from '@/hooks/use-api';
-import { splitMeaning } from '@/lib/format';
+import { dots } from '@/lib/format';
 
 // 피그마에는 "봄 · 여름"도 있지만 서버에 계절 정보가 없어서, 꽃말로 찾을 수 있는 칩만 둔다
 const KEYWORDS = ['사랑', '감사', '희망', '행복'];
@@ -63,9 +63,13 @@ export default function FlowerList() {
         ) : error ? (
           <ErrorBox message={error} onRetry={reload} />
         ) : data?.items.length ? (
-          <View className="gap-3">
-            {data.items.map((f) => (
-              <FlowerCard key={f.flower_id} flower={f} />
+          // 나열식 목록: 흰 바탕 + 줄 사이 얇은 구분선
+          <View>
+            {data.items.map((f, i) => (
+              <View key={f.flower_id}>
+                {i > 0 ? <View className="ml-[80px] h-px bg-line" /> : null}
+                <FlowerItem flower={f} />
+              </View>
             ))}
           </View>
         ) : (
@@ -76,34 +80,30 @@ export default function FlowerList() {
   );
 }
 
-/** 꽃 한 송이 카드: 꽃 색 바탕 + 흰 칸 안의 큰 그림 + 이름 · 꽃말 · 특징 */
-function FlowerCard({ flower }: { flower: Flower }) {
+/** 꽃 한 줄 (피그마 D-02 FlowerItem): [연한 꽃 색 그림 칸] 이름 · 영문명 / 꽃말 / 특징  > */
+function FlowerItem({ flower }: { flower: Flower }) {
   return (
     <Pressable
       onPress={() => router.push({ pathname: '/flowers/[id]', params: { id: flower.flower_id } })}
-      className={`flex-row items-center gap-4 rounded-[20px] p-4 active:opacity-80 ${flowerBg(flower.flower_id)}`}>
-      <View className="size-[76px] items-center justify-center rounded-2xl bg-surface">
-        <FlowerArt flowerId={flower.flower_id} size={64} />
+      className="flex-row items-center gap-4 py-4 active:opacity-60">
+      <View className={`size-16 items-center justify-center rounded-2xl ${flowerBg(flower.flower_id)}`}>
+        <FlowerArt flowerId={flower.flower_id} size={52} />
       </View>
-      <View className="flex-1 gap-1.5">
+      <View className="flex-1">
         <View className="flex-row items-baseline gap-1.5">
-          <Text className="text-title font-bold text-ink">{flower.name}</Text>
-          <Text className="text-caption text-muted">{flower.name_en}</Text>
+          <Text className="text-subtitle font-bold text-ink">{flower.name}</Text>
+          <Text className="text-caption text-muted" numberOfLines={1}>
+            {flower.name_en}
+          </Text>
         </View>
-        <View className="flex-row flex-wrap gap-1">
-          {splitMeaning(flower.meaning)
-            .slice(0, 2)
-            .map((m) => (
-              <View key={m} className="rounded-md bg-surface px-2 py-0.5">
-                <Text className="text-caption font-medium text-primary">{m}</Text>
-              </View>
-            ))}
-        </View>
-        <Text className="text-caption text-ink/60" numberOfLines={1}>
+        <Text className="mt-0.5 text-label font-medium text-primary" numberOfLines={1}>
+          {dots(flower.meaning)}
+        </Text>
+        <Text className="mt-0.5 text-caption text-muted" numberOfLines={1}>
           {flower.features}
         </Text>
       </View>
-      <Icon name="chevron-right" size={18} color="#8E8E8E" />
+      <Icon name="chevron-right" size={16} color="#C4C4C4" />
     </Pressable>
   );
 }
