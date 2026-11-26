@@ -1,20 +1,19 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import type { ComponentProps } from 'react';
-import { Fragment, useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Pressable, ScrollView, View } from 'react-native';
 
+import { Icon } from '@/components/ui/icon';
+import { Text } from '@/components/ui/text';
 import { ApiError, deleteRecord, getRecord, toAbsoluteUrl } from '@/api';
 import { BouquetArt, FlowerBox } from '@/components/flower-art';
-import { Divider } from '@/components/flower-tile';
+import { RecordInfo } from '@/components/record-info';
 import { ErrorBox, Loading } from '@/components/state-view';
 import { Button } from '@/components/ui/button';
 import { Pill } from '@/components/ui/chip';
 import { goBack, NavBar } from '@/components/ui/nav-bar';
 import { Screen } from '@/components/ui/screen';
 import { useApi } from '@/hooks/use-api';
-import { formatDate } from '@/lib/format';
 
 /** 피그마 C-03 꽃다발 상세 (GET /records/{id}) */
 export default function RecordDetail() {
@@ -59,7 +58,7 @@ export default function RecordDetail() {
 
   return (
     <Screen>
-      <NavBar title="꽃다발 상세" right={<Ionicons name="heart-outline" size={24} color="#1A1A1A" />} />
+      <NavBar title="꽃다발 상세" right={<Icon name="heart" size={24} color="#1A1A1A" />} />
       <ScrollView contentContainerClassName="gap-5 px-6 pb-7 pt-3">
         {/* 큰 사진 (없으면 꽃다발 그림) */}
         <View className="h-[260px] items-center justify-center overflow-hidden rounded-2xl bg-primary-soft">
@@ -96,58 +95,27 @@ export default function RecordDetail() {
           <Text className="text-display font-bold text-ink">{record.title}</Text>
         </View>
 
-        {/* 정보 */}
-        <View className="gap-3.5 rounded-card border border-line bg-surface px-5 py-[18px]">
-          {(
-            [
-              ['person-outline', '선물한 사람', record.giver_name],
-              ['calendar-outline', '받은 날짜', formatDate(record.received_date, true)],
-              ['gift-outline', '받은 이유', record.reason],
-              ['sparkles-outline', '꽃 구성', flowerNames],
-            ] as const
-          ).map(([icon, label, value], i) => (
-            <Fragment key={label}>
-              {i > 0 && <Divider />}
-              <InfoRow icon={icon} label={label} value={value || '-'} />
-            </Fragment>
-          ))}
-        </View>
-
-        {record.memo ? (
-          <View className="gap-2 rounded-card bg-surface-alt px-5 py-4">
-            <Text className="text-label font-medium text-muted">메모</Text>
-            <Text className="text-body leading-6 text-ink">{record.memo}</Text>
-          </View>
-        ) : null}
-
-        <Button
-          title="AI에게 물어보기"
-          variant="secondary"
-          onPress={() => router.push({ pathname: '/ai', params: { recordId: record.record_id } })}
+        <RecordInfo
+          giver={record.giver_name}
+          date={record.received_date}
+          reason={record.reason}
+          flowerNames={flowerNames}
+          memo={record.memo}
         />
+
         {/* 수정 화면은 피그마에 없어서 삭제만 */}
         <Pressable hitSlop={8} onPress={askDelete} className="self-center">
           <Text className="text-center text-caption text-muted">기록 삭제</Text>
         </Pressable>
       </ScrollView>
+      {/* 화면 아래 고정 버튼 */}
+      <View className="border-t border-line bg-surface px-6 pb-2 pt-3">
+        <Button
+          title="AI에게 물어보기"
+          icon="sparkle"
+          onPress={() => router.push({ pathname: '/ai-chat', params: { recordId: record.record_id } })}
+        />
+      </View>
     </Screen>
-  );
-}
-
-function InfoRow({
-  icon,
-  label,
-  value,
-}: {
-  icon: ComponentProps<typeof Ionicons>['name'];
-  label: string;
-  value: string;
-}) {
-  return (
-    <View className="flex-row items-center gap-2.5">
-      <Ionicons name={icon} size={18} color="#8E8E8E" />
-      <Text className="flex-1 text-body text-muted">{label}</Text>
-      <Text className="shrink text-right text-body font-medium text-ink">{value}</Text>
-    </View>
   );
 }

@@ -1,4 +1,7 @@
-import { ActivityIndicator, Pressable, Text } from 'react-native';
+import { ActivityIndicator, Pressable } from 'react-native';
+
+import { Icon, type IconName } from '@/components/ui/icon';
+import { Text } from '@/components/ui/text';
 
 type Props = {
   title: string;
@@ -10,6 +13,8 @@ type Props = {
   variant?: 'primary' | 'secondary' | 'outline';
   /** sm: 작은 알약 버튼 */
   size?: 'md' | 'sm';
+  /** 글자 앞 아이콘 */
+  icon?: IconName;
   disabled?: boolean;
   loading?: boolean;
   className?: string;
@@ -26,6 +31,7 @@ export function Button({
   onPress,
   variant = 'primary',
   size = 'md',
+  icon,
   disabled,
   loading,
   className = '',
@@ -38,13 +44,16 @@ export function Button({
     <Pressable
       onPress={onPress}
       disabled={disabled || loading}
-      className={`items-center justify-center active:opacity-80 ${box} ${BOX[variant]} ${
+      className={`flex-row items-center justify-center gap-1.5 active:opacity-80 ${box} ${BOX[variant]} ${
         disabled ? 'opacity-40' : ''
       } ${className}`}>
       {loading ? (
         <ActivityIndicator color={isPrimary ? '#fff' : '#D9475C'} />
       ) : (
-        <Text className={`${text} ${isPrimary ? 'text-on-primary' : 'text-ink'}`}>{title}</Text>
+        <>
+          {icon ? <Icon name={icon} size={size === 'md' ? 20 : 16} color={isPrimary ? '#FFFFFF' : '#1A1A1A'} /> : null}
+          <Text className={`${text} ${isPrimary ? 'text-on-primary' : 'text-ink'}`}>{title}</Text>
+        </>
       )}
     </Pressable>
   );

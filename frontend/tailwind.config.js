@@ -22,14 +22,15 @@ module.exports = {
         'gold-soft': '#F9F4EA', // color/gold-soft — 연노랑 배경
       },
       // 피그마 텍스트 스타일 (Noto Sans KR, 자간 -2%)
+      // 굵기는 font-medium(500) / font-bold(700) — components/ui/text.tsx가 글꼴 파일로 바꿔 줌
       fontSize: {
-        tab: ['11px', '14px'], // Tab
-        caption: ['12px', '17px'], // Caption
-        label: ['13px', '18px'], // Label
-        body: ['15px', '22px'], // Body · Body Medium
-        subtitle: ['16px', '24px'], // Subtitle · Button
-        title: ['20px', '28px'], // Title
-        display: ['24px', '32px'], // Display
+        tab: ['11px', { lineHeight: '14px', letterSpacing: '-0.22px' }], // Tab
+        caption: ['12px', { lineHeight: '17px', letterSpacing: '-0.24px' }], // Caption
+        label: ['13px', { lineHeight: '18px', letterSpacing: '-0.26px' }], // Label
+        body: ['15px', { lineHeight: '22px', letterSpacing: '-0.3px' }], // Body · Body Medium
+        subtitle: ['16px', { lineHeight: '24px', letterSpacing: '-0.32px' }], // Subtitle · Button
+        title: ['20px', { lineHeight: '28px', letterSpacing: '-0.4px' }], // Title
+        display: ['24px', { lineHeight: '32px', letterSpacing: '-0.48px' }], // Display
       },
       borderRadius: {
         card: '14px', // 피그마 카드·입력칸 공통 모서리

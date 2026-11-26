@@ -1,7 +1,8 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
+import { Icon } from '@/components/ui/icon';
+import { Text } from '@/components/ui/text';
 import { getFlower } from '@/api';
 import { FlowerArt, flowerBg } from '@/components/flower-art';
 import { ErrorBox, Loading } from '@/components/state-view';
@@ -28,7 +29,7 @@ export default function FlowerDetail() {
 
   return (
     <Screen>
-      <NavBar title="꽃 상세" right={<Ionicons name="heart-outline" size={24} color="#1A1A1A" />} />
+      <NavBar title="꽃 상세" right={<Icon name="heart" size={24} color="#1A1A1A" />} />
       {loading ? (
         <Loading />
       ) : error || !flower ? (
@@ -58,8 +59,8 @@ export default function FlowerDetail() {
           {/* 서버의 관리법은 한 문장이라 카드 하나로 보여준다 (피그마는 물·줄기·환경 3칸) */}
           <View className="gap-3">
             <Text className="text-subtitle font-bold text-ink">관리 방법</Text>
-            <View className="flex-row gap-3 rounded-card border border-line bg-surface p-4">
-              <Ionicons name="water-outline" size={18} color="#1A1A1A" />
+            <View className="flex-row gap-3 rounded-card bg-surface-alt p-4">
+              <Icon name="drop" size={18} color="#1A1A1A" />
               <Text className="flex-1 text-body text-ink">{flower.care_info}</Text>
             </View>
           </View>
@@ -75,21 +76,26 @@ export default function FlowerDetail() {
             </View>
           )}
 
-          <Button
-            title="AI에게 더 물어보기"
-            variant="secondary"
-            onPress={() => router.push({ pathname: '/ai', params: { flowerId: flower.flower_id } })}
-          />
           {flower.source ? <Text className="text-caption text-muted">출처: {flower.source}</Text> : null}
         </ScrollView>
       )}
+      {/* 화면 아래 고정 버튼 (회색 카드들과 헷갈리지 않게 빨간 버튼) */}
+      {flower ? (
+        <View className="border-t border-line bg-surface px-6 pb-2 pt-3">
+          <Button
+            title="AI에게 더 물어보기"
+            icon="sparkle"
+            onPress={() => router.push({ pathname: '/ai-chat', params: { flowerId: flower.flower_id } })}
+          />
+        </View>
+      ) : null}
     </Screen>
   );
 }
 
 function InfoCard({ label, text }: { label: string; text: string }) {
   return (
-    <View className="gap-2 rounded-card border border-line bg-surface px-5 py-4">
+    <View className="gap-2 rounded-card bg-surface-alt px-5 py-4">
       <Text className="text-label font-medium text-muted">{label}</Text>
       <Text className="text-body text-ink">{text}</Text>
     </View>

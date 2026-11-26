@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 
+import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { NavBar } from '@/components/ui/nav-bar';
 import { Screen } from '@/components/ui/screen';

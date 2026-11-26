@@ -44,11 +44,13 @@ src/
     (tabs)/home.tsx     → B-01 홈 (매장 등록하면 사장님 홈으로 바뀜)
     (tabs)/archive.tsx  → C-02 나의 꽃 아카이브
     (tabs)/scan.tsx     → B-03 QR 스캔 (expo-camera, 탭바 숨김)
-    (tabs)/ai.tsx       → D-01 AI 꽃 관리 (?recordId= / ?flowerId= 로 기준 지정)
+    (tabs)/ai.tsx       → D-01 AI 관리 탭 (기준 없는 일반 질문)
+    ai-chat.tsx         → D-01 "AI에게 물어보기" (?recordId= / ?flowerId= 기준, 하단 메뉴 없음)
     (tabs)/my.tsx       → E-01/E-02 마이페이지
     notifications.tsx   → B-02 알림 (알림 API 없어서 예시 문구)
-    recognize.tsx       → B-04 AI 인식 (Placeholder — 사진 업로드 API 필요)
-    cards/[token].tsx   → B-05 디지털 플라워 카드
+    recognize/camera.tsx→ B-03 QR 없을 시 (AI 인식 카메라)
+    recognize/result.tsx→ B-04 AI 꽃 인식 결과 (지금은 서버 mock일 때만 결과가 나옴)
+    cards/[token].tsx   → B-05 디지털 플라워 카드 (/cards/example-… 는 예시 카드)
     records/new.tsx     → C-01 꽃다발 기록하기
     records/[id].tsx    → C-03 꽃다발 상세
     flowers/index.tsx   → D-02 꽃 도감
@@ -58,7 +60,6 @@ src/
     shop/new-bouquet.tsx→ F-06 꽃다발 등록 · QR 발급
     shop/bouquets.tsx   → F-03 QR 발급 내역
     shop/manage.tsx     → F-04 매장 관리 (보기만)
-    settings.tsx        → 설정 (개발용 정보 · 로그아웃)
   api/                  ← 백엔드 호출은 전부 여기
     client.ts           → 주소, X-User-Id 헤더, 에러 처리, 20초 제한
     index.ts            → getFlowers() 같은 함수 모음 (새 API는 여기에 추가)
@@ -67,6 +68,7 @@ src/
     ui/                 → Button, TextField, NavBar, Screen, Chip·Pill, Placeholder
     flower-art.tsx      → 꽃·꽃다발 그림 (피그마 SVG, assets/images/flowers/)
   hooks/use-api.ts      ← 화면에서 API 부를 때: loading / error / reload 처리
+  lib/examples.ts      ← 아카이브가 비었을 때 보여줄 예시 꽃다발 4개 (피그마 C-02)
   lib/user-id.ts        ← 처음 실행 때 UUID 만들어 저장
   global.css
 tailwind.config.js      ← 피그마 색상·글자 크기
@@ -83,9 +85,9 @@ tailwind.config.js      ← 피그마 색상·글자 크기
 
 ## 아직 할 것
 
-- [ ] 폰트: 피그마는 Noto Sans KR → `npx expo install @expo-google-fonts/noto-sans-kr expo-font`
+- [x] 폰트: Noto Sans KR (글자는 `@/components/ui/text`의 Text 사용 — 굵기 클래스에 맞춰 글꼴 파일을 고름)
 - [ ] 앱 아이콘
-- [ ] 아이콘: 지금은 Ionicons로 비슷한 모양 사용 (피그마 아이콘 SVG로 바꿀지 결정)
-- [ ] 백엔드에 요청할 것: 수령자 사진 업로드(B-04 AI 인식), 알림 API, 기록 수정 화면 디자인, 매장 정보 수정·영업시간·QR 라벨 설정
+- [x] 아이콘: 피그마 원본 SVG (`<Icon name="bell" />`, components/ui/icon.tsx)
+- [ ] 백엔드에 요청할 것: 수령자 사진 업로드(B-04 AI 인식이 실제 AI로 동작하려면 필요), 알림 API, 기록 수정 화면 디자인, 매장 정보 수정·영업시간·QR 라벨 설정
 - [ ] 사장님 전용 탭바(🧩 OwnerTabBar)는 아직 안 씀 — 지금은 홈·마이페이지에 사장님 메뉴가 붙는 방식
 - [ ] 카메라·사진은 Expo Go에서도 되지만, 권한 문구(app.json)는 개발 빌드에서만 반영됨

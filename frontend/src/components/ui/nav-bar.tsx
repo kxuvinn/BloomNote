@@ -1,7 +1,9 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+
+import { Icon } from '@/components/ui/icon';
+import { Text } from '@/components/ui/text';
 
 type Props = {
   title?: string;
@@ -25,7 +27,7 @@ export function NavBar({ title, hideBack, onBack = goBack, right }: Props) {
       <View className="w-6">
         {!hideBack && (
           <Pressable hitSlop={12} onPress={onBack}>
-            <Ionicons name="chevron-back" size={24} color="#1A1A1A" />
+            <Icon name="chevron-left" size={24} color="#1A1A1A" />
           </Pressable>
         )}
       </View>

@@ -1,8 +1,9 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 
+import { Icon } from '@/components/ui/icon';
+import { Text } from '@/components/ui/text';
 import { ApiError, registerShop } from '@/api';
 import { Button } from '@/components/ui/button';
 import { NavBar } from '@/components/ui/nav-bar';
@@ -61,7 +62,7 @@ export default function RegisterShop() {
             onChangeText={setAddress}
             placeholder="서울시 성동구 성수이로 00"
             maxLength={300}
-            right={<Ionicons name="search-outline" size={20} color="#8E8E8E" />}
+            right={<Icon name="search" size={20} color="#8E8E8E" />}
           />
           <TextField
             label="매장 연락처"

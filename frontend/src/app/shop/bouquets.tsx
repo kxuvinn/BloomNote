@@ -1,9 +1,10 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Fragment } from 'react';
-import { Pressable, ScrollView, Share, Text, View } from 'react-native';
+import { Pressable, ScrollView, Share, View } from 'react-native';
 
+import { Icon } from '@/components/ui/icon';
+import { Text } from '@/components/ui/text';
 import { cardQrPath, getBouquets, toAbsoluteUrl, type Bouquet } from '@/api';
 import { FlowerBox } from '@/components/flower-art';
 import { Divider } from '@/components/flower-tile';
@@ -38,7 +39,7 @@ export default function BouquetHistory() {
           <ErrorBox message={error} onRetry={reload} />
         ) : groups.length ? (
           groups.map((g) => (
-            <View key={g.day} className="gap-3 rounded-card border border-line bg-surface px-4 py-3.5">
+            <View key={g.day} className="gap-3 rounded-card bg-surface-alt px-4 py-3.5">
               {g.items.map((b, i) => (
                 <Fragment key={b.bouquet_id}>
                   {i > 0 && <Divider />}
@@ -85,7 +86,7 @@ function QrItem({ bouquet }: { bouquet: Bouquet }) {
           hitSlop={8}
           onPress={() => Share.share({ message: toAbsoluteUrl(cardQrPath(token))! })}
           className="active:opacity-60">
-          <Ionicons name="print-outline" size={20} color="#1A1A1A" />
+          <Icon name="printer" size={20} color="#1A1A1A" />
         </Pressable>
       ) : null}
     </View>

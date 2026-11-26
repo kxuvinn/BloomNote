@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 const KEY = 'bloomnote.displayName';
 
 export async function getDisplayName(): Promise<string> {
-  return (await AsyncStorage.getItem(KEY)) || '꽃 친구';
+  return (await AsyncStorage.getItem(KEY)) || '회원';
 }
 
 export async function setDisplayName(name: string): Promise<void> {

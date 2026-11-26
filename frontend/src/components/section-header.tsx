@@ -1,4 +1,6 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+
+import { Text } from '@/components/ui/text';
 
 type Props = {
   title: string;
@@ -12,7 +14,7 @@ type Props = {
 export function SectionHeader({ title, right, onPressMore }: Props) {
   const label = right ?? (onPressMore ? '전체 보기' : undefined);
   return (
-    <View className="mb-3 flex-row items-center justify-between">
+    <View className="mb-3.5 flex-row items-center justify-between">
       <Text className="text-subtitle font-bold text-ink">{title}</Text>
       {label ? (
         <Pressable hitSlop={8} disabled={!onPressMore} onPress={onPressMore}>

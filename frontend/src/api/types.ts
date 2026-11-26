@@ -94,6 +94,13 @@ export interface ChatAnswer {
   needs_clarification: boolean;
 }
 
+/** POST /vision/predict — 신뢰도 0.6 미만이면 predicted_flower_id가 null */
+export interface FlowerPrediction {
+  predicted_flower_id: string | null;
+  confidence: number; // 0~1
+  candidates: { flower_id: string; confidence: number }[];
+}
+
 /** 모든 목록 응답: { items, total } */
 export interface ListResponse<T> {
   items: T[];

@@ -1,10 +1,11 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 
+import { Icon } from '@/components/ui/icon';
+import { Text } from '@/components/ui/text';
 import { addRecordImage, ApiError, createRecord, getCard, type LocalPhoto } from '@/api';
 import { FlowerBox } from '@/components/flower-art';
 import { ErrorBox, Loading } from '@/components/state-view';
@@ -87,7 +88,7 @@ export default function NewRecord() {
           ) : (
             <View className="gap-2.5 rounded-card bg-sage-soft p-4">
               <View className="flex-row items-center gap-1.5">
-                <Ionicons name="checkmark" size={18} color="#2F7752" />
+                <Icon name="check" size={18} color="#2F7752" />
                 <Text className="text-body font-medium text-sage">QR 꽃 정보 불러옴</Text>
               </View>
               <View className="flex-row flex-wrap gap-1.5">
@@ -109,7 +110,7 @@ export default function NewRecord() {
                 <Pressable
                   onPress={addPhoto}
                   className="size-24 items-center justify-center gap-1 rounded-card border-[1.5px] border-dashed border-primary bg-surface active:opacity-70">
-                  <Ionicons name="camera-outline" size={24} color="#D9475C" />
+                  <Icon name="camera" size={24} color="#D9475C" />
                   <Text className="text-caption text-primary">사진 추가</Text>
                 </Pressable>
               )}
@@ -137,7 +138,7 @@ export default function NewRecord() {
             placeholder="2026-02-14"
             keyboardType="numbers-and-punctuation"
             maxLength={10}
-            right={<Ionicons name="calendar-outline" size={20} color="#8E8E8E" />}
+            right={<Icon name="calendar" size={20} color="#8E8E8E" />}
           />
           <TextField
             label="선물한 사람"
@@ -145,7 +146,7 @@ export default function NewRecord() {
             onChangeText={setGiver}
             placeholder="민지"
             maxLength={50}
-            right={<Ionicons name="person-outline" size={20} color="#8E8E8E" />}
+            right={<Icon name="user" size={20} color="#8E8E8E" />}
           />
 
           {/* 선물받은 이유 */}

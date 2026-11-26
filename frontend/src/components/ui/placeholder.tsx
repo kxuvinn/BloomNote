@@ -1,5 +1,7 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+
+import { Icon } from '@/components/ui/icon';
+import { Text } from '@/components/ui/text';
 
 type Props = {
   /** 피그마 섹션 이름 (예: "C. 꽃다발 기록 · 아카이브") */
@@ -16,7 +18,7 @@ export function Placeholder({ figma, todo }: Props) {
   return (
     <View className="mx-6 mt-4 gap-3 rounded-2xl border border-dashed border-line bg-gold-soft p-5">
       <View className="flex-row items-center gap-2">
-        <Ionicons name="construct-outline" size={18} color="#D9475C" />
+        <Icon name="sparkle" size={18} color="#D9475C" />
         <Text className="text-subtitle font-bold text-ink">UI 확정 전</Text>
       </View>
       <Text className="text-label text-muted">피그마: {figma}</Text>

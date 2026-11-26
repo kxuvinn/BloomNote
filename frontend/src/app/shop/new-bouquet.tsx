@@ -1,9 +1,8 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Clipboard from 'expo-clipboard';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, Share, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Share, View } from 'react-native';
 
 import {
   ApiError,
@@ -15,6 +14,8 @@ import {
   type LocalPhoto,
   type QrIssue,
 } from '@/api';
+import { Icon } from '@/components/ui/icon';
+import { Text } from '@/components/ui/text';
 import { FlowerArt } from '@/components/flower-art';
 import { ErrorBox, Loading } from '@/components/state-view';
 import { Button } from '@/components/ui/button';
@@ -90,12 +91,12 @@ export default function NewBouquet() {
           <Text className="text-subtitle font-bold text-ink">꽃다발 사진</Text>
           <Pressable
             onPress={qr ? undefined : pickPhoto}
-            className="h-[160px] items-center justify-center overflow-hidden rounded-card border border-line bg-surface active:opacity-70">
+            className="h-[160px] items-center justify-center overflow-hidden rounded-card bg-surface-alt active:opacity-70">
             {photo ? (
               <Image source={{ uri: photo.uri }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
             ) : (
               <View className="items-center gap-1.5">
-                <Ionicons name="add" size={20} color="#8E8E8E" />
+                <Icon name="plus" size={20} color="#8E8E8E" />
                 <Text className="text-label font-medium text-muted">사진 추가</Text>
               </View>
             )}
@@ -121,13 +122,13 @@ export default function NewBouquet() {
                     key={f.flower_id}
                     onPress={() => toggle(f.flower_id)}
                     className={`h-[108px] w-[31%] items-center justify-center gap-1 rounded-card active:opacity-70 ${
-                      on ? 'border-[1.5px] border-primary bg-primary-soft' : 'border border-line bg-surface'
+                      on ? 'border-[1.5px] border-primary bg-primary-soft' : 'bg-surface-alt'
                     }`}>
                     <FlowerArt flowerId={f.flower_id} size={60} />
                     <Text className={`text-label font-medium ${on ? 'text-primary' : 'text-ink'}`}>{f.name}</Text>
                     {on ? (
                       <View className="absolute right-2 top-2 size-5 items-center justify-center rounded-full bg-primary">
-                        <Ionicons name="checkmark" size={12} color="#FFFFFF" />
+                        <Icon name="check" size={12} color="#FFFFFF" />
                       </View>
                     ) : null}
                   </Pressable>
@@ -155,12 +156,12 @@ export default function NewBouquet() {
 /** 발급 결과: QR 이미지 + 인쇄(공유) · 링크 복사 */
 function QrResult({ qr, names }: { qr: QrIssue; names: string[] }) {
   return (
-    <View className="items-center gap-3 rounded-card border border-line bg-surface px-5 pb-5 pt-6">
+    <View className="items-center gap-3 rounded-card bg-surface-alt px-5 pb-5 pt-6">
       <Text className="text-center text-title font-bold text-ink">QR코드가 발급되었어요</Text>
       <Text className="text-center text-caption text-muted">
         {names.join(' · ')} 꽃다발 · 디지털 플라워 카드 생성 완료
       </Text>
-      <View className="rounded-card border border-line bg-surface p-3.5">
+      <View className="rounded-card bg-surface p-3.5">
         <Image source={{ uri: toAbsoluteUrl(qr.image_url) }} style={{ width: 148, height: 148 }} contentFit="contain" />
       </View>
       <View className="rounded-md bg-surface-alt px-2.5 py-1">

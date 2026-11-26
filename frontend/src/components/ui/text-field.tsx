@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import { Text, TextInput, View, type TextInputProps } from 'react-native';
+import { TextInput, View, type TextInputProps } from 'react-native';
+
+import { FONT, Text } from '@/components/ui/text';
 
 type Props = TextInputProps & {
   label: string;
@@ -25,7 +27,7 @@ export function TextField({ label, right, counter, multiline, onFocus, onBlur, .
           placeholderTextColor="#8E8E8E"
           multiline={multiline}
           className={`text-body text-ink ${multiline ? 'min-h-[22px]' : 'flex-1'}`}
-          style={multiline ? { textAlignVertical: 'top' } : undefined}
+          style={{ fontFamily: FONT.regular, ...(multiline ? { textAlignVertical: 'top' as const } : null) }}
           onFocus={(e) => {
             setFocused(true);
             onFocus?.(e);

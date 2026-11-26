@@ -1,6 +1,7 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { Icon } from '@/components/ui/icon';
+import { Text } from '@/components/ui/text';
 import type { Flower } from '@/api';
 import { dots } from '@/lib/format';
 
@@ -16,10 +17,10 @@ type TileProps = {
 export function FlowerTile({ flower, onPress, className = '' }: TileProps) {
   return (
     <Pressable onPress={onPress} className={`gap-0.5 active:opacity-70 ${className}`}>
-      <View className={`mb-1 h-[88px] items-center justify-center rounded-card ${flowerBg(flower.flower_id)}`}>
-        <FlowerArt flowerId={flower.flower_id} size={66} />
+      <View className={`mb-2.5 h-[124px] items-center justify-center rounded-2xl ${flowerBg(flower.flower_id)}`}>
+        <FlowerArt flowerId={flower.flower_id} size={92} />
       </View>
-      <Text className="text-label font-medium text-ink">{flower.name}</Text>
+      <Text className="text-body font-bold text-ink">{flower.name}</Text>
       <Text className="text-caption text-muted" numberOfLines={1}>
         {dots(flower.meaning)}
       </Text>
@@ -52,12 +53,13 @@ export function FlowerRow({ flower, description, onPress }: RowProps) {
           {description ?? flower.features}
         </Text>
       </View>
-      {onPress ? <Ionicons name="chevron-forward" size={18} color="#8E8E8E" /> : null}
+      {onPress ? <Icon name="chevron-right" size={18} color="#8E8E8E" /> : null}
     </Pressable>
   );
 }
 
 /** 카드 안 줄 사이 구분선 */
 export function Divider() {
-  return <View className="h-px bg-line" />;
+  // 회색 카드 안에서 보이도록 흰 줄
+  return <View className="h-[1.5px] bg-surface" />;
 }

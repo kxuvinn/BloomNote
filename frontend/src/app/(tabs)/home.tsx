@@ -1,19 +1,22 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { getFlowers, getMyShop, getRecords, type FlowerRecord } from '@/api';
+import { getFlowers, getMyShop, getRecords } from '@/api';
 import { BouquetArt, FlowerArt, flowerBg } from '@/components/flower-art';
 import { FlowerTile } from '@/components/flower-tile';
 import { SectionHeader } from '@/components/section-header';
-import { EmptyBox, ErrorBox, Loading } from '@/components/state-view';
+import { ErrorBox, Loading } from '@/components/state-view';
+import { Icon } from '@/components/ui/icon';
+import { Text } from '@/components/ui/text';
 import { useApi, useReloadOnFocus } from '@/hooks/use-api';
+import { archiveItems, type ArchiveItem } from '@/lib/archive-items';
 import { formatDate } from '@/lib/format';
 
 /**
  * 피그마 B-01 홈 / B-01 사장님 등록 시 홈
- * 꽃 도감 · 아카이브 · 내 매장 모두 실제 백엔드 데이터
+ * 꽃 도감 · 아카이브 · 내 매장은 실제 백엔드 데이터 (아카이브가 비면 예시 꽃다발)
  */
 export default function Home() {
   const insets = useSafeAreaInsets();
@@ -33,8 +36,8 @@ export default function Home() {
   return (
     <ScrollView
       className="flex-1 bg-bg"
-      contentContainerClassName="gap-5 px-6"
-      contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 16 }}
+      contentContainerClassName="gap-8 px-6"
+      contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 32 }}
       refreshControl={<RefreshControl refreshing={false} onRefresh={refresh} />}>
       {/* 상단: 로고 + 알림 */}
       <View className="flex-row items-center justify-between">
@@ -43,7 +46,7 @@ export default function Home() {
           <Text className="text-display font-bold text-ink">BloomNote</Text>
         </View>
         <Pressable hitSlop={8} onPress={() => router.push('/notifications')}>
-          <Ionicons name="notifications-outline" size={24} color="#1A1A1A" />
+          <Icon name="bell" size={24} color="#1A1A1A" />
         </Pressable>
       </View>
 
@@ -58,7 +61,7 @@ export default function Home() {
               <Text className="text-subtitle font-bold text-on-primary">꽃다발 등록</Text>
               <Text className="text-caption text-on-primary">꽃 선택 → QR 발급 → 인쇄</Text>
             </View>
-            <Ionicons name="add" size={22} color="#FFFFFF" />
+            <Icon name="plus" size={22} color="#FFFFFF" />
           </Pressable>
         </>
       ) : null}
@@ -71,7 +74,7 @@ export default function Home() {
           <Pressable
             onPress={() => router.push('/scan')}
             className="mt-2.5 flex-row items-center gap-1.5 self-start rounded-card bg-primary py-2 pl-3.5 pr-4 active:opacity-80">
-            <Ionicons name="scan-outline" size={16} color="#FFFFFF" />
+            <Icon name="qr" size={16} color="#FFFFFF" />
             <Text className="text-label font-medium text-on-primary">QR 스캔하기</Text>
           </Pressable>
         </View>
@@ -86,16 +89,17 @@ export default function Home() {
         ) : flowers.error ? (
           <ErrorBox message={flowers.error} onRetry={flowers.reload} />
         ) : (
-          <View className="flex-row gap-3">
-            {flowers.data?.items.slice(0, 3).map((f) => (
+          // 옆으로 넘겨서 꽃 전부 보기
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-6" contentContainerClassName="gap-3 px-6">
+            {flowers.data?.items.map((f) => (
               <FlowerTile
                 key={f.flower_id}
                 flower={f}
-                className="flex-1"
+                className="w-[132px]"
                 onPress={() => router.push({ pathname: '/flowers/[id]', params: { id: f.flower_id } })}
               />
             ))}
-          </View>
+          </ScrollView>
         )}
       </View>
 
@@ -106,38 +110,39 @@ export default function Home() {
           <Loading />
         ) : records.error ? (
           <ErrorBox message={records.error} onRetry={records.reload} />
-        ) : records.data?.items.length ? (
-          <View className="flex-row gap-3">
-            {records.data.items.slice(0, 3).map((r) => (
-              <ArchiveMini key={r.record_id} record={r} />
-            ))}
-            {/* 3개보다 적을 때 칸 너비 유지 */}
-            {Array.from({ length: Math.max(0, 3 - records.data.items.length) }, (_, i) => (
-              <View key={i} className="flex-1" />
-            ))}
-          </View>
         ) : (
-          <EmptyBox title="아직 기록한 꽃다발이 없어요" description="QR을 스캔해서 첫 꽃다발을 기록해 보세요" />
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-6" contentContainerClassName="gap-3 px-6">
+            {archiveItems(records.data?.items).map((item) => (
+              <ArchiveMini key={item.key} item={item} />
+            ))}
+          </ScrollView>
         )}
       </View>
     </ScrollView>
   );
 }
 
-/** 홈 아카이브 한 칸 (피그마 ArchiveMini) */
-function ArchiveMini({ record }: { record: FlowerRecord }) {
-  const first = record.flowers[0]?.flower_id;
+/** 홈 아카이브 한 칸 (피그마 ArchiveMini를 크게): 그림 + 제목 + From + 날짜 */
+function ArchiveMini({ item }: { item: ArchiveItem }) {
+  const bouquet = item.art === 'bouquet';
   return (
-    <Pressable
-      className="flex-1 gap-1.5 active:opacity-70"
-      onPress={() => router.push({ pathname: '/records/[id]', params: { id: record.record_id } })}>
-      <View className={`h-20 items-center justify-center rounded-card ${flowerBg(first)}`}>
-        <FlowerArt flowerId={first} size={60} />
+    <Pressable className="w-[160px] overflow-hidden rounded-2xl bg-surface-alt active:opacity-70" onPress={item.open}>
+      <View className={`h-[128px] items-center justify-center ${flowerBg(bouquet ? undefined : item.art)}`}>
+        {item.photo ? (
+          <Image source={{ uri: item.photo }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
+        ) : bouquet ? (
+          <BouquetArt width={96} />
+        ) : (
+          <FlowerArt flowerId={item.art} size={96} />
+        )}
       </View>
-      <Text className="text-label font-medium text-ink" numberOfLines={1}>
-        {record.title}
-      </Text>
-      <Text className="text-caption text-muted">{formatDate(record.received_date ?? record.created_at)}</Text>
+      <View className="gap-0.5 px-3.5 pb-3.5 pt-3">
+        <Text className="text-body font-bold text-ink" numberOfLines={1}>
+          {item.title}
+        </Text>
+        {item.giver ? <Text className="text-caption text-muted">From. {item.giver}</Text> : null}
+        <Text className="text-caption text-muted">{formatDate(item.date)}</Text>
+      </View>
     </Pressable>
   );
 }

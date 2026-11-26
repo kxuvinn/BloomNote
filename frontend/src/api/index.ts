@@ -6,6 +6,7 @@ import type {
   Card,
   ChatAnswer,
   Flower,
+  FlowerPrediction,
   FlowerRecord,
   ListResponse,
   QrIssue,
@@ -51,6 +52,14 @@ export const addRecordImage = (recordId: string, photo: LocalPhoto) => {
 // ── AI ──
 export const chat = (body: { message: string; record_id?: string; flower_ids?: string[] }) =>
   api<ChatAnswer>('/chat', { method: 'POST', body });
+/**
+ * 사진으로 꽃 인식.
+ * ⚠️ 서버는 "서버가 열 수 있는 사진 주소"를 받는데, 수령자가 사진을 올릴 API가 아직 없다.
+ *    지금은 폰 안의 사진 주소를 그대로 보낸다 → 서버가 가짜(mock) AI일 때만 결과가 나옴.
+ *    업로드 API가 생기면: 사진 업로드 → 받은 주소를 여기에 넘기기.
+ */
+export const predictFlower = (imageUrl: string) =>
+  api<FlowerPrediction>('/vision/predict', { method: 'POST', body: { image_url: imageUrl } });
 
 // ── 사장님: 매장 ──
 /** 내 매장. 등록 안 했으면 null (서버는 404) */

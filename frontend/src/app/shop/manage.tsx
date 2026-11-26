@@ -1,7 +1,8 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
+import { Icon } from '@/components/ui/icon';
+import { Text } from '@/components/ui/text';
 import { getMyShop } from '@/api';
 import { CardBox, ListRow } from '@/components/list-row';
 import { ErrorBox, Loading } from '@/components/state-view';
@@ -33,7 +34,7 @@ export default function ManageShop() {
         ) : (
           <>
             <CardBox className="flex-row items-center gap-3.5 px-4 py-4">
-              <Ionicons name="storefront-outline" size={26} color="#1A1A1A" />
+              <Icon name="store" size={26} color="#1A1A1A" />
               <View className="flex-1 gap-0.5">
                 <Text className="text-subtitle font-bold text-ink">{shop.name}</Text>
                 <Text className="text-caption text-muted">{shop.address}</Text>
