@@ -9,5 +9,5 @@
   - 스타일은 NativeWind `className`. 색은 `tailwind.config.js`의 피그마 토큰(primary, ink, muted, line…)만 쓴다.
   - 공용 UI는 `src/components/ui/`의 Button, TextField, NavBar, Screen을 재사용한다.
 - 디자인: 피그마 BloomNote (fileKey `CbGRv7T4gf9Ye7aWJpHx77`). 페이지 A 온보딩·로그인 / B 홈·QR·플라워 카드 / C 기록·아카이브 / D AI 관리·꽃 도감 / E 마이페이지. 일부 화면은 UI 미확정이라 `<Placeholder>`로 남겨둠.
-- 백엔드 API 문서: `https://bloomnote-api-smu1-d2bbcxf3cfeqa6gk.koreacentral-01.azurewebsites.net/docs`, 코드는 `backend` 브랜치.
+- 백엔드 API 문서: `https://bloomnote-api-smu1-d2bbcxf3cfeqa6gk.koreacentral-01.azurewebsites.net/docs`, 코드는 같은 저장소의 `backend/` 폴더. 응답 타입은 `shared/openapi.json` → `npm run gen:api`로 `src/api/schema.d.ts` 생성 (손으로 고치지 않기).
 - 작업 끝나면 `npx tsc --noEmit` 통과 확인.

@@ -9,9 +9,9 @@ React Native + Expo (SDK 58) + TypeScript + NativeWind(v4, Tailwind v3)
    ```powershell
    git clone https://github.com/aneyna/flower.git
    cd flower
-   git checkout frontend
    cd frontend
    npm install
+   copy .env.example .env
    ```
 
 ## 실행
@@ -78,10 +78,11 @@ tailwind.config.js      ← 피그마 색상·글자 크기
 
 - **로그인은 페이크.** 아이디·비밀번호를 서버로 보내지 않음. 사용자 구분은 `lib/user-id.ts`의 UUID → `X-User-Id` 헤더.
 - **색은 피그마 변수 이름으로.** `bg-primary`, `text-ink`, `text-muted`, `border-line` … (`tailwind.config.js` 참고). `#D9475C` 직접 쓰지 않기.
-- **API 주소는 `.env`.** 로컬 백엔드로 테스트할 땐 `.env.local`을 만들어 `EXPO_PUBLIC_API_URL=http://<내 PC IP>:8000` (커밋 안 됨).
+- **API 주소는 `.env`** (`.env.example`을 복사, 커밋 안 됨). 로컬 백엔드로 테스트할 땐 `EXPO_PUBLIC_API_URL=http://<내 PC IP>:8000`. 시연 때는 `EXPO_PUBLIC_DEMO_USER_ID`에 팀 공용 UUID를 넣으면 모든 폰이 같은 사용자.
+- **API 타입은 자동 생성.** `src/api/schema.d.ts`는 손으로 고치지 않고, 백엔드가 바뀌면 `npm run gen:api`. 화면에서 쓰는 이름은 `src/api/types.ts`.
 - **새 라이브러리는 `npx expo install 패키지명`** 으로 설치 (`npm install` 말고). SDK에 맞는 버전으로 깔아줌.
 - **UI 확정 전 화면**은 `<Placeholder>`로 자리만 잡아둠. 실제 화면 만들 때 지우고 작업.
-- 작업은 `frontend` 브랜치에서 각자 기능 브랜치(`fe/login` 등)를 따서 하고, 끝나면 `frontend`로 PR.
+- 작업은 `main`에서 기능 브랜치(`fe/login` 등)를 따서 하고, 끝나면 `main`으로 PR (저장소 루트 README 참고).
 
 ## 아직 할 것
 

@@ -1,0 +1,1028 @@
+{
+  "schema_version": 1,
+  "preparation_version": 1,
+  "azure_indexing": {
+    "validation_status": "not_validated_on_azure",
+    "planned_configuration": {
+      "parsingMode": "markdown",
+      "markdownParsingSubmode": "oneToMany",
+      "markdownHeaderDepth": "h2"
+    },
+    "requires_validation": [
+      "Blob metadata flower_id/document_version mapping",
+      "H2 section_title extraction and filterable index fields",
+      "Embedding skill input and vector field dimensions",
+      "Search result / catalog version matching and stale-section deletion"
+    ]
+  },
+  "flowers": [
+    {
+      "flower_id": "rose",
+      "flower_name": "장미",
+      "source_file": "rose.md",
+      "search_file": "search/rose.md",
+      "scientific_name": "Rosa",
+      "scientific_scope": "장미(rose)는 *Rosa* 속에 속하는 꽃으로, 정원과 화분에서 기르거나 절화로 이용한다. 대체로 줄기에 가시가 있고 꽃의 형태와 색이 다양하다. 야생 장미의 홑꽃과 원예적으로 육성된 겹꽃이 구별되며, 향과 꽃색도 품종에 따라 달라 한 가지 모습으로 설명하기 어렵다. [R2][R2], [R10][R10]",
+      "scientific_scope_origin": "1. 기본 정보와 특징: 첫 문단 원문",
+      "reviewed_on": "2026-11-24",
+      "source_sha256": "12c3b4b58525a4bd723ec542dd733a0833fae0446c1be8279dcb84f7754d75cb",
+      "search_sha256": "d059ef3ff720fe5e12540759b88c050704b79fed1abbdb79d44f35fb2feb5ff0",
+      "sources": [
+        {
+          "source_id": "rose:R1",
+          "reference_id": "R1",
+          "institution": "농촌진흥청 농사로",
+          "title": "장미",
+          "url": "https://www.nongsaro.go.kr/portal/ps/psb/psbl/workScheduleDtl.ps?cntntsNo=30688&menuId=PS00087",
+          "notes": "농작업일정, 재배환경·수확·작형별 일정. 페이지에는 공공누리 제2유형이 표시되어 있다."
+        },
+        {
+          "source_id": "rose:R2",
+          "reference_id": "R2",
+          "institution": "농촌진흥청 농사로",
+          "title": "장미의 치명적 매력 - 오월의 여왕, 장미의 탄생에서 산업까지 -",
+          "url": "https://www.nongsaro.go.kr/portal/ps/psv/psvr/psvrc/rdaInterDtl.mo?cntntsNo=34275&menuId=PS00063&pageIndex=1&srchType=a",
+          "notes": "RDA인테러뱅 제64호, 2012-05-02. 형태·이용·문화적 의미. 과거 자료의 생산·시장 통계는 본 문서에 채택하지 않았다."
+        },
+        {
+          "source_id": "rose:R3",
+          "reference_id": "R3",
+          "institution": "농촌진흥청 농사로",
+          "title": "꽃다발 오래 보관하는 꿀팁_Flower Teacher토선생",
+          "url": "https://www.nongsaro.go.kr/portal/ps/psb/psby/vodPlay.ps?mvpNo=2018",
+          "notes": "협조기관 국립원예특작과학원, 제작년도 2021년. 영상의 텍스트 시나리오 확인."
+        },
+        {
+          "source_id": "rose:R4",
+          "reference_id": "R4",
+          "institution": "충청남도농업기술원",
+          "title": "생활과수",
+          "url": "https://cnnongup.chungnam.go.kr/home/sub.cs?m=130",
+          "notes": "「장미( Rosa hybrida)의 계통과 재배방법에 대해서 설명하시오.」 항목. 학명 표기에만 사용했다."
+        },
+        {
+          "source_id": "rose:R5",
+          "reference_id": "R5",
+          "institution": "RHS",
+          "title": "Literacy focus: Flowers as symbols",
+          "url": "https://www.rhs.org.uk/education-learning/school-gardening/resources/curriculum-linked/the-meaning-of-flowers",
+          "notes": "교육 자료의 Spotlight on roses 본문. 색상별 문화적 의미이며 학명 미지정."
+        },
+        {
+          "source_id": "rose:R6",
+          "reference_id": "R6",
+          "institution": "RHS",
+          "title": "Cut flowers: cutting and conditioning",
+          "url": "https://www.rhs.org.uk/plants/for-places/cut-flowers-conditioning",
+          "notes": "구입한 절화에도 적용되는 안내의 목질화된 장미 줄기 항목. 소비자 준비 과정과 생산 단계의 수확을 구분함."
+        },
+        {
+          "source_id": "rose:R7",
+          "reference_id": "R7",
+          "institution": "University of Illinois Extension",
+          "title": "The Meaning of Flowers",
+          "url": "https://extension.illinois.edu/blogs/ilriverhort/2014-01-10-meaning-flowers",
+          "notes": "Rhonda Ferree, 2014-01-10. 강의용 꽃말 자료. 노란 장미의 상이한 해석을 확인했으며 현재의 보편적 의미로 단정하지 않음."
+        },
+        {
+          "source_id": "rose:R8",
+          "reference_id": "R8",
+          "institution": "Iowa State University Extension",
+          "title": "Flowers and Their Meanings: The Language of Flowers",
+          "url": "https://yardandgarden.extension.iastate.edu/how-to/flowers-and-their-meanings-language-flowers",
+          "notes": "일반명 Rose 색상별 꽃말 본문 확인."
+        },
+        {
+          "source_id": "rose:R9",
+          "reference_id": "R9",
+          "institution": "University of Illinois Extension",
+          "title": "Floriography: The meaning of flowers",
+          "url": "https://extension.illinois.edu/sites/default/files/floriography_flowers.pdf",
+          "notes": "2022-11 개정 PDF 2쪽 Rose 항목과 참고문헌 확인. R7은 2014년 강의 자료, 이 자료는 2022년 개정 PDF."
+        },
+        {
+          "source_id": "rose:R10",
+          "reference_id": "R10",
+          "institution": "RHS",
+          "title": "Roses (Rosa)",
+          "url": "https://www.rhs.org.uk/plants/roses",
+          "notes": "Botanical name 및 Appearance 확인. 개별 절화 품종은 미확정."
+        },
+        {
+          "source_id": "rose:C2",
+          "reference_id": "C2",
+          "institution": "Iowa State University Extension",
+          "title": "I received cut flowers for Valentine’s Day. How do I prolong their life?",
+          "url": "https://yardandgarden.extension.iastate.edu/faq/i-received-cut-flowers-valentines-day-how-do-i-prolong-their-life",
+          "notes": "2024-03-20 갱신 FAQ 본문 확인. 종별 전용 실험이 아닌 소비자 공통 지침."
+        }
+      ],
+      "constraints": [
+        {
+          "constraint_id": "rose:review-1",
+          "text": "꽃말 자료는 학명을 지정하지 않은 일반명 장미의 문화적 해석이다. R7은 2014년 강의 자료, R9는 2022년 개정 PDF이며, R9가 R8을 참고하므로 독립적인 검증으로 세지 않는다.",
+          "sections": [
+            "meaning"
+          ],
+          "origin_section": "7. 검토 메모",
+          "origin_note": 1,
+          "review_status": "requires_human_review"
+        },
+        {
+          "constraint_id": "rose:review-2",
+          "text": "R3은 장미를 사용한 일반 꽃다발 관리 영상의 텍스트 시나리오다. R6의 세로 절개는 목질화된 줄기에 한정하며, 공통 절화 관리와 구별한다.",
+          "sections": [
+            "care"
+          ],
+          "origin_section": "7. 검토 메모",
+          "origin_note": 2,
+          "review_status": "requires_human_review"
+        },
+        {
+          "constraint_id": "rose:review-4",
+          "text": "품종별 보존제 조성·농도, 보장 수명, 가정용 냉장 조건과 화분 물주기 간격·용량은 추가 확인이 필요하다. 시설 재배 수치를 모든 장미의 조건으로 일반화하지 않는다.",
+          "sections": [
+            "care",
+            "cultivation"
+          ],
+          "origin_section": "7. 검토 메모",
+          "origin_note": 4,
+          "review_status": "requires_human_review"
+        }
+      ],
+      "review_notes": [
+        "꽃말 자료는 학명을 지정하지 않은 일반명 장미의 문화적 해석이다. R7은 2014년 강의 자료, R9는 2022년 개정 PDF이며, R9가 R8을 참고하므로 독립적인 검증으로 세지 않는다.",
+        "R3은 장미를 사용한 일반 꽃다발 관리 영상의 텍스트 시나리오다. R6의 세로 절개는 목질화된 줄기에 한정하며, 공통 절화 관리와 구별한다.",
+        "개별 절화 품종과 원산지·과명, 자연 개화기의 단일 범위는 현재 문서의 자료로 확정하지 않았다. *Rosa hybrida*는 R4의 표기이며 농사로에서 확인한 학명이 아니다.",
+        "품종별 보존제 조성·농도, 보장 수명, 가정용 냉장 조건과 화분 물주기 간격·용량은 추가 확인이 필요하다. 시설 재배 수치를 모든 장미의 조건으로 일반화하지 않는다.",
+        "카드 문구와 선물 상황은 꽃말에서 착안한 예시다. 과거 생산·시장 통계는 이 문서의 설명에 사용하지 않았다."
+      ],
+      "sections": [
+        {
+          "section": "basic",
+          "section_title": "1. 기본 정보와 특징",
+          "section_key": "rose:basic",
+          "care_scope": "not_applicable",
+          "source_ids": [
+            "rose:R2",
+            "rose:R10",
+            "rose:R4"
+          ],
+          "constraint_ids": []
+        },
+        {
+          "section": "meaning",
+          "section_title": "2. 꽃말과 상징",
+          "section_key": "rose:meaning",
+          "care_scope": "not_applicable",
+          "source_ids": [
+            "rose:R2",
+            "rose:R5",
+            "rose:R8",
+            "rose:R9",
+            "rose:R7"
+          ],
+          "constraint_ids": [
+            "rose:review-1"
+          ]
+        },
+        {
+          "section": "care",
+          "section_title": "3. 꽃다발 관리법",
+          "section_key": "rose:care",
+          "care_scope": "mixed",
+          "source_ids": [
+            "rose:R3",
+            "rose:C2",
+            "rose:R6"
+          ],
+          "constraint_ids": [
+            "rose:review-2",
+            "rose:review-4"
+          ]
+        },
+        {
+          "section": "gift",
+          "section_title": "4. 선물 및 활용 정보",
+          "section_key": "rose:gift",
+          "care_scope": "not_applicable",
+          "source_ids": [
+            "rose:R2",
+            "rose:R3"
+          ],
+          "constraint_ids": []
+        },
+        {
+          "section": "cultivation",
+          "section_title": "5. 재배 정보(부가 정보)",
+          "section_key": "rose:cultivation",
+          "care_scope": "cultivation",
+          "source_ids": [
+            "rose:R1"
+          ],
+          "constraint_ids": [
+            "rose:review-4"
+          ]
+        }
+      ],
+      "document_version": "sha256:4ad422ccde16d6f408bc85be7178fbd2d94b43c0d41cb78ad4c2d35e66036750"
+    },
+    {
+      "flower_id": "tulip",
+      "flower_name": "튤립",
+      "source_file": "tulip.md",
+      "search_file": "search/tulip.md",
+      "scientific_name": "Tulipa gesneriana L.",
+      "scientific_scope": "튤립(tulip)은 백합과의 구근식물로, 이 문서의 기본 정보는 *Tulipa gesneriana L.*를 기준으로 한다. 봄꽃으로 판매되며 절화 꽃다발에도 이용된다. 꽃말과 절화 관리에는 일반적으로 튤립이라 부르는 꽃을 다룬 자료도 함께 참고했다. [T1][T1], [T3][T3], [T5][T5]",
+      "scientific_scope_origin": "1. 기본 정보와 특징: 첫 문단 원문",
+      "reviewed_on": "2026-11-24",
+      "source_sha256": "e92aa7d0d7b69e30835d3ccc328d24f930a25b76df1bf38154a49a2eec5da17c",
+      "search_sha256": "ccfe2b62d43fc1786b31dd6897f47fa0b86c3c722fc85c7aeb10abf4487036ee",
+      "sources": [
+        {
+          "source_id": "tulip:T1",
+          "reference_id": "T1",
+          "institution": "농촌진흥청 농사로",
+          "title": "튤립",
+          "url": "https://www.nongsaro.go.kr/portal/ps/psb/psbl/workScheduleDtl.ps?cntntsNo=30693&menuId=PS00087&sKidofcomdtySeCode=210003&totalSearchYn=Y",
+          "notes": "농작업일정, 학명·재배적 특성·작형별 출하시기. 페이지에 공공누리 제2유형 표시."
+        },
+        {
+          "source_id": "tulip:T2",
+          "reference_id": "T2",
+          "institution": "농촌진흥청 농사로",
+          "title": "튤립 실내 상자재배 시 절화 안정 생산을 위한 백색 LED 효과",
+          "url": "https://www.nongsaro.go.kr/portal/ps/psb/psbb/farmUseTechDtl.ps?farmPrcuseSeqNo=100000159382&menuId=PS00072&totalSearchYn=Y",
+          "notes": "영농활용기술, 제안자 오훈근(충청북도농업기술원), 반영년도 2021년. 재배관리·현장실증 자료."
+        },
+        {
+          "source_id": "tulip:T3",
+          "reference_id": "T3",
+          "institution": "농사로 농민신문 수록 페이지",
+          "title": "봄, 꽃 이름만으로도 ‘설렘’…알록달록 꽃대궐 가다",
+          "url": "https://www.nongsaro.go.kr/portal/ps/psx/psxs/newsMainView.ps?menuId=PS65437&newsSeqNo=137015",
+          "notes": "페이지 등록일 2026-03-29, 원저작 출처 농민신문, 조은별 기자. 농사로 수록 본문을 열람했으며 외부 원저작 사이트는 별도로 검증하지 않았다."
+        },
+        {
+          "source_id": "tulip:T4",
+          "reference_id": "T4",
+          "institution": "RHS",
+          "title": "Literacy focus: Flowers as symbols",
+          "url": "https://www.rhs.org.uk/education-learning/school-gardening/resources/curriculum-linked/the-meaning-of-flowers",
+          "notes": "일반명 튤립의 색·무늬별 문화적 해석. 학명 미지정."
+        },
+        {
+          "source_id": "tulip:T5",
+          "reference_id": "T5",
+          "institution": "Iowa State University Extension and Outreach",
+          "title": "All About Tulips",
+          "url": "https://yardandgarden.extension.iastate.edu/how-to/all-about-tulips",
+          "notes": "Tulips as Cut Flowers 절의 소비자 관리·줄기 신장 설명 확인. 구근 재배 절과 구별함."
+        },
+        {
+          "source_id": "tulip:T6",
+          "reference_id": "T6",
+          "institution": "Iowa State University Extension and Outreach",
+          "title": "Flowers and Their Meanings: The Language of Flowers",
+          "url": "https://yardandgarden.extension.iastate.edu/how-to/flowers-and-their-meanings-language-flowers",
+          "notes": "Ann Marie VanDerZanden, 최종 검토 2023-01. 일반명 tulip의 문화적 해석."
+        },
+        {
+          "source_id": "tulip:T7",
+          "reference_id": "T7",
+          "institution": "RHS",
+          "title": "Cut flowers: cutting and conditioning",
+          "url": "https://www.rhs.org.uk/plants/for-places/cut-flowers-conditioning",
+          "notes": "튤립을 명시한 줄기 지지·초기 물올림 처리 확인."
+        },
+        {
+          "source_id": "tulip:C1",
+          "reference_id": "C1",
+          "institution": "Iowa State University Extension and Outreach",
+          "title": "How to Care for Cut Flowers",
+          "url": "https://yardandgarden.extension.iastate.edu/how-to/how-care-cut-flowers",
+          "notes": "Aaron Steil, 최종 검토 2023-02. 선물받은 절화의 가정 관리 본문 확인. 특정 종 전용 실험은 아님."
+        },
+        {
+          "source_id": "tulip:T8",
+          "reference_id": "T8",
+          "institution": "New York Botanical Garden 도서관",
+          "title": "An Index of Flowers and Their Meanings",
+          "url": "https://libguides.nybg.org/c.php?g=655076&p=4597819",
+          "notes": "Tulipa 행과 1852년 Phelps 자료 설명을 확인. 현대의 단일한 꽃말이나 종별 생물학적 근거가 아님."
+        }
+      ],
+      "constraints": [
+        {
+          "constraint_id": "tulip:review-1",
+          "text": "기본 정보는 *Tulipa gesneriana L.* 기준이지만 꽃말 자료는 일반명 튤립 또는 튤립속을 다룬다. T3의 꽃말은 농사로에 수록된 농민신문 기사에서 소개한 문화적 의미이며 농사로 자체 연구 결과가 아니다. 외부 원저작 사이트는 별도로 확인하지 않았다.",
+          "sections": [
+            "basic",
+            "meaning"
+          ],
+          "origin_section": "7. 검토 메모",
+          "origin_note": 1,
+          "review_status": "requires_human_review"
+        },
+        {
+          "constraint_id": "tulip:review-3",
+          "text": "최적 화병 물높이, 품종별 보존제 배합, 동전·바늘·얼음의 효과와 가정용 관수 간격·용량은 추가 확인이 필요하다.",
+          "sections": [
+            "care",
+            "cultivation"
+          ],
+          "origin_section": "7. 검토 메모",
+          "origin_note": 3,
+          "review_status": "requires_human_review"
+        },
+        {
+          "constraint_id": "tulip:review-4",
+          "text": "T7의 신문지 지지는 초기 물올림 방법이다. 구근 저온처리·재배 온도와 꽃다발 보관 조건은 구별하며, 줄기 회복이나 수명을 보장하지 않는다. 카드 문구는 활용 예시다.",
+          "sections": [
+            "care",
+            "cultivation"
+          ],
+          "origin_section": "7. 검토 메모",
+          "origin_note": 4,
+          "review_status": "requires_human_review"
+        }
+      ],
+      "review_notes": [
+        "기본 정보는 *Tulipa gesneriana L.* 기준이지만 꽃말 자료는 일반명 튤립 또는 튤립속을 다룬다. T3의 꽃말은 농사로에 수록된 농민신문 기사에서 소개한 문화적 의미이며 농사로 자체 연구 결과가 아니다. 외부 원저작 사이트는 별도로 확인하지 않았다.",
+        "원산지와 세부 외형, 노지의 일반 개화 월 범위는 기존 자료로 확정하지 않았다. 꽃말의 역사적 차이는 종별 고유 의미로 한정하지 않는다.",
+        "최적 화병 물높이, 품종별 보존제 배합, 동전·바늘·얼음의 효과와 가정용 관수 간격·용량은 추가 확인이 필요하다.",
+        "T7의 신문지 지지는 초기 물올림 방법이다. 구근 저온처리·재배 온도와 꽃다발 보관 조건은 구별하며, 줄기 회복이나 수명을 보장하지 않는다. 카드 문구는 활용 예시다."
+      ],
+      "sections": [
+        {
+          "section": "basic",
+          "section_title": "1. 기본 정보와 특징",
+          "section_key": "tulip:basic",
+          "care_scope": "not_applicable",
+          "source_ids": [
+            "tulip:T1",
+            "tulip:T3",
+            "tulip:T5"
+          ],
+          "constraint_ids": [
+            "tulip:review-1"
+          ]
+        },
+        {
+          "section": "meaning",
+          "section_title": "2. 꽃말과 상징",
+          "section_key": "tulip:meaning",
+          "care_scope": "not_applicable",
+          "source_ids": [
+            "tulip:T3",
+            "tulip:T4",
+            "tulip:T6",
+            "tulip:T8"
+          ],
+          "constraint_ids": [
+            "tulip:review-1"
+          ]
+        },
+        {
+          "section": "care",
+          "section_title": "3. 꽃다발 관리법",
+          "section_key": "tulip:care",
+          "care_scope": "mixed",
+          "source_ids": [
+            "tulip:C1",
+            "tulip:T5",
+            "tulip:T7"
+          ],
+          "constraint_ids": [
+            "tulip:review-3",
+            "tulip:review-4"
+          ]
+        },
+        {
+          "section": "gift",
+          "section_title": "4. 선물 및 활용 정보",
+          "section_key": "tulip:gift",
+          "care_scope": "not_applicable",
+          "source_ids": [
+            "tulip:T5",
+            "tulip:T6"
+          ],
+          "constraint_ids": []
+        },
+        {
+          "section": "cultivation",
+          "section_title": "5. 재배 정보(부가 정보)",
+          "section_key": "tulip:cultivation",
+          "care_scope": "cultivation",
+          "source_ids": [
+            "tulip:T1",
+            "tulip:T2"
+          ],
+          "constraint_ids": [
+            "tulip:review-3",
+            "tulip:review-4"
+          ]
+        }
+      ],
+      "document_version": "sha256:2552948ea15451a02e8b45ece5a7d536a1f97409e0d769d6acb87066bc2eb59a"
+    },
+    {
+      "flower_id": "sunflower",
+      "flower_name": "해바라기",
+      "source_file": "sunflower.md",
+      "search_file": "search/sunflower.md",
+      "scientific_name": "Helianthus annuus",
+      "scientific_scope": "해바라기(sunflower)는 국화과의 한해살이풀로, 학명은 *Helianthus annuus*이다. 높이 1~2m로 자라는 일반 형태가 소개되어 있으며, 식물체에는 거친 털이 있고 넓은 달걀 모양의 잎이 어긋나게 달린다. 잎 가장자리에는 큰 톱니가 있으며, 줄기 끝의 두상꽃차례는 가장자리가 황색이고 가운데가 자갈색으로 설명된다. [S1][S1]",
+      "scientific_scope_origin": "1. 기본 정보와 특징: 첫 문단 원문",
+      "reviewed_on": "2026-11-24",
+      "source_sha256": "45fa6103d4ea367490d31812f6bae679c3e246027e48dbf2c004c73a4ae6bf29",
+      "search_sha256": "ea2b1c88d729af432649a03cdfbab63587f12f6e465fb3caa7b306bd7583cd27",
+      "sources": [
+        {
+          "source_id": "sunflower:S1",
+          "reference_id": "S1",
+          "institution": "농촌진흥청 농사로",
+          "title": "해바라기",
+          "url": "https://www.nongsaro.go.kr/portal/ps/psz/psza/contentSub.ps?cntntsNo=204892&detailSrch=&menuId=PS04103&pageIndex=28&pageSize=10&pageUnit=6&sDtlSrchText=&sText=&sType=sCntntsSj",
+          "notes": "생약명 향일규화가 함께 표기된 항목. 학명·형태·개화·환경·이용 관련 본문을 2026-11-24에 열람했다. 민간요법의 치료 주장과 복용법은 본 문서에 채택하지 않았다."
+        },
+        {
+          "source_id": "sunflower:S2",
+          "reference_id": "S2",
+          "institution": "농촌진흥청 농사로",
+          "title": "농업기술길잡이_87_초화류",
+          "url": "https://www.nongsaro.go.kr/portal/ps/psb/psbx/cropEbookLst.ps?menuId=PS65290&sStdPrdlstCode=FL0121ZZ&stdPrdlstCode=FL&totalSearchYn=Y",
+          "notes": "2026-11-24에 목차만 확인. 「제2장 절화용 초화류」의 「11. 해바라기(Helianthus spp.)」, 표시 쪽수 235. 본문 미열람으로 세부 내용의 근거로 사용하지 않았다."
+        },
+        {
+          "source_id": "sunflower:S3",
+          "reference_id": "S3",
+          "institution": "농촌진흥청 국립원예특작과학원",
+          "title": "오늘의 꽃 — 해바라기(8월 31일)",
+          "url": "https://www.nihhs.go.kr/usr/persnal/Flower_today.do?dataNo=244&totalSearchYn=Y",
+          "notes": "학명·꽃말·이용 본문 확인. 관리법 자료와 문화적 소개를 구분함."
+        },
+        {
+          "source_id": "sunflower:S4",
+          "reference_id": "S4",
+          "institution": "RHS",
+          "title": "Literacy focus: Flowers as symbols",
+          "url": "https://www.rhs.org.uk/education-learning/school-gardening/resources/curriculum-linked/the-meaning-of-flowers",
+          "notes": "일반명 sunflower의 문화적 의미. 학명 미지정."
+        },
+        {
+          "source_id": "sunflower:S5",
+          "reference_id": "S5",
+          "institution": "Utah State University Extension",
+          "title": "Sunflower Cut Flower Production in Utah",
+          "url": "https://extension.usu.edu/productionhort/research/sunflower-cut-flower-production-in-utah",
+          "notes": "Harvest and Storage 절 본문 확인. 생산자용 수확 후 지침이며 소비자 적용 범위를 본문에 제한함."
+        },
+        {
+          "source_id": "sunflower:S6",
+          "reference_id": "S6",
+          "institution": "University of Massachusetts Amherst, CAFE",
+          "title": "Postharvest Handling of Six Field-grown Cut Flowers; Astilbe, Gladiolus, Helianthus, Liatris, Lilium, Zinnia",
+          "url": "https://www.umass.edu/agriculture-food-environment/greenhouse-floriculture/fact-sheets/postharvest-handling-of-six-field-grown-cut-flowers-astilbe-gladiolus-helianthus-liatris",
+          "notes": "Helianthus (Sunflower) 절 본문. 상업적 수확 후 처리 자료이며 가정용 약제 처방에 사용하지 않음."
+        },
+        {
+          "source_id": "sunflower:C1",
+          "reference_id": "C1",
+          "institution": "Iowa State University Extension and Outreach",
+          "title": "How to Care for Cut Flowers",
+          "url": "https://yardandgarden.extension.iastate.edu/how-to/how-care-cut-flowers",
+          "notes": "Aaron Steil, 최종 검토 2023-02. 선물받은 절화의 가정 관리 본문 확인. 특정 종 전용 실험은 아님."
+        },
+        {
+          "source_id": "sunflower:S7",
+          "reference_id": "S7",
+          "institution": "University of Illinois Extension",
+          "title": "Floriography: The meaning of flowers",
+          "url": "https://extension.illinois.edu/sites/default/files/floriography_flowers.pdf",
+          "notes": "2022-11 개정 PDF 2쪽 Sunflower 항목 확인. 문화적 해석."
+        },
+        {
+          "source_id": "sunflower:S8",
+          "reference_id": "S8",
+          "institution": "New York Botanical Garden 도서관",
+          "title": "An Index of Flowers and Their Meanings",
+          "url": "https://libguides.nybg.org/c.php?g=655076&p=4597819",
+          "notes": "Helianthus 행과 1852년 Phelps 자료 설명 확인. 역사적·속 수준의 상징."
+        },
+        {
+          "source_id": "sunflower:S9",
+          "reference_id": "S9",
+          "institution": "RHS",
+          "title": "How to grow Helianthus (sunflowers)",
+          "url": "https://www.rhs.org.uk/plants/helianthus/growing-guide",
+          "notes": "일년생 품종의 크기·꽃색 차이. 재배 정보와 소비자 화병 관리는 구별함."
+        }
+      ],
+      "constraints": [
+        {
+          "constraint_id": "sunflower:review-1",
+          "text": "S3은 *Helianthus annuus*와 꽃말을 함께 소개하지만 꽃말 자체는 문화적 상징이다. 다른 꽃말 자료는 일반명 또는 속 수준이며 특정 종만의 의미로 한정하지 않는다.",
+          "sections": [
+            "meaning"
+          ],
+          "origin_section": "7. 검토 메모",
+          "origin_note": 1,
+          "review_status": "requires_human_review"
+        },
+        {
+          "constraint_id": "sunflower:review-2",
+          "text": "S5·S6은 생산·상업 유통 단계의 수확 후 자료다. 물속 잎 정리와 깨끗한 물 사용을 가정 관리에 참고했으며, 잎 두 장 남기기나 전문 냉장·약제 처리를 가정의 필수 관리법으로 삼지 않았다.",
+          "sections": [
+            "care"
+          ],
+          "origin_section": "7. 검토 메모",
+          "origin_note": 2,
+          "review_status": "requires_human_review"
+        },
+        {
+          "constraint_id": "sunflower:review-3",
+          "text": "가정용 물높이, 보존제 조성·농도, 품종별 보장 수명은 추가 확인이 필요하다. 원산지, 파종일별 개화 조절·일장 반응·품종별 생육 차이와 구체적인 광량·온도·토양 pH·관수 간격·시비량도 기존 자료만으로 확정하지 않았다.",
+          "sections": [
+            "care",
+            "cultivation"
+          ],
+          "origin_section": "7. 검토 메모",
+          "origin_note": 3,
+          "review_status": "requires_human_review"
+        }
+      ],
+      "review_notes": [
+        "S3은 *Helianthus annuus*와 꽃말을 함께 소개하지만 꽃말 자체는 문화적 상징이다. 다른 꽃말 자료는 일반명 또는 속 수준이며 특정 종만의 의미로 한정하지 않는다.",
+        "S5·S6은 생산·상업 유통 단계의 수확 후 자료다. 물속 잎 정리와 깨끗한 물 사용을 가정 관리에 참고했으며, 잎 두 장 남기기나 전문 냉장·약제 처리를 가정의 필수 관리법으로 삼지 않았다.",
+        "가정용 물높이, 보존제 조성·농도, 품종별 보장 수명은 추가 확인이 필요하다. 원산지, 파종일별 개화 조절·일장 반응·품종별 생육 차이와 구체적인 광량·온도·토양 pH·관수 간격·시비량도 기존 자료만으로 확정하지 않았다.",
+        "초화류 길잡이의 「해바라기(Helianthus spp.)」는 목차상 235쪽 항목만 확인했고 본문 링크는 서비스 이용 불가 화면을 반환했다. 속 단위 제목을 세부 관리 근거로 쓰지 않았다. [S2][S2]",
+        "S1의 민간요법·치료 주장과 복용법은 포함하지 않았다. 카드 문구와 선물 상황은 꽃말에서 착안한 예시다."
+      ],
+      "sections": [
+        {
+          "section": "basic",
+          "section_title": "1. 기본 정보와 특징",
+          "section_key": "sunflower:basic",
+          "care_scope": "not_applicable",
+          "source_ids": [
+            "sunflower:S1",
+            "sunflower:S9"
+          ],
+          "constraint_ids": []
+        },
+        {
+          "section": "meaning",
+          "section_title": "2. 꽃말과 상징",
+          "section_key": "sunflower:meaning",
+          "care_scope": "not_applicable",
+          "source_ids": [
+            "sunflower:S3",
+            "sunflower:S4",
+            "sunflower:S7",
+            "sunflower:S8"
+          ],
+          "constraint_ids": [
+            "sunflower:review-1"
+          ]
+        },
+        {
+          "section": "care",
+          "section_title": "3. 꽃다발 관리법",
+          "section_key": "sunflower:care",
+          "care_scope": "mixed",
+          "source_ids": [
+            "sunflower:C1",
+            "sunflower:S6",
+            "sunflower:S5"
+          ],
+          "constraint_ids": [
+            "sunflower:review-2",
+            "sunflower:review-3"
+          ]
+        },
+        {
+          "section": "gift",
+          "section_title": "4. 선물 및 활용 정보",
+          "section_key": "sunflower:gift",
+          "care_scope": "not_applicable",
+          "source_ids": [
+            "sunflower:S3",
+            "sunflower:S1"
+          ],
+          "constraint_ids": []
+        },
+        {
+          "section": "cultivation",
+          "section_title": "5. 재배 정보(부가 정보)",
+          "section_key": "sunflower:cultivation",
+          "care_scope": "cultivation",
+          "source_ids": [
+            "sunflower:S1"
+          ],
+          "constraint_ids": [
+            "sunflower:review-3"
+          ]
+        }
+      ],
+      "document_version": "sha256:4d3f08d1efa22579f3f02f216d29327ad99bcee4d0492b709e53f86a7a8c4e48"
+    },
+    {
+      "flower_id": "daisy",
+      "flower_name": "데이지",
+      "source_file": "daisy.md",
+      "search_file": "search/daisy.md",
+      "scientific_name": "Bellis perennis",
+      "scientific_scope": "이 문서의 데이지는 국화과의 *Bellis perennis*로, 영어로는 English Daisy라고 부른다. 유럽과 지중해 지역이 원산지인 내한성 여러해살이풀이며, 재배할 때는 가을에 씨를 뿌리는 한해살이풀로 다루기도 한다. [D1][D1], [D2][D2], [D7][D7]",
+      "scientific_scope_origin": "1. 기본 정보와 특징: 첫 문단 원문",
+      "reviewed_on": "2026-11-24",
+      "source_sha256": "25714536f2ed132f8e2b4c43596477d667a6c2021e9edc190607906f140bb262",
+      "search_sha256": "eab745aefcb532e938cd06baa25a9db5a48907e89413fb05d64950fcc88c74f6",
+      "sources": [
+        {
+          "source_id": "daisy:D1",
+          "reference_id": "D1",
+          "institution": "농촌진흥청 농사로",
+          "title": "농업기술길잡이_87_초화류",
+          "url": "https://www.nongsaro.go.kr/portal/ps/psb/psbx/cropEbookLst.ps?menuId=PS65290&sStdPrdlstCode=FL0121ZZ&stdPrdlstCode=FL&totalSearchYn=Y",
+          "notes": "「제1장 화단 및 분화용 초화류」의 데이지 항목, 목차상 27쪽."
+        },
+        {
+          "source_id": "daisy:D2",
+          "reference_id": "D2",
+          "institution": "충청남도농업기술원",
+          "title": "생활과수",
+          "url": "https://cnnongup.chungnam.go.kr/home/sub.cs?m=130",
+          "notes": "「데이지(Bellis perennis)」 항목. 기본 특징과 재배 정보."
+        },
+        {
+          "source_id": "daisy:D3",
+          "reference_id": "D3",
+          "institution": "RHS",
+          "title": "Literacy focus: Flowers as symbols",
+          "url": "https://www.rhs.org.uk/education-learning/school-gardening/resources/curriculum-linked/the-meaning-of-flowers",
+          "notes": "Daisy의 꽃말."
+        },
+        {
+          "source_id": "daisy:D4",
+          "reference_id": "D4",
+          "institution": "Iowa State University Extension and Outreach",
+          "title": "Flowers and Their Meanings: The Language of Flowers",
+          "url": "https://yardandgarden.extension.iastate.edu/how-to/flowers-and-their-meanings-language-flowers",
+          "notes": "Ann Marie VanDerZanden, 최종 검토 2023-01. Daisy의 꽃말."
+        },
+        {
+          "source_id": "daisy:D5",
+          "reference_id": "D5",
+          "institution": "경상북도수목원",
+          "title": "재미있는 꽃 이야기",
+          "url": "https://www.gb.go.kr/page/13602/12272.do",
+          "notes": "데이지의 꽃말과 문화적 해석."
+        },
+        {
+          "source_id": "daisy:D6",
+          "reference_id": "D6",
+          "institution": "Oklahoma State University Extension",
+          "title": "The Care and Handling of Cut Flowers",
+          "url": "https://extension.okstate.edu/fact-sheets/the-care-and-handling-of-cut-flowers?Forwarded=pods.dasnr.okstate.edu/docushare/dsweb/Get/Document-1115/HLA-6426web.pdf",
+          "notes": "표 1의 *Bellis perennis* 수확 발달 단계."
+        },
+        {
+          "source_id": "daisy:C1",
+          "reference_id": "C1",
+          "institution": "Iowa State University Extension and Outreach",
+          "title": "How to Care for Cut Flowers",
+          "url": "https://yardandgarden.extension.iastate.edu/how-to/how-care-cut-flowers",
+          "notes": "Aaron Steil, 최종 검토 2023-02. 선물받은 절화의 가정 관리."
+        },
+        {
+          "source_id": "daisy:D7",
+          "reference_id": "D7",
+          "institution": "NC State Extension",
+          "title": "Bellis perennis",
+          "url": "https://plants.ces.ncsu.edu/plants/bellis-perennis/",
+          "notes": "일반명, 과명, 기본 특징과 재배 조건."
+        },
+        {
+          "source_id": "daisy:D8",
+          "reference_id": "D8",
+          "institution": "NC State Extension",
+          "title": "Leucanthemum x superbum (Shasta Daisy)",
+          "url": "https://plants.ces.ncsu.edu/plants/leucanthemum-x-superbum/",
+          "notes": "학명, 꽃 형태와 절화 이용."
+        },
+        {
+          "source_id": "daisy:D9",
+          "reference_id": "D9",
+          "institution": "NC State Extension",
+          "title": "Transvaal Daisy - Gerbera jamesonii",
+          "url": "https://plants.ces.ncsu.edu/plants/gerbera-jamesonii/common-name/transvaal-daisy/",
+          "notes": "일반명과 교잡 거베라에 관한 설명."
+        }
+      ],
+      "constraints": [
+        {
+          "constraint_id": "daisy:review-1",
+          "text": "꽃말 자료 D3~D5는 학명을 지정하지 않는다. 본문의 꽃말은 일반명 데이지의 문화적 의미이며, *Bellis perennis* 고유의 꽃말로 한정하지 않는다. 카드 문구와 선물 활용은 이 의미에서 착안한 제안이다.",
+          "sections": [
+            "meaning",
+            "gift"
+          ],
+          "origin_section": "7. 검토 메모",
+          "origin_note": 1,
+          "review_status": "requires_human_review"
+        },
+        {
+          "constraint_id": "daisy:review-2",
+          "text": "C1은 공통 절화 관리 자료다. *Bellis perennis*의 전용 물올림·물높이·보존제·화병 수명·시든 꽃 회복법에 관한 근거는 확보하지 못했다. D6의 생산자 수확 기준만으로 가정에서의 보존 기간이나 절화 적합성을 일반화하지 않는다.",
+          "sections": [
+            "care",
+            "cultivation"
+          ],
+          "origin_section": "7. 검토 메모",
+          "origin_note": 2,
+          "review_status": "requires_human_review"
+        },
+        {
+          "constraint_id": "daisy:review-5",
+          "text": "D2의 따뜻하고 배수 좋은 재배지 설명과 D7의 서늘하고 습윤한 환경 설명은 지역·재배 문맥이 다르므로 하나의 최적 조건으로 합치지 않았다. D8·D9는 종을 구별하는 참고 자료로만 사용했다.",
+          "sections": [
+            "basic",
+            "cultivation"
+          ],
+          "origin_section": "7. 검토 메모",
+          "origin_note": 5,
+          "review_status": "requires_human_review"
+        }
+      ],
+      "review_notes": [
+        "꽃말 자료 D3~D5는 학명을 지정하지 않는다. 본문의 꽃말은 일반명 데이지의 문화적 의미이며, *Bellis perennis* 고유의 꽃말로 한정하지 않는다. 카드 문구와 선물 활용은 이 의미에서 착안한 제안이다.",
+        "C1은 공통 절화 관리 자료다. *Bellis perennis*의 전용 물올림·물높이·보존제·화병 수명·시든 꽃 회복법에 관한 근거는 확보하지 못했다. D6의 생산자 수확 기준만으로 가정에서의 보존 기간이나 절화 적합성을 일반화하지 않는다.",
+        "D1은 목차만 확인했으며 본문 연결 링크는 서비스 이용 불가 화면을 반환했다. 학명과 화단·분화용 분류에만 활용했다. D2는 항목 본문을 확인했으나 발행·개정일은 확인하지 못했다.",
+        "꽃 모양·색·크기의 세부 범위와 정확한 개화 월, 관수 간격·용량 및 시비 기준은 정리한 자료만으로 확정하지 않았다. 농사로 본문의 세부 형태·개화·재배 설명도 확인하지 못했다.",
+        "D2의 따뜻하고 배수 좋은 재배지 설명과 D7의 서늘하고 습윤한 환경 설명은 지역·재배 문맥이 다르므로 하나의 최적 조건으로 합치지 않았다. D8·D9는 종을 구별하는 참고 자료로만 사용했다."
+      ],
+      "sections": [
+        {
+          "section": "basic",
+          "section_title": "1. 기본 정보와 특징",
+          "section_key": "daisy:basic",
+          "care_scope": "not_applicable",
+          "source_ids": [
+            "daisy:D1",
+            "daisy:D2",
+            "daisy:D7",
+            "daisy:D8",
+            "daisy:D9"
+          ],
+          "constraint_ids": [
+            "daisy:review-5"
+          ]
+        },
+        {
+          "section": "meaning",
+          "section_title": "2. 꽃말과 상징",
+          "section_key": "daisy:meaning",
+          "care_scope": "not_applicable",
+          "source_ids": [
+            "daisy:D3",
+            "daisy:D4",
+            "daisy:D5"
+          ],
+          "constraint_ids": [
+            "daisy:review-1"
+          ]
+        },
+        {
+          "section": "care",
+          "section_title": "3. 꽃다발 관리법",
+          "section_key": "daisy:care",
+          "care_scope": "mixed",
+          "source_ids": [
+            "daisy:C1",
+            "daisy:D7",
+            "daisy:D8",
+            "daisy:D9"
+          ],
+          "constraint_ids": [
+            "daisy:review-2"
+          ]
+        },
+        {
+          "section": "gift",
+          "section_title": "4. 선물 및 활용 정보",
+          "section_key": "daisy:gift",
+          "care_scope": "not_applicable",
+          "source_ids": [
+            "daisy:D1",
+            "daisy:D2"
+          ],
+          "constraint_ids": [
+            "daisy:review-1"
+          ]
+        },
+        {
+          "section": "cultivation",
+          "section_title": "5. 재배 정보(부가 정보)",
+          "section_key": "daisy:cultivation",
+          "care_scope": "cultivation",
+          "source_ids": [
+            "daisy:D2",
+            "daisy:D7",
+            "daisy:D6"
+          ],
+          "constraint_ids": [
+            "daisy:review-2",
+            "daisy:review-5"
+          ]
+        }
+      ],
+      "document_version": "sha256:8192af8020162fe6530b2757b3eb819010161843b3c7751c17bcc67f22d591f0"
+    },
+    {
+      "flower_id": "dandelion",
+      "flower_name": "민들레",
+      "source_file": "dandelion.md",
+      "search_file": "search/dandelion.md",
+      "scientific_name": "Taraxacum platycarpum",
+      "scientific_scope": "민들레(dandelion)는 국화과의 여러해살이풀로, 이 문서는 *Taraxacum platycarpum*을 기준으로 한다. 높이는 10~25cm로 소개되며, 원줄기 없이 뿌리에서 나온 잎이 바닥에 퍼지고 뿌리는 깊고 길게 뻗는다. 꽃대 끝에는 노란 꽃이 하나씩 달리며, 열매에는 흰 관모가 있다. [M1][M1]",
+      "scientific_scope_origin": "1. 기본 정보와 특징: 첫 문단 원문",
+      "reviewed_on": "2026-11-24",
+      "source_sha256": "5330b6fb8d1a38d9ee55e175e14c4f2df34991486356e03723c42fcd7b56251b",
+      "search_sha256": "7309377ae14ad03c9a7745cf0d39a77d1bd6a508ec17b667ca1bea4db61d6f84",
+      "sources": [
+        {
+          "source_id": "dandelion:M1",
+          "reference_id": "M1",
+          "institution": "농촌진흥청 농사로",
+          "title": "민들레",
+          "url": "https://www.nongsaro.go.kr/portal/ps/psz/psza/contentSub.ps?cntntsNo=204996&menuId=PS04103",
+          "notes": "생약명 포공영이 함께 표시된 항목. 학명·형태·개화·환경·이용 본문을 2026-11-24에 열람했다. 동속식물과 외래종 언급의 적용 범위를 구분했다."
+        },
+        {
+          "source_id": "dandelion:M2",
+          "reference_id": "M2",
+          "institution": "농촌진흥청 농사로",
+          "title": "봄의 전령, 산채 - 맛과 향기를 넘어 이용으로 -",
+          "url": "https://www.nongsaro.go.kr/portal/ps/psv/psvr/psvrc/rdaInterDtl.ps?cntntsNo=34272&menuId=PS00063",
+          "notes": "RDA인테러뱅 제61호, 2012-04-11. 「산채는 어디에 많이 날까?」의 양지형 산채 설명을 2026-11-24에 열람했다. 학명 미지정 자료임을 표시했다."
+        },
+        {
+          "source_id": "dandelion:M3",
+          "reference_id": "M3",
+          "institution": "농촌진흥청 농사로",
+          "title": "민들레 재배",
+          "url": "https://www.nongsaro.go.kr/portal/ps/psb/psbk/kidoContentsFileView.mo?kidofcomdtyNo=22773",
+          "notes": "2026-11-24에 문서뷰어의 제목만 확인. 본문 뷰어 요청은 Cache miss로 실패했다. 내용 근거로 사용하지 않았다."
+        },
+        {
+          "source_id": "dandelion:M4",
+          "reference_id": "M4",
+          "institution": "경상북도수목원",
+          "title": "재미있는 꽃 이야기",
+          "url": "https://www.gb.go.kr/page/13602/12272.do",
+          "notes": "민들레 항목 본문. 학명이 없는 문화·설화 소개의 꽃말이며 특정 종 전용 해석이 아님."
+        },
+        {
+          "source_id": "dandelion:M5",
+          "reference_id": "M5",
+          "institution": "Iowa State University Extension and Outreach",
+          "title": "Flowers and Their Meanings: The Language of Flowers",
+          "url": "https://yardandgarden.extension.iastate.edu/how-to/flowers-and-their-meanings-language-flowers",
+          "notes": "Ann Marie VanDerZanden, 최종 검토 2023-01. Dandelion 항목, 학명 미지정."
+        },
+        {
+          "source_id": "dandelion:C1",
+          "reference_id": "C1",
+          "institution": "Iowa State University Extension and Outreach",
+          "title": "How to Care for Cut Flowers",
+          "url": "https://yardandgarden.extension.iastate.edu/how-to/how-care-cut-flowers",
+          "notes": "Aaron Steil, 최종 검토 2023-02. 선물받은 절화의 가정 관리 본문 확인. 특정 종 전용 실험은 아님."
+        },
+        {
+          "source_id": "dandelion:M6",
+          "reference_id": "M6",
+          "institution": "New York Botanical Garden 도서관",
+          "title": "An Index of Flowers and Their Meanings",
+          "url": "https://libguides.nybg.org/c.php?g=655076&p=4597819",
+          "notes": "Taraxacum 행과 1852년 Phelps 자료 설명 확인. 역사적·속 수준의 문화적 상징."
+        },
+        {
+          "source_id": "dandelion:M7",
+          "reference_id": "M7",
+          "institution": "NC State Extension",
+          "title": "Dandelion - Taraxacum officinale",
+          "url": "https://plants.ces.ncsu.edu/plants/taraxacum-officinale/common-name/dandelion/",
+          "notes": "제목의 학명 및 Description 확인. 서양민들레와의 종 구별에만 사용. 대상 종의 전용 절화 관리 근거가 아님."
+        }
+      ],
+      "constraints": [
+        {
+          "constraint_id": "dandelion:review-1",
+          "text": "꽃말 자료 M4·M5는 학명을 지정하지 않고 M6은 민들레속을 다룬다. *Taraxacum platycarpum*만의 고유 꽃말로 확인된 것은 아니다.",
+          "sections": [
+            "meaning"
+          ],
+          "origin_section": "7. 검토 메모",
+          "origin_note": 1,
+          "review_status": "requires_human_review"
+        },
+        {
+          "constraint_id": "dandelion:review-2",
+          "text": "M1은 동속식물과 외래종을 함께 언급하고 서양민들레 이미지도 포함한다. 외래종의 연중 개화 설명을 대상 종의 개화기로 사용하지 않았다. M2도 학명을 지정하지 않아 종별 재배 실증과 구별한다.",
+          "sections": [
+            "basic",
+            "cultivation"
+          ],
+          "origin_section": "7. 검토 메모",
+          "origin_note": 2,
+          "review_status": "requires_human_review"
+        },
+        {
+          "constraint_id": "dandelion:review-3",
+          "text": "대상 종의 절화 수확 단계·물올림·물높이·보존제·화병 수명·개화 상태 유지·홀씨 보존 방법은 추가 확인이 필요하다. 일반적인 유액 줄기의 열처리나 다른 절화의 관리법을 민들레 전용 처방으로 적용하지 않는다.",
+          "sections": [
+            "care"
+          ],
+          "origin_section": "7. 검토 메모",
+          "origin_note": 3,
+          "review_status": "requires_human_review"
+        }
+      ],
+      "review_notes": [
+        "꽃말 자료 M4·M5는 학명을 지정하지 않고 M6은 민들레속을 다룬다. *Taraxacum platycarpum*만의 고유 꽃말로 확인된 것은 아니다.",
+        "M1은 동속식물과 외래종을 함께 언급하고 서양민들레 이미지도 포함한다. 외래종의 연중 개화 설명을 대상 종의 개화기로 사용하지 않았다. M2도 학명을 지정하지 않아 종별 재배 실증과 구별한다.",
+        "대상 종의 절화 수확 단계·물올림·물높이·보존제·화병 수명·개화 상태 유지·홀씨 보존 방법은 추가 확인이 필요하다. 일반적인 유액 줄기의 열처리나 다른 절화의 관리법을 민들레 전용 처방으로 적용하지 않는다.",
+        "원산지와 재배 온도·토양 pH·파종 간격·관수량·시비량은 기존 자료로 확정하지 않았다. 「민들레 재배」는 제목만 확인했으며 본문 요청이 Cache miss로 실패해 재배 근거로 채택하지 않았다. [M3][M3]",
+        "야생 분포·잡초 관리·전초 건조는 절화 관리 근거가 아니다. 민간요법의 치료 효능과 복용법은 포함하지 않았으며, 상품 형태 확인과 카드 문구는 활용 제안이다."
+      ],
+      "sections": [
+        {
+          "section": "basic",
+          "section_title": "1. 기본 정보와 특징",
+          "section_key": "dandelion:basic",
+          "care_scope": "not_applicable",
+          "source_ids": [
+            "dandelion:M1",
+            "dandelion:M7"
+          ],
+          "constraint_ids": [
+            "dandelion:review-2"
+          ]
+        },
+        {
+          "section": "meaning",
+          "section_title": "2. 꽃말과 상징",
+          "section_key": "dandelion:meaning",
+          "care_scope": "not_applicable",
+          "source_ids": [
+            "dandelion:M4",
+            "dandelion:M5",
+            "dandelion:M6"
+          ],
+          "constraint_ids": [
+            "dandelion:review-1"
+          ]
+        },
+        {
+          "section": "care",
+          "section_title": "3. 꽃다발 관리법",
+          "section_key": "dandelion:care",
+          "care_scope": "mixed",
+          "source_ids": [
+            "dandelion:C1"
+          ],
+          "constraint_ids": [
+            "dandelion:review-3"
+          ]
+        },
+        {
+          "section": "gift",
+          "section_title": "4. 선물 및 활용 정보",
+          "section_key": "dandelion:gift",
+          "care_scope": "not_applicable",
+          "source_ids": [
+            "dandelion:M4",
+            "dandelion:M5",
+            "dandelion:M1"
+          ],
+          "constraint_ids": []
+        },
+        {
+          "section": "cultivation",
+          "section_title": "5. 재배 정보(부가 정보)",
+          "section_key": "dandelion:cultivation",
+          "care_scope": "cultivation",
+          "source_ids": [
+            "dandelion:M1",
+            "dandelion:M2"
+          ],
+          "constraint_ids": [
+            "dandelion:review-2"
+          ]
+        }
+      ],
+      "document_version": "sha256:1cdfe0e06f8317b243d1bbab1ef8055357be64b9861653c11a2eb739b8b50ff1"
+    }
+  ]
+}

@@ -26,6 +26,11 @@ API 문서: http://localhost:8000/docs
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
+응답 형식(`app/schemas.py`의 `*Out` 모델)이나 라우터를 바꿨으면 API 형식 파일을 다시 만들어 **같이 커밋**합니다. 프론트 타입이 이 파일로 만들어집니다.
+```powershell
+.\.venv\Scripts\python.exe -m scripts.export_openapi
+```
+
 ## 환경변수
 
 `.env.example`을 `.env`로 복사해 사용합니다. **`.env`는 커밋하지 않습니다.**
