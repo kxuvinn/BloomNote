@@ -5,12 +5,12 @@ from sqlalchemy.orm import Session
 from ..db import get_db
 from ..errors import not_found
 from ..models import Flower
-from ..schemas import flower_out, listing
+from ..schemas import FlowerOut, Page, flower_out, listing
 
 router = APIRouter(prefix="/flowers", tags=["꽃 정보"])
 
 
-@router.get("")
+@router.get("", response_model=Page[FlowerOut])
 def list_flowers(q: str | None = None, db: Session = Depends(get_db)):
     query = select(Flower).order_by(Flower.flower_id)
     if q:
@@ -22,7 +22,7 @@ def list_flowers(q: str | None = None, db: Session = Depends(get_db)):
     return listing([flower_out(f) for f in db.scalars(query)])
 
 
-@router.get("/{flower_id}")
+@router.get("/{flower_id}", response_model=FlowerOut)
 def get_flower(flower_id: str, db: Session = Depends(get_db)):
     flower = db.get(Flower, flower_id)
     if not flower:

@@ -5,14 +5,15 @@ from sqlalchemy.orm import Session
 from ..db import get_db
 from ..deps import current_user
 from ..models import ChatHistory, Flower, User
-from ..schemas import ChatIn, PredictIn, RecommendIn, flower_out, listing
+from ..schemas import (ChatIn, ChatOut, Page, PredictIn, PredictOut, RecommendationOut,
+                       RecommendIn, flower_out, listing)
 from ..services import ai
 from .records import owned_record
 
 router = APIRouter(tags=["AI 연동"])
 
 
-@router.post("/chat")
+@router.post("/chat", response_model=ChatOut)
 def chat(body: ChatIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
     flower_ids = body.flower_ids
     if body.record_id:
@@ -25,7 +26,7 @@ def chat(body: ChatIn, user: User = Depends(current_user), db: Session = Depends
     return result
 
 
-@router.post("/vision/predict")
+@router.post("/vision/predict", response_model=PredictOut)
 def predict(body: PredictIn, user: User = Depends(current_user)):
     return ai.predict(body.image_url)
 
@@ -40,7 +41,7 @@ _RECOMMEND = {
 }
 
 
-@router.post("/recommendations")
+@router.post("/recommendations", response_model=Page[RecommendationOut])
 def recommend(body: RecommendIn, db: Session = Depends(get_db)):
     wanted = _RECOMMEND.get(body.occasion, ["rose", "daisy"])
     found = {f.flower_id: f for f in db.scalars(select(Flower).where(Flower.flower_id.in_(wanted)))}

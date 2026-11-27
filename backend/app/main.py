@@ -9,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from . import config, errors
 from .init_db import init
 from .routers import ai, bouquets, flowers, records, shops
+from .schemas import ErrorOut, HealthOut
 
 
 @asynccontextmanager
@@ -26,13 +27,16 @@ app.add_middleware(CORSMiddleware, allow_origins=config.CORS_ORIGINS,
                    allow_methods=["*"], allow_headers=["*"])
 errors.register(app)
 
+# 에러는 모두 { error_code, message } 이므로 OpenAPI 문서에도 공통으로 표시한다
+ERROR_RESPONSES = {code: {"model": ErrorOut} for code in (400, 403, 404, 409, 413, 503)}
+
 for module in (shops, flowers, bouquets, records, ai):
-    app.include_router(module.router)
+    app.include_router(module.router, responses=ERROR_RESPONSES)
 
 Path(config.UPLOAD_DIR).mkdir(parents=True, exist_ok=True)
 app.mount("/uploads", StaticFiles(directory=config.UPLOAD_DIR), name="uploads")
 
 
-@app.get("/health", tags=["상태"])
+@app.get("/health", tags=["상태"], response_model=HealthOut)
 def health():
     return {"status": "ok", "use_mock": config.USE_MOCK}

@@ -44,11 +44,13 @@
   },
   "scripts": {
     "start": "expo start",
-    "reset-project": "node ./scripts/reset-project.js",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "typecheck": "tsc --noEmit",
+    "gen:api": "npx -y -p typescript@5 -p openapi-typescript@7 openapi-typescript ../shared/openapi.json -o src/api/schema.d.ts",
+    "check:api": "npm run gen:api && git diff --exit-code -- src/api/schema.d.ts"
   },
   "private": true
 }

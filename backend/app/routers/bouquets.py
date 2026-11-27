@@ -12,7 +12,8 @@ from ..db import get_db
 from ..deps import current_seller
 from ..errors import ApiError, bad_request, forbidden, not_found
 from ..models import Bouquet, Flower, GiftMessage, QRCode, User
-from ..schemas import BouquetPatch, MessageIn, bouquet_out, card_out, listing
+from ..schemas import (BouquetOut, BouquetPatch, CardOut, MessageIn, Page, QrOut,
+                       bouquet_out, card_out, listing)
 from ..services.storage import save_image
 
 router = APIRouter(tags=["꽃다발 · QR · 카드"])
@@ -44,7 +45,7 @@ def _owned(db: Session, bouquet_id: str, seller: User) -> Bouquet:
     return bouquet
 
 
-@router.post("/bouquets", status_code=201)
+@router.post("/bouquets", status_code=201, response_model=BouquetOut)
 def create_bouquet(
     photo: UploadFile = File(...),
     flower_ids: list[str] = Form(default=[]),
@@ -59,20 +60,20 @@ def create_bouquet(
     return bouquet_out(bouquet)
 
 
-@router.get("/bouquets")
+@router.get("/bouquets", response_model=Page[BouquetOut])
 def my_bouquets(seller: User = Depends(current_seller), db: Session = Depends(get_db)):
     query = (select(Bouquet).where(Bouquet.seller_id == seller.user_id)
              .order_by(Bouquet.created_at.desc()))
     return listing([bouquet_out(b) for b in db.scalars(query)])
 
 
-@router.get("/bouquets/{bouquet_id}")
+@router.get("/bouquets/{bouquet_id}", response_model=BouquetOut)
 def get_bouquet(bouquet_id: str, seller: User = Depends(current_seller),
                 db: Session = Depends(get_db)):
     return bouquet_out(_owned(db, bouquet_id, seller))
 
 
-@router.patch("/bouquets/{bouquet_id}")
+@router.patch("/bouquets/{bouquet_id}", response_model=BouquetOut)
 def update_bouquet(bouquet_id: str, body: BouquetPatch, seller: User = Depends(current_seller),
                    db: Session = Depends(get_db)):
     # 승인 후에도 수정 가능, QR은 유지 (합의 #5)
@@ -85,7 +86,7 @@ def update_bouquet(bouquet_id: str, body: BouquetPatch, seller: User = Depends(c
     return bouquet_out(bouquet)
 
 
-@router.post("/bouquets/{bouquet_id}/approve")
+@router.post("/bouquets/{bouquet_id}/approve", response_model=BouquetOut)
 def approve(bouquet_id: str, seller: User = Depends(current_seller),
             db: Session = Depends(get_db)):
     bouquet = _owned(db, bouquet_id, seller)
@@ -98,7 +99,7 @@ def approve(bouquet_id: str, seller: User = Depends(current_seller),
     return bouquet_out(bouquet)
 
 
-@router.post("/bouquets/{bouquet_id}/message")
+@router.post("/bouquets/{bouquet_id}/message", response_model=BouquetOut)
 def set_message(bouquet_id: str, body: MessageIn, seller: User = Depends(current_seller),
                 db: Session = Depends(get_db)):
     bouquet = _owned(db, bouquet_id, seller)
@@ -110,7 +111,7 @@ def set_message(bouquet_id: str, body: MessageIn, seller: User = Depends(current
     return bouquet_out(bouquet)
 
 
-@router.post("/bouquets/{bouquet_id}/qr")
+@router.post("/bouquets/{bouquet_id}/qr", response_model=QrOut)
 def issue_qr(bouquet_id: str, seller: User = Depends(current_seller),
              db: Session = Depends(get_db)):
     bouquet = _owned(db, bouquet_id, seller)
@@ -134,7 +135,7 @@ def card_bouquet(db: Session, access_token: str) -> Bouquet:
     return db.get(Bouquet, qr.bouquet_id)
 
 
-@router.get("/cards/{access_token}")
+@router.get("/cards/{access_token}", response_model=CardOut)
 def get_card(access_token: str, db: Session = Depends(get_db)):
     return card_out(card_bouquet(db, access_token))
 

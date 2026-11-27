@@ -144,3 +144,140 @@ def record_out(r: FlowerRecord) -> dict:
 
 def listing(items: list) -> dict:
     return {"items": items, "total": len(items)}
+
+
+# ---------------------------------------------------------------------------
+# 응답 계약 (response_model)
+# 프론트 타입(frontend/src/api/schema.d.ts)은 여기서 만들어진 OpenAPI로 자동 생성된다.
+# 응답 필드를 바꾸면 반드시 `python -m scripts.export_openapi`를 다시 실행해 커밋한다.
+# ---------------------------------------------------------------------------
+from typing import Any, Generic, TypeVar  # noqa: E402
+
+from pydantic import ConfigDict  # noqa: E402
+
+T = TypeVar("T")
+
+
+class Page(BaseModel, Generic[T]):
+    """모든 목록 응답: { items, total }"""
+    items: list[T]
+    total: int
+
+
+class ErrorOut(BaseModel):
+    """모든 에러 응답: { error_code, message }"""
+    error_code: str
+    message: str
+
+
+class HealthOut(BaseModel):
+    status: str
+    use_mock: bool
+
+
+class ShopOut(BaseModel):
+    shop_id: str
+    name: str
+    business_number: str
+    address: str
+    phone: str
+    is_seller: bool
+
+
+class FlowerOut(BaseModel):
+    flower_id: str
+    name: str
+    name_en: str
+    meaning: str
+    meaning_by_color: dict[str, str]
+    features: str
+    care_info: str
+    source: str
+
+
+class BouquetOut(BaseModel):
+    bouquet_id: str
+    photo_url: str | None
+    status: Literal["draft", "approved"]
+    created_at: str
+    flowers: list[FlowerOut]
+    message: str | None
+    care_guide: str | None
+    access_token: str | None
+
+
+class CardOut(BaseModel):
+    """QR로 누구나 열람하는 정보. 판매자 정보·승인 상태는 담지 않는다."""
+    bouquet_id: str
+    photo_url: str | None
+    created_at: str
+    flowers: list[FlowerOut]
+    message: str | None
+    care_guide: str | None
+    access_token: str | None
+
+
+class QrOut(BaseModel):
+    access_token: str
+    url: str
+    image_url: str
+
+
+class RecordImageOut(BaseModel):
+    image_id: str
+    image_url: str
+
+
+class StatusOut(BaseModel):
+    status_id: str
+    condition: Literal["good", "wilting", "withered"]
+    memo: str | None
+    recorded_at: str
+
+
+class RecordOut(BaseModel):
+    record_id: str
+    bouquet_id: str
+    title: str
+    giver_name: str | None
+    received_date: str | None
+    reason: str | None
+    memo: str | None
+    created_at: str
+    flowers: list[FlowerOut]
+    images: list[RecordImageOut]
+    statuses: list[StatusOut]
+
+
+class ScheduleOut(BaseModel):
+    schedule_id: str
+    care_date: str
+    care_item: str
+
+
+class CareOut(BaseModel):
+    care: str
+    sources: list[Any]
+
+
+class ChatOut(BaseModel):
+    answer: str
+    resolved_flower_ids: list[str]
+    sources: list[Any]  # 2번(RAG) 포맷 확정 전: 문자열 또는 {source_name, source_url}
+    needs_clarification: bool
+
+
+class CandidateOut(BaseModel):
+    model_config = ConfigDict(extra="allow")
+    flower_id: str
+    confidence: float
+
+
+class PredictOut(BaseModel):
+    predicted_flower_id: str | None
+    confidence: float
+    candidates: list[CandidateOut]
+
+
+class RecommendationOut(FlowerOut):
+    reason: str

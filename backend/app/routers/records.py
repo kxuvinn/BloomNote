@@ -10,7 +10,8 @@ from ..db import get_db
 from ..deps import current_user
 from ..errors import forbidden, not_found
 from ..models import CareSchedule, FlowerRecord, FlowerStatus, RecordImage, User
-from ..schemas import RecordIn, RecordPatch, StatusIn, listing, record_out
+from ..schemas import (CareOut, Page, RecordImageOut, RecordIn, RecordOut, RecordPatch,
+                       ScheduleOut, StatusIn, StatusOut, listing, record_out)
 from ..services import ai
 from ..services.storage import save_image
 from .bouquets import card_bouquet
@@ -33,7 +34,7 @@ def _default_schedule(start: date) -> list[CareSchedule]:
     return [CareSchedule(care_date=start + timedelta(days=d), care_item=item) for d, item in plan]
 
 
-@router.post("", status_code=201)
+@router.post("", status_code=201, response_model=RecordOut)
 def create_record(body: RecordIn, user: User = Depends(current_user),
                   db: Session = Depends(get_db)):
     bouquet = card_bouquet(db, body.access_token)
@@ -48,7 +49,7 @@ def create_record(body: RecordIn, user: User = Depends(current_user),
     return record_out(record)
 
 
-@router.get("")
+@router.get("", response_model=Page[RecordOut])
 def list_records(q: str | None = None, sort: Literal["latest", "oldest"] = "latest",
                  user: User = Depends(current_user), db: Session = Depends(get_db)):
     query = select(FlowerRecord).where(FlowerRecord.user_id == user.user_id)
@@ -63,12 +64,12 @@ def list_records(q: str | None = None, sort: Literal["latest", "oldest"] = "late
     return listing([record_out(r) for r in db.scalars(query)])
 
 
-@router.get("/{record_id}")
+@router.get("/{record_id}", response_model=RecordOut)
 def get_record(record_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
     return record_out(owned_record(db, record_id, user))
 
 
-@router.patch("/{record_id}")
+@router.patch("/{record_id}", response_model=RecordOut)
 def update_record(record_id: str, body: RecordPatch, user: User = Depends(current_user),
                   db: Session = Depends(get_db)):
     record = owned_record(db, record_id, user)
@@ -86,7 +87,7 @@ def delete_record(record_id: str, user: User = Depends(current_user),
     return Response(status_code=204)
 
 
-@router.post("/{record_id}/images", status_code=201)
+@router.post("/{record_id}/images", status_code=201, response_model=RecordImageOut)
 def add_image(record_id: str, image: UploadFile = File(...), user: User = Depends(current_user),
               db: Session = Depends(get_db)):
     record = owned_record(db, record_id, user)
@@ -96,7 +97,7 @@ def add_image(record_id: str, image: UploadFile = File(...), user: User = Depend
     return {"image_id": row.image_id, "image_url": row.image_url}
 
 
-@router.get("/{record_id}/care")
+@router.get("/{record_id}/care", response_model=CareOut)
 def care(record_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
     record = owned_record(db, record_id, user)
     flowers = record.bouquet.flowers
@@ -107,7 +108,7 @@ def care(record_id: str, user: User = Depends(current_user), db: Session = Depen
     return {"care": result["answer"], "sources": result["sources"]}
 
 
-@router.get("/{record_id}/schedule")
+@router.get("/{record_id}/schedule", response_model=Page[ScheduleOut])
 def schedule(record_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
     record = owned_record(db, record_id, user)
     return listing([
@@ -116,7 +117,7 @@ def schedule(record_id: str, user: User = Depends(current_user), db: Session = D
     ])
 
 
-@router.post("/{record_id}/status", status_code=201)
+@router.post("/{record_id}/status", status_code=201, response_model=StatusOut)
 def add_status(record_id: str, body: StatusIn, user: User = Depends(current_user),
                db: Session = Depends(get_db)):
     record = owned_record(db, record_id, user)

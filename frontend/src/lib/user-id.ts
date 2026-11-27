@@ -5,9 +5,13 @@ import * as Crypto from 'expo-crypto';
 // 그걸 "이 사용자"라는 표시(X-User-Id 헤더)로 계속 쓴다.
 const KEY = 'bloomnote.userId';
 
+// 시연용: .env에 EXPO_PUBLIC_DEMO_USER_ID를 넣으면 모든 기기가 같은 사용자로 동작한다
+const DEMO_USER_ID = process.env.EXPO_PUBLIC_DEMO_USER_ID?.trim() || null;
+
 let cached: string | null = null;
 
 export async function getUserId(): Promise<string> {
+  if (DEMO_USER_ID) return DEMO_USER_ID;
   if (cached) return cached;
 
   const saved = await AsyncStorage.getItem(KEY);
