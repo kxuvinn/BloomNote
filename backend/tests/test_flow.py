@@ -121,3 +121,17 @@ def test_ai_mock_and_failure(client, monkeypatch):
     monkeypatch.setattr(config, "CHAT_API_URL", "")
     r = client.post("/chat", json={"message": "안녕"}, headers=user())
     assert (r.status_code, r.json()["error_code"]) == (503, "AI_UNAVAILABLE")
+
+
+def test_unexpected_error_is_json(client, monkeypatch):
+    # 사진 저장(Blob 등)에서 예상 못 한 에러가 나도 JSON 500으로 돌려준다
+    def broken(_):
+        raise RuntimeError("blob down")
+
+    monkeypatch.setattr("app.routers.bouquets.save_image", broken)
+    seller = user()
+    client.post("/shops", json=SHOP, headers=seller)
+    with TestClient(app, raise_server_exceptions=False) as c:
+        r = c.post("/bouquets", files=photo(), headers=seller)
+    assert r.status_code == 500
+    assert r.json()["error_code"] == "INTERNAL_ERROR"

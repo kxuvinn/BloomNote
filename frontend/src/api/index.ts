@@ -1,5 +1,7 @@
 // 화면에서는 이 파일의 함수만 가져다 쓰기: import { getFlowers } from '@/api';
 // 새 API가 필요하면 여기에 함수 하나씩 추가 (노션 "API 연동 안내사항" 참고)
+import { File } from 'expo-file-system';
+
 import { api, ApiError } from './client';
 import type {
   Bouquet,
@@ -23,9 +25,9 @@ export type * from './types';
 export type LocalPhoto = { uri: string; mimeType?: string };
 
 function appendPhoto(form: FormData, field: string, photo: LocalPhoto) {
-  const type = photo.mimeType === 'image/png' ? 'image/png' : 'image/jpeg';
-  // React Native의 FormData는 { uri, name, type } 객체를 파일로 보낸다
-  form.append(field, { uri: photo.uri, name: type === 'image/png' ? 'photo.png' : 'photo.jpg', type } as never);
+  // Expo SDK 58의 fetch(expo/fetch)는 예전 RN 방식 { uri, name, type } 파일을 보내지 못하고
+  // 요청 전에 에러를 낸다("서버에 연결할 수 없어요"로 보임). expo-file-system의 File로 넣어야 한다.
+  form.append(field, new File(photo.uri));
 }
 
 // ── 꽃 도감 (헤더 없이도 됨) ──

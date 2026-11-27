@@ -58,11 +58,17 @@ export async function api<T>(path: string, { method = 'GET', body, query }: Opti
   try {
     const res = await fetch(url, { method, headers, body: payload, signal: controller.signal });
     const text = await res.text();
-    const data = text ? JSON.parse(text) : null;
+    let data: unknown = null;
+    try {
+      data = text ? JSON.parse(text) : null;
+    } catch {
+      // 응답이 왔는데 JSON이 아니면(서버 500 등) "연결 실패"가 아니라 서버 오류로 알려준다
+      throw new ApiError(res.status, 'INVALID_RESPONSE', `서버 오류가 발생했어요. (HTTP ${res.status})`);
+    }
 
     if (!res.ok) {
       const err = data as Partial<ApiErrorBody> | null;
-      throw new ApiError(res.status, err?.error_code ?? 'UNKNOWN', err?.message ?? '요청에 실패했어요.');
+      throw new ApiError(res.status, err?.error_code ?? 'UNKNOWN', err?.message ?? `요청에 실패했어요. (HTTP ${res.status})`);
     }
     return data as T;
   } catch (e) {
