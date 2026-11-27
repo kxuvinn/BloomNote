@@ -28,7 +28,18 @@ app.add_middleware(CORSMiddleware, allow_origins=config.CORS_ORIGINS,
 errors.register(app)
 
 # 에러는 모두 { error_code, message } 이므로 OpenAPI 문서에도 공통으로 표시한다
-ERROR_RESPONSES = {code: {"model": ErrorOut} for code in (400, 403, 404, 409, 413, 503)}
+# 설명 문구를 직접 적는다. 기본 문구는 파이썬 버전마다 달라서(예: 413) openapi.json이 PC마다 바뀌기 때문
+ERROR_RESPONSES = {
+    code: {"model": ErrorOut, "description": description}
+    for code, description in (
+        (400, "잘못된 요청"),
+        (403, "권한 없음"),
+        (404, "찾을 수 없음"),
+        (409, "상태 충돌"),
+        (413, "파일이 너무 큼"),
+        (503, "AI 응답 실패"),
+    )
+}
 
 for module in (shops, flowers, bouquets, records, ai):
     app.include_router(module.router, responses=ERROR_RESPONSES)

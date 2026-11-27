@@ -52,64 +52,64 @@
             }
           },
           "400": {
+            "description": "잘못된 요청",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Bad Request"
+            }
           },
           "403": {
+            "description": "권한 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Forbidden"
+            }
           },
           "404": {
+            "description": "찾을 수 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Not Found"
+            }
           },
           "409": {
+            "description": "상태 충돌",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Conflict"
+            }
           },
           "413": {
+            "description": "파일이 너무 큼",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Content Too Large"
+            }
           },
           "503": {
+            "description": "AI 응답 실패",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Service Unavailable"
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -161,64 +161,64 @@
             }
           },
           "400": {
+            "description": "잘못된 요청",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Bad Request"
+            }
           },
           "403": {
+            "description": "권한 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Forbidden"
+            }
           },
           "404": {
+            "description": "찾을 수 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Not Found"
+            }
           },
           "409": {
+            "description": "상태 충돌",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Conflict"
+            }
           },
           "413": {
+            "description": "파일이 너무 큼",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Content Too Large"
+            }
           },
           "503": {
+            "description": "AI 응답 실패",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Service Unavailable"
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -270,64 +270,64 @@
             }
           },
           "400": {
+            "description": "잘못된 요청",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Bad Request"
+            }
           },
           "403": {
+            "description": "권한 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Forbidden"
+            }
           },
           "404": {
+            "description": "찾을 수 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Not Found"
+            }
           },
           "409": {
+            "description": "상태 충돌",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Conflict"
+            }
           },
           "413": {
+            "description": "파일이 너무 큼",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Content Too Large"
+            }
           },
           "503": {
+            "description": "AI 응답 실패",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Service Unavailable"
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -372,64 +372,64 @@
             }
           },
           "400": {
+            "description": "잘못된 요청",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Bad Request"
+            }
           },
           "403": {
+            "description": "권한 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Forbidden"
+            }
           },
           "404": {
+            "description": "찾을 수 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Not Found"
+            }
           },
           "409": {
+            "description": "상태 충돌",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Conflict"
+            }
           },
           "413": {
+            "description": "파일이 너무 큼",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Content Too Large"
+            }
           },
           "503": {
+            "description": "AI 응답 실패",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Service Unavailable"
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -491,64 +491,64 @@
             }
           },
           "400": {
+            "description": "잘못된 요청",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Bad Request"
+            }
           },
           "403": {
+            "description": "권한 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Forbidden"
+            }
           },
           "404": {
+            "description": "찾을 수 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Not Found"
+            }
           },
           "409": {
+            "description": "상태 충돌",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Conflict"
+            }
           },
           "413": {
+            "description": "파일이 너무 큼",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Content Too Large"
+            }
           },
           "503": {
+            "description": "AI 응답 실패",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Service Unavailable"
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -598,64 +598,64 @@
             }
           },
           "400": {
+            "description": "잘못된 요청",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Bad Request"
+            }
           },
           "403": {
+            "description": "권한 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Forbidden"
+            }
           },
           "404": {
+            "description": "찾을 수 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Not Found"
+            }
           },
           "409": {
+            "description": "상태 충돌",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Conflict"
+            }
           },
           "413": {
+            "description": "파일이 너무 큼",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Content Too Large"
+            }
           },
           "503": {
+            "description": "AI 응답 실패",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Service Unavailable"
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -716,64 +716,64 @@
             }
           },
           "400": {
+            "description": "잘못된 요청",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Bad Request"
+            }
           },
           "403": {
+            "description": "권한 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Forbidden"
+            }
           },
           "404": {
+            "description": "찾을 수 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Not Found"
+            }
           },
           "409": {
+            "description": "상태 충돌",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Conflict"
+            }
           },
           "413": {
+            "description": "파일이 너무 큼",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Content Too Large"
+            }
           },
           "503": {
+            "description": "AI 응답 실패",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Service Unavailable"
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -842,64 +842,64 @@
             }
           },
           "400": {
+            "description": "잘못된 요청",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Bad Request"
+            }
           },
           "403": {
+            "description": "권한 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Forbidden"
+            }
           },
           "404": {
+            "description": "찾을 수 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Not Found"
+            }
           },
           "409": {
+            "description": "상태 충돌",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Conflict"
+            }
           },
           "413": {
+            "description": "파일이 너무 큼",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Content Too Large"
+            }
           },
           "503": {
+            "description": "AI 응답 실패",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Service Unavailable"
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -960,64 +960,64 @@
             }
           },
           "400": {
+            "description": "잘못된 요청",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Bad Request"
+            }
           },
           "403": {
+            "description": "권한 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Forbidden"
+            }
           },
           "404": {
+            "description": "찾을 수 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Not Found"
+            }
           },
           "409": {
+            "description": "상태 충돌",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Conflict"
+            }
           },
           "413": {
+            "description": "파일이 너무 큼",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Content Too Large"
+            }
           },
           "503": {
+            "description": "AI 응답 실패",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Service Unavailable"
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -1088,64 +1088,64 @@
             }
           },
           "400": {
+            "description": "잘못된 요청",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Bad Request"
+            }
           },
           "403": {
+            "description": "권한 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Forbidden"
+            }
           },
           "404": {
+            "description": "찾을 수 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Not Found"
+            }
           },
           "409": {
+            "description": "상태 충돌",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Conflict"
+            }
           },
           "413": {
+            "description": "파일이 너무 큼",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Content Too Large"
+            }
           },
           "503": {
+            "description": "AI 응답 실패",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Service Unavailable"
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -1206,64 +1206,64 @@
             }
           },
           "400": {
+            "description": "잘못된 요청",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Bad Request"
+            }
           },
           "403": {
+            "description": "권한 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Forbidden"
+            }
           },
           "404": {
+            "description": "찾을 수 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Not Found"
+            }
           },
           "409": {
+            "description": "상태 충돌",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Conflict"
+            }
           },
           "413": {
+            "description": "파일이 너무 큼",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Content Too Large"
+            }
           },
           "503": {
+            "description": "AI 응답 실패",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Service Unavailable"
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -1308,64 +1308,64 @@
             }
           },
           "400": {
+            "description": "잘못된 요청",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Bad Request"
+            }
           },
           "403": {
+            "description": "권한 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Forbidden"
+            }
           },
           "404": {
+            "description": "찾을 수 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Not Found"
+            }
           },
           "409": {
+            "description": "상태 충돌",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Conflict"
+            }
           },
           "413": {
+            "description": "파일이 너무 큼",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Content Too Large"
+            }
           },
           "503": {
+            "description": "AI 응답 실패",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Service Unavailable"
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -1403,64 +1403,64 @@
             "description": "Successful Response"
           },
           "400": {
+            "description": "잘못된 요청",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Bad Request"
+            }
           },
           "403": {
+            "description": "권한 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Forbidden"
+            }
           },
           "404": {
+            "description": "찾을 수 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Not Found"
+            }
           },
           "409": {
+            "description": "상태 충돌",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Conflict"
+            }
           },
           "413": {
+            "description": "파일이 너무 큼",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Content Too Large"
+            }
           },
           "503": {
+            "description": "AI 응답 실패",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Service Unavailable"
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -1522,64 +1522,64 @@
             }
           },
           "400": {
+            "description": "잘못된 요청",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Bad Request"
+            }
           },
           "403": {
+            "description": "권한 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Forbidden"
+            }
           },
           "404": {
+            "description": "찾을 수 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Not Found"
+            }
           },
           "409": {
+            "description": "상태 충돌",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Conflict"
+            }
           },
           "413": {
+            "description": "파일이 너무 큼",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Content Too Large"
+            }
           },
           "503": {
+            "description": "AI 응답 실패",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Service Unavailable"
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -1659,64 +1659,64 @@
             }
           },
           "400": {
+            "description": "잘못된 요청",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Bad Request"
+            }
           },
           "403": {
+            "description": "권한 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Forbidden"
+            }
           },
           "404": {
+            "description": "찾을 수 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Not Found"
+            }
           },
           "409": {
+            "description": "상태 충돌",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Conflict"
+            }
           },
           "413": {
+            "description": "파일이 너무 큼",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Content Too Large"
+            }
           },
           "503": {
+            "description": "AI 응답 실패",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Service Unavailable"
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -1777,64 +1777,64 @@
             }
           },
           "400": {
+            "description": "잘못된 요청",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Bad Request"
+            }
           },
           "403": {
+            "description": "권한 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Forbidden"
+            }
           },
           "404": {
+            "description": "찾을 수 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Not Found"
+            }
           },
           "409": {
+            "description": "상태 충돌",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Conflict"
+            }
           },
           "413": {
+            "description": "파일이 너무 큼",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Content Too Large"
+            }
           },
           "503": {
+            "description": "AI 응답 실패",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Service Unavailable"
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -1903,64 +1903,64 @@
             }
           },
           "400": {
+            "description": "잘못된 요청",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Bad Request"
+            }
           },
           "403": {
+            "description": "권한 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Forbidden"
+            }
           },
           "404": {
+            "description": "찾을 수 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Not Found"
+            }
           },
           "409": {
+            "description": "상태 충돌",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Conflict"
+            }
           },
           "413": {
+            "description": "파일이 너무 큼",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Content Too Large"
+            }
           },
           "503": {
+            "description": "AI 응답 실패",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Service Unavailable"
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -2012,64 +2012,64 @@
             "description": "Successful Response"
           },
           "400": {
+            "description": "잘못된 요청",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Bad Request"
+            }
           },
           "403": {
+            "description": "권한 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Forbidden"
+            }
           },
           "404": {
+            "description": "찾을 수 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Not Found"
+            }
           },
           "409": {
+            "description": "상태 충돌",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Conflict"
+            }
           },
           "413": {
+            "description": "파일이 너무 큼",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Content Too Large"
+            }
           },
           "503": {
+            "description": "AI 응답 실패",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Service Unavailable"
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -2140,64 +2140,64 @@
             }
           },
           "400": {
+            "description": "잘못된 요청",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Bad Request"
+            }
           },
           "403": {
+            "description": "권한 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Forbidden"
+            }
           },
           "404": {
+            "description": "찾을 수 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Not Found"
+            }
           },
           "409": {
+            "description": "상태 충돌",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Conflict"
+            }
           },
           "413": {
+            "description": "파일이 너무 큼",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Content Too Large"
+            }
           },
           "503": {
+            "description": "AI 응답 실패",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Service Unavailable"
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -2258,64 +2258,64 @@
             }
           },
           "400": {
+            "description": "잘못된 요청",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Bad Request"
+            }
           },
           "403": {
+            "description": "권한 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Forbidden"
+            }
           },
           "404": {
+            "description": "찾을 수 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Not Found"
+            }
           },
           "409": {
+            "description": "상태 충돌",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Conflict"
+            }
           },
           "413": {
+            "description": "파일이 너무 큼",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Content Too Large"
+            }
           },
           "503": {
+            "description": "AI 응답 실패",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Service Unavailable"
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -2376,64 +2376,64 @@
             }
           },
           "400": {
+            "description": "잘못된 요청",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Bad Request"
+            }
           },
           "403": {
+            "description": "권한 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Forbidden"
+            }
           },
           "404": {
+            "description": "찾을 수 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Not Found"
+            }
           },
           "409": {
+            "description": "상태 충돌",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Conflict"
+            }
           },
           "413": {
+            "description": "파일이 너무 큼",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Content Too Large"
+            }
           },
           "503": {
+            "description": "AI 응답 실패",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Service Unavailable"
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -2504,64 +2504,64 @@
             }
           },
           "400": {
+            "description": "잘못된 요청",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Bad Request"
+            }
           },
           "403": {
+            "description": "권한 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Forbidden"
+            }
           },
           "404": {
+            "description": "찾을 수 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Not Found"
+            }
           },
           "409": {
+            "description": "상태 충돌",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Conflict"
+            }
           },
           "413": {
+            "description": "파일이 너무 큼",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Content Too Large"
+            }
           },
           "503": {
+            "description": "AI 응답 실패",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Service Unavailable"
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -2623,64 +2623,64 @@
             }
           },
           "400": {
+            "description": "잘못된 요청",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Bad Request"
+            }
           },
           "403": {
+            "description": "권한 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Forbidden"
+            }
           },
           "404": {
+            "description": "찾을 수 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Not Found"
+            }
           },
           "409": {
+            "description": "상태 충돌",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Conflict"
+            }
           },
           "413": {
+            "description": "파일이 너무 큼",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Content Too Large"
+            }
           },
           "503": {
+            "description": "AI 응답 실패",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Service Unavailable"
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -2742,64 +2742,64 @@
             }
           },
           "400": {
+            "description": "잘못된 요청",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Bad Request"
+            }
           },
           "403": {
+            "description": "권한 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Forbidden"
+            }
           },
           "404": {
+            "description": "찾을 수 없음",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Not Found"
+            }
           },
           "409": {
+            "description": "상태 충돌",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Conflict"
+            }
           },
           "413": {
+            "description": "파일이 너무 큼",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Content Too Large"
+            }
           },
           "503": {
+            "description": "AI 응답 실패",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOut"
                 }
               }
-            },
-            "description": "Service Unavailable"
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -2843,7 +2843,7 @@
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "잘못된 요청",
             "content": {
               "application/json": {
                 "schema": {
@@ -2853,7 +2853,7 @@
             }
           },
           "403": {
-            "description": "Forbidden",
+            "description": "권한 없음",
             "content": {
               "application/json": {
                 "schema": {
@@ -2863,7 +2863,7 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "찾을 수 없음",
             "content": {
               "application/json": {
                 "schema": {
@@ -2873,7 +2873,7 @@
             }
           },
           "409": {
-            "description": "Conflict",
+            "description": "상태 충돌",
             "content": {
               "application/json": {
                 "schema": {
@@ -2883,7 +2883,7 @@
             }
           },
           "413": {
-            "description": "Content Too Large",
+            "description": "파일이 너무 큼",
             "content": {
               "application/json": {
                 "schema": {
@@ -2893,7 +2893,7 @@
             }
           },
           "503": {
-            "description": "Service Unavailable",
+            "description": "AI 응답 실패",
             "content": {
               "application/json": {
                 "schema": {
