@@ -3,6 +3,7 @@ import httpx
 
 from .. import config
 from ..errors import ApiError
+from . import vision
 
 
 def _unavailable() -> ApiError:
@@ -29,6 +30,24 @@ def predict(image_url: str) -> dict:
     else:
         # 1번 팀원 포맷이 확정되면 여기만 고치면 된다
         candidates = _post(config.VISION_API_URL, {"image_url": image_url}).get("candidates", [])
+    return summarize(candidates)
+
+
+def predict_upload(data: bytes, known_ids: set[str]) -> dict:
+    if not vision.model_available():
+        if config.USE_MOCK:
+            return predict("")
+        raise _unavailable()
+    ranked = vision.classify(data)
+    # 모델은 10종이지만 DB에 있는 꽃만 후보로 준다. 1등이 DB에 없는 꽃이면 자동 선택하지 않는다.
+    # 확률은 모델 값 그대로 둔다 (다시 나누면 확신이 부풀려진다).
+    result = summarize([c for c in ranked if c["flower_id"] in known_ids][:3])
+    if not ranked or ranked[0]["flower_id"] not in known_ids:
+        result["predicted_flower_id"] = None
+    return result
+
+
+def summarize(candidates: list[dict]) -> dict:
     candidates = sorted(candidates, key=lambda c: c["confidence"], reverse=True)
     top = candidates[0] if candidates else None
     confident = bool(top) and top["confidence"] >= config.CONFIDENCE_THRESHOLD
