@@ -44,14 +44,14 @@ const result = await res.json();
 
 ### 응답 200
 
-실제 10종 모델 응답 (`runs/local-10cls-v2/model.pt`):
+실제 10종 모델 응답 (Azure ML에서 학습한 `model.pt`):
 
 ```json
 {
   "top": [
-    {"label": "rose", "name_ko": "장미", "prob": 0.9021},
-    {"label": "tulip", "name_ko": "튤립", "prob": 0.0299},
-    {"label": "hydrangea", "name_ko": "수국", "prob": 0.014}
+    {"label": "rose", "name_ko": "장미", "prob": 0.9293},
+    {"label": "tulip", "name_ko": "튤립", "prob": 0.0142},
+    {"label": "carnation", "name_ko": "카네이션", "prob": 0.0122}
   ],
   "needs_review": false
 }
@@ -62,9 +62,9 @@ const result = await res.json();
 ```json
 {
   "top": [
-    {"label": "carnation", "name_ko": "카네이션", "prob": 0.4091},
-    {"label": "hydrangea", "name_ko": "수국", "prob": 0.234},
-    {"label": "rose", "name_ko": "장미", "prob": 0.1927}
+    {"label": "carnation", "name_ko": "카네이션", "prob": 0.3553},
+    {"label": "hydrangea", "name_ko": "수국", "prob": 0.3125},
+    {"label": "chrysanthemum", "name_ko": "국화", "prob": 0.1399}
   ],
   "needs_review": true
 }
@@ -118,6 +118,7 @@ const result = await res.json();
 
 ## 참고
 
+- 모델: Azure ML(T4 GPU)에서 학습. 테스트 정확도 0.913, Macro F1 0.914.
 - 사진 1장 처리 시간: 모델 담당 맥북에서 약 30–40ms. 백엔드 서버(CPU)에서는 수십~수백 ms.
 - 기준값 0.6일 때 테스트 사진의 약 80%가 자동 승인되고, 자동 승인된 사진의 정확도는 97.9%였다. (팀 결정: 0.6 미만이면 자동 선택하지 않음)
 - 휴대폰 사진의 회전 정보(EXIF)는 서버가 반영하므로 앱에서 돌려서 보낼 필요 없다.
@@ -127,7 +128,7 @@ const result = await res.json();
 
 ```bash
 pip install fastapi "uvicorn[standard]" python-multipart
-BLOOMNOTE_MODEL=runs/local-10cls-v2/model.pt uvicorn src.serve:app --port 8000
+BLOOMNOTE_MODEL=runs/sincere_salt_rcbfw6rt0x/artifacts/outputs/model.pt uvicorn src.serve:app --port 8000
 ```
 
 - `http://localhost:8000/docs` 에서 사진을 올려 바로 시험할 수 있다.
