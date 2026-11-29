@@ -1,0 +1,6 @@
+data/
+runs/
+outputs/
+config.json
+*.pt
+*.onnx
