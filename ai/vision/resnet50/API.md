@@ -27,7 +27,7 @@
 | 이름 | 기본값 | 범위 | 설명 |
 |---|---|---|---|
 | `top_k` | 3 | 1–10 | 돌려받을 후보 수 |
-| `threshold` | 0.7 | 0–1 | 1등 확률이 이 값 미만이면 `needs_review: true` |
+| `threshold` | 0.6 | 0–1 | 1등 확률이 이 값 미만이면 `needs_review: true` |
 
 ```bash
 curl -X POST http://localhost:8000/classify -F "file=@rose.jpg"
@@ -57,7 +57,7 @@ const result = await res.json();
 }
 ```
 
-확신이 낮을 때 (1등 확률 0.7 미만):
+확신이 낮을 때 (1등 확률 0.6 미만):
 
 ```json
 {
@@ -119,7 +119,7 @@ const result = await res.json();
 ## 참고
 
 - 사진 1장 처리 시간: 모델 담당 맥북에서 약 30–40ms. 백엔드 서버(CPU)에서는 수십~수백 ms.
-- 기준값 0.7일 때 테스트 사진의 약 71%가 자동 승인되고, 자동 승인된 사진의 정확도는 98.6%였다.
+- 기준값 0.6일 때 테스트 사진의 약 80%가 자동 승인되고, 자동 승인된 사진의 정확도는 97.9%였다. (팀 결정: 0.6 미만이면 자동 선택하지 않음)
 - 휴대폰 사진의 회전 정보(EXIF)는 서버가 반영하므로 앱에서 돌려서 보낼 필요 없다.
 - 사진은 서버에 저장하지 않는다.
 
@@ -155,7 +155,7 @@ clf = FlowerClassifier("model.pt")   # 서버 시작 시 1번만 (요청마다 �
 
 @app.post("/classify")
 def classify(file: UploadFile = File(...)):   # async 없이 def로: FastAPI가 스레드에서 돌려 다른 요청을 막지 않음
-    return clf.predict(file.file.read(), top_k=3, threshold=0.7)
+    return clf.predict(file.file.read(), top_k=3, threshold=0.6)
 ```
 
 오류 처리(빈 파일, 사진 아닌 파일, 10MB 초과)까지 맞추려면 `src/serve.py`의 `classify` 함수를 그대로 가져가면 된다. 모델이 바뀌면 `model.pt` 파일만 바꾸면 되고 코드는 그대로다.

@@ -86,7 +86,7 @@ clf = FlowerClassifier("model.pt")          # 서버 시작 시 1번만
 
 @app.post("/classify")
 def classify(file: UploadFile):   # async 없이 def로 (예측이 다른 요청을 막지 않게)
-    return clf.predict(file.file.read(), top_k=3, threshold=0.7)
+    return clf.predict(file.file.read(), top_k=3, threshold=0.6)
 # {"top": [{"label": "rose", "name_ko": "장미", "prob": 0.93}, ...], "needs_review": false}
 ```
 - CPU에서 사진 1장에 수백 ms 수준이다. Azure ML 온라인 엔드포인트는 켜져 있는 동안 계속 과금되므로 쓰지 않는다.

@@ -46,7 +46,7 @@ def health():
 async def classify(
     file: UploadFile = File(..., description="꽃 사진 (jpg, png, webp 등)"),
     top_k: int = Query(3, ge=1, le=10, description="돌려받을 후보 수"),
-    threshold: float = Query(0.7, ge=0.0, le=1.0, description="1등 확률이 이 값 미만이면 needs_review=true"),
+    threshold: float = Query(0.6, ge=0.0, le=1.0, description="1등 확률이 이 값 미만이면 needs_review=true"),
 ):
     data = await file.read()
     if not data:

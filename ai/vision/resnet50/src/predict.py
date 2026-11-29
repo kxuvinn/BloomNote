@@ -3,7 +3,7 @@
 
     from predict import FlowerClassifier
     clf = FlowerClassifier("model.pt")
-    clf.predict(image_bytes, top_k=3, threshold=0.7)
+    clf.predict(image_bytes, top_k=3, threshold=0.6)
     # {"top": [{"label": "rose", "name_ko": "장미", "prob": 0.93}, ...],
     #  "needs_review": False}   <- 확률이 threshold 미만이면 True (승인/편집 화면으로)
 
@@ -38,7 +38,7 @@ class FlowerClassifier:
         ])
 
     @torch.no_grad()
-    def predict(self, image: bytes | Image.Image, top_k: int = 3, threshold: float = 0.7) -> dict:
+    def predict(self, image: bytes | Image.Image, top_k: int = 3, threshold: float = 0.6) -> dict:
         if isinstance(image, (bytes, bytearray)):
             image = Image.open(io.BytesIO(image))
         image = ImageOps.exif_transpose(image)  # 휴대폰 사진의 회전 정보(EXIF)를 반영
