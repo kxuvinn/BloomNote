@@ -6,7 +6,6 @@ import { getRecords, toAbsoluteUrl } from '@/api';
 import { BouquetArt, FlowerArt, flowerBg } from '@/components/flower-art';
 import { SectionHeader } from '@/components/section-header';
 import { Icon } from '@/components/ui/icon';
-import { PageTitle } from '@/components/ui/nav-bar';
 import { Screen } from '@/components/ui/screen';
 import { Text } from '@/components/ui/text';
 import { useApi, useReloadOnFocus } from '@/hooks/use-api';
@@ -24,7 +23,7 @@ const QUESTIONS = [
 type Pick = { key: string; title: string; photo?: PhotoSrc; art: string; open: () => void };
 
 /**
- * 아래 탭 "AI 물어보기" 첫 화면 (최소한으로: 입력칸 · 꽃다발 사진 · 질문 목록)
+ * 아래 탭 "AI 물어보기" 첫 화면: 큰 제목 + 입력칸 · 꽃다발 사진 · 질문 목록, 오른쪽 위 ≡ → 질문 내역
  * 바로 채팅창을 띄우지 않고: 자유 질문 · 내 꽃다발 고르기 · 질문 예시 → 채팅(/ai-chat)
  */
 export default function AiTab() {
@@ -54,11 +53,26 @@ export default function AiTab() {
 
   return (
     <Screen bottomInset={false}>
-      <PageTitle title="AI 물어보기" />
+      {/* 맨 위: 오른쪽에 메뉴(≡) → 지난 질문 내역 */}
+      <View className="h-12 flex-row items-center justify-end px-6">
+        <Pressable
+          hitSlop={12}
+          onPress={() => router.push('/ai-history')}
+          className="h-6 w-6 items-center justify-center gap-[5px] active:opacity-60">
+          {[0, 1, 2].map((i) => (
+            <View key={i} className="h-[2px] w-5 rounded-full bg-ink" />
+          ))}
+        </Pressable>
+      </View>
       <ScrollView contentContainerClassName="gap-9 px-6 pb-8 pt-1">
-        {/* 안내 한 줄 + 질문 입력칸 (누르면 채팅) */}
-        <View className="gap-3">
-          <Text className="text-body text-muted">꽃말 · 관리법 · 선물 고르기까지 물어보세요</Text>
+        {/* 큰 제목 + 안내 + 질문 입력칸 (누르면 채팅) */}
+        <View className="gap-5">
+          <View className="gap-2">
+            <Text className="text-[28px] font-bold leading-[38px] text-ink">
+              꽃이 궁금할 때{'\n'}물어보세요
+            </Text>
+            <Text className="text-body text-muted">꽃말 · 관리법 · 선물 고르기까지 AI가 답해 드려요</Text>
+          </View>
           <Pressable
             onPress={() => router.push('/ai-chat')}
             className="h-[52px] flex-row items-center rounded-full border border-line bg-surface pl-5 pr-1.5 active:opacity-70">
