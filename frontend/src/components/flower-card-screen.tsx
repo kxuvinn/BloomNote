@@ -16,6 +16,7 @@ import { Icon } from '@/components/ui/icon';
 import { NavBar } from '@/components/ui/nav-bar';
 import { Screen } from '@/components/ui/screen';
 import { Text } from '@/components/ui/text';
+import { isBlankPhoto } from '@/lib/blank-photo';
 import { formatDateLong } from '@/lib/format';
 
 /** 내가 이 꽃다발을 기록한 내용 ("내 기록" 탭) */
@@ -38,6 +39,8 @@ export type CardView = {
   message: string | null;
   /** 카드 사진: 판매자가 올린 꽃다발 사진, 없으면 내가 올린 첫 사진. 둘 다 없으면 사진 칸 없음 */
   photo?: string;
+  /** 판매자 사진이 "빈 사진"(사진 없이 만든 QR)일 때 대신 보여줄 내 사진 */
+  altPhoto?: string;
   example: boolean;
   /** 아직 기록 안 했으면 null */
   record: MyRecord | null;
@@ -56,6 +59,7 @@ export function toCardView({ card, record }: { card?: Card | null; record?: Flow
     flowers,
     message: card?.message ?? null,
     photo: toAbsoluteUrl(card?.photo_url) ?? photos[0],
+    altPhoto: card?.photo_url ? photos[0] : undefined,
     example: false,
     record: record
       ? {
@@ -97,7 +101,10 @@ export function FlowerCardScreen({ card, loading, error, reload, token, onDelete
   const askAi = () => {
     if (!card) return;
     if (card.recordId) {
-      router.push({ pathname: '/ai-chat', params: { recordId: card.recordId } });
+      router.push({
+        pathname: '/ai-chat',
+        params: { recordId: card.recordId },
+      });
     } else {
       router.push({
         pathname: '/ai-chat',
@@ -149,12 +156,21 @@ export function FlowerCardScreen({ card, loading, error, reload, token, onDelete
 
 /** [플라워 카드] 탭: 카드 + 이 꽃다발의 꽃 + 관리법 */
 function CardTab({ card }: { card: CardView }) {
+  // 사장님이 사진 없이 만든 QR은 빈(1×1) 사진이 들어 있다 → 숨기고 내 사진이 있으면 그걸로
+  const [blank, setBlank] = useState(false);
+  const photo = blank ? card.altPhoto : card.photo;
+
   return (
     <ScrollView contentContainerClassName="gap-5 px-6 pb-7 pt-4">
       <View className="items-center gap-2 rounded-card bg-primary-soft px-5 pb-7 pt-6">
         <Pill label="디지털 플라워 카드" tone="primary-on-white" className="self-center" />
-        {card.photo ? (
-          <Image source={{ uri: card.photo }} style={{ width: 190, height: 207, borderRadius: 14 }} contentFit="cover" />
+        {photo ? (
+          <Image
+            source={{ uri: photo }}
+            style={{ width: 190, height: 207, borderRadius: 14 }}
+            contentFit="cover"
+            onLoad={(e) => !blank && isBlankPhoto(e.source.width, e.source.height) && setBlank(true)}
+          />
         ) : null}
         <Text className="mt-1 text-center text-display font-bold text-ink">{card.title}</Text>
         <Text className="text-center text-caption text-muted">
@@ -209,7 +225,12 @@ function RecordTab({ card, record }: { card: CardView; record: MyRecord }) {
       {record.photos.length ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2.5">
           {record.photos.map((uri) => (
-            <Image key={uri} source={{ uri }} style={{ width: 120, height: 120, borderRadius: 14 }} contentFit="cover" />
+            <Image
+              key={uri}
+              source={{ uri }}
+              style={{ width: 120, height: 120, borderRadius: 14 }}
+              contentFit="cover"
+            />
           ))}
         </ScrollView>
       ) : null}

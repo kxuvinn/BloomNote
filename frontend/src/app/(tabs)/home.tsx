@@ -50,10 +50,9 @@ export default function Home() {
         </Pressable>
       </View>
 
-      {/* 사장님: 매장 이름 + 꽃다발 등록 */}
+      {/* 사장님: 꽃다발 등록 */}
       {shop.data ? (
         <>
-          <Text className="text-title font-bold text-ink">{shop.data.name}</Text>
           <Pressable
             onPress={() => router.push('/shop/new-bouquet')}
             className="flex-row items-center gap-3 rounded-card bg-primary px-5 py-[18px] active:opacity-80">
