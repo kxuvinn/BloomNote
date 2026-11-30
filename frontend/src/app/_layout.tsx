@@ -26,7 +26,16 @@ export default function RootLayout() {
   return (
     <>
       <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#FFFFFF' } }} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: '#FFFFFF' },
+          // iOS: 화면 어디서든 오른쪽으로 쓸면 이전 화면 (가장자리만이 아니라)
+          fullScreenGestureEnabled: true,
+        }}>
+        {/* 탭(홈 등)은 맨 아래 화면: 쓸어도 아무 데도 안 간다 */}
+        <Stack.Screen name="(tabs)" options={{ gestureEnabled: false }} />
+      </Stack>
     </>
   );
 }

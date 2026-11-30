@@ -1,8 +1,8 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
-import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Alert, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 
 import {
   addRecordImage,
@@ -19,8 +19,11 @@ import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
 import { formatDate, today } from '@/lib/format';
+import { saveRecordCard } from '@/lib/record-cards';
 
 const REASONS = ['생일', '졸업', '기념일', '감사', '위로', '축하', '기타'];
+/** "기타"를 고르면 이유를 직접 쓴다 */
+const ETC = '기타';
 const MAX_PHOTOS = 5;
 const MAX_MEMO = 300;
 
@@ -49,12 +52,20 @@ export function RecordForm({ token, record, onSaved }: Props) {
   const [photos, setPhotos] = useState<LocalPhoto[]>([]);
   const [date, setDate] = useState(record?.received_date ?? today());
   const [giver, setGiver] = useState(record?.giver_name ?? '');
-  const [reason, setReason] = useState<string | null>(record?.reason ?? null);
+  // 목록에 없는 이유로 저장된 기록은 "기타" + 직접 쓴 글로 불러온다
+  const savedReason = record?.reason ?? null;
+  const custom = !!savedReason && !REASONS.includes(savedReason);
+  const [reason, setReason] = useState<string | null>(custom ? ETC : savedReason);
+  const [etc, setEtc] = useState(custom ? savedReason : '');
   const [memo, setMemo] = useState(record?.memo ?? '');
   const [saving, setSaving] = useState(false);
   const room = MAX_PHOTOS - saved.length - photos.length; // 더 올릴 수 있는 장수
 
-  const filled = !!giver.trim() && !!reason && !!memo.trim();
+  const keyboard = useKeyboardVisible();
+
+  // 실제로 저장할 이유: "기타"면 직접 쓴 글
+  const finalReason = reason === ETC ? etc.trim() : reason;
+  const filled = !!giver.trim() && !!finalReason && !!memo.trim();
 
   const addPhoto = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -73,15 +84,17 @@ export function RecordForm({ token, record, onSaved }: Props) {
     setSaving(true); // 버튼 연타로 같은 기록이 여러 개 생기지 않게
     try {
       const body = {
-        title: `${reason} 꽃다발`,
+        title: `${finalReason} 꽃다발`,
         giver_name: giver.trim(),
         received_date: date,
-        reason,
+        reason: finalReason,
         memo: memo.trim(),
       };
       const result = record
         ? await updateRecord(record.record_id, body)
         : await createRecord({ access_token: token!, ...body });
+      // 아카이브에서 이 기록을 열 때 판매자 사진 · 메시지까지 보여주려고 QR과 짝을 저장
+      if (token) await saveRecordCard(result.record_id, token).catch(() => {});
       // 사진은 기록을 저장한 뒤 한 장씩 올린다. 실패해도 기록은 남김
       const failed = (
         await Promise.allSettled(photos.map((p) => addRecordImage(result.record_id, p)))
@@ -136,6 +149,7 @@ export function RecordForm({ token, record, onSaved }: Props) {
           label="선물한 사람"
           value={giver}
           onChangeText={setGiver}
+          placeholder="누구에게 받은 꽃다발인가요?"
           maxLength={50}
         />
 
@@ -147,6 +161,15 @@ export function RecordForm({ token, record, onSaved }: Props) {
               <Chip key={r} label={r} selected={reason === r} onPress={() => setReason(reason === r ? null : r)} />
             ))}
           </View>
+          {reason === ETC ? (
+            <TextField
+              value={etc}
+              onChangeText={setEtc}
+              placeholder="어떤 날 받은 꽃다발인가요? (예: 승진, 이사)"
+              maxLength={20}
+              autoFocus={!custom}
+            />
+          ) : null}
         </View>
 
         <TextField
@@ -158,18 +181,19 @@ export function RecordForm({ token, record, onSaved }: Props) {
           maxLength={MAX_MEMO}
           counter={`${memo.length}/${MAX_MEMO}`}
         />
-
       </ScrollView>
 
-      {/* 화면 아래 고정 버튼 */}
-      <View className="border-t border-line bg-surface px-6 pb-2 pt-3">
-        <Button
-          title={record ? '수정 완료' : '내 꽃다발로 기록하기'}
-          loading={saving}
-          disabled={!filled}
-          onPress={save}
-        />
-      </View>
+      {/* 화면 아래 고정 버튼. 키보드가 올라와 있는 동안은 숨긴다 (키보드 위로 같이 올라오지 않게) */}
+      {keyboard ? null : (
+        <View className="border-t border-line bg-surface px-6 pb-2 pt-3">
+          <Button
+            title={record ? '수정 완료' : '내 꽃다발로 기록하기'}
+            loading={saving}
+            disabled={!filled}
+            onPress={save}
+          />
+        </View>
+      )}
     </KeyboardAvoidingView>
   );
 }
@@ -219,4 +243,23 @@ function DateField({ value, onChange }: { value: string; onChange: (v: string) =
       ) : null}
     </View>
   );
+}
+
+/** 키보드가 올라와 있으면 true */
+function useKeyboardVisible() {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    // iOS는 올라오기 직전(Will)에 숨겨야 버튼이 키보드와 같이 올라오는 게 안 보인다
+    const show = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow', () =>
+      setVisible(true),
+    );
+    const hide = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide', () =>
+      setVisible(false),
+    );
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  return visible;
 }

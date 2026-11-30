@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 
@@ -7,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { NavBar } from '@/components/ui/nav-bar';
 import { Screen } from '@/components/ui/screen';
 import { TextField } from '@/components/ui/text-field';
+import { enterHome } from '@/lib/go-home';
 import { setDisplayName } from '@/lib/profile';
 
 /**
@@ -23,7 +23,7 @@ export default function Login() {
   const fakeLogin = async () => {
     // 마이페이지에 보여줄 이름만 폰에 저장 (아이디의 @ 앞부분)
     await setDisplayName(id.split('@')[0]);
-    router.replace('/home'); // 뒤로가기로 로그인 화면에 못 돌아오게 replace
+    enterHome(); // 뒤로가기 · 쓸어 넘기기로 로그인 화면에 못 돌아오게
   };
 
   return (
