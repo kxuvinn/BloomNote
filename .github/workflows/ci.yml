@@ -1,0 +1,44 @@
+# PR마다 자동 검사: 백엔드 테스트, API 형식 파일 최신 여부, 앱 타입 검사
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  backend:
+    name: 백엔드 테스트 · API 형식
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+      - name: shared/openapi.json이 코드와 같은지
+        run: python -m scripts.export_openapi --check
+
+  frontend:
+    name: 앱 타입 검사
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: API 타입(schema.d.ts)이 openapi.json과 같은지
+        run: npm run check:api
+      - run: npm run typecheck
