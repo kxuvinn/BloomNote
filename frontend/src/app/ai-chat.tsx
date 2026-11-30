@@ -9,18 +9,19 @@ import { Screen } from '@/components/ui/screen';
  *   ...&q=질문             → 열리자마자 그 질문을 보냄
  *   /ai-chat?recordId=...  → 그 꽃다발 기준
  *   /ai-chat?flowerId=...  → 그 꽃 기준
- *   /ai-chat?title=...&flowerIds=rose,daisy&date=YYYY-MM-DD → 그 꽃다발 기준 (시연용 카드)
+ *   /ai-chat?title=...&flowerIds=rose,daisy&date=YYYY-MM-DD&card=example-… → 그 꽃다발 기준 (시연용 카드)
  */
 export default function AiChat() {
-  const { recordId, flowerId, title, flowerIds, date, q } = useLocalSearchParams<{
+  const { recordId, flowerId, title, flowerIds, date, card, q } = useLocalSearchParams<{
     recordId?: string;
     flowerId?: string;
     title?: string;
     flowerIds?: string;
     date?: string;
+    card?: string;
     q?: string;
   }>();
-  const bouquet = title && flowerIds ? { title, flowerIds: flowerIds.split(','), date } : undefined;
+  const bouquet = title && flowerIds ? { title, flowerIds: flowerIds.split(','), date, cardId: card } : undefined;
   return (
     <Screen>
       <ChatView recordId={recordId} flowerId={flowerId} bouquet={bouquet} question={q} showBack />

@@ -39,6 +39,8 @@ export type CardView = {
   /** 카드 사진들 (옆으로 넘겨 봄): 내가 올린 사진만. 사장님 사진은 AI 꽃 인식용이라 보여주지 않는다. 없으면 사진 칸 없음 */
   photos: PhotoSrc[];
   example: boolean;
+  /** 시연용 카드 주소 (/cards/example-…), AI 채팅에서 이 카드로 돌아올 때 씀 */
+  exampleId?: string;
   /** 아직 기록 안 했으면 null */
   record: MyRecord | null;
   /** 서버에 저장된 내 기록 id (수정 · 삭제 · AI 질문 기준) */
@@ -107,6 +109,7 @@ export function FlowerCardScreen({ card, loading, error, reload, token, onDelete
           title: card.title,
           flowerIds: card.flowers.map((f) => f.flower_id).join(','),
           date: (card.record?.date ?? card.date).slice(0, 10),
+          card: card.exampleId,
         },
       });
     }

@@ -18,6 +18,7 @@ async function loadCard(token: string): Promise<CardView> {
       flowers: ex.flowerIds.map((id) => all.find((f) => f.flower_id === id)).filter((f): f is Flower => !!f),
       photos: ex.photos ?? [],
       example: true,
+      exampleId: token,
       record: { giver: ex.giver, date: ex.date, reason: ex.reason, memo: ex.memo ?? null, photos: ex.photos ?? [] },
     };
   }

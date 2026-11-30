@@ -46,7 +46,7 @@ export default function AiTab() {
       open: () =>
         router.push({
           pathname: '/ai-chat',
-          params: { title: e.title, flowerIds: e.flowerIds.join(','), date: e.date },
+          params: { title: e.title, flowerIds: e.flowerIds.join(','), date: e.date, card: e.id },
         }),
     })),
   ];

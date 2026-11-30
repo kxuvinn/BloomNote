@@ -34,8 +34,11 @@ type Context = {
   /** 답변 위 굵은 글자 "장미 · 데이지 · 튤립 기준" */
   flowerNames: string;
   title: string;
-  subtitle: string;
+  /** 꽃다발이면 "장미 · 데이지 · 받은 지 3일째", 꽃 하나면 없음 */
+  subtitle?: string;
   art: 'bouquet' | string;
+  /** 위 기준 줄을 누르면: 꽃다발은 플라워 카드, 꽃은 꽃 상세 */
+  open?: () => void;
 };
 
 type Props = {
@@ -43,8 +46,8 @@ type Props = {
   recordId?: string;
   /** 이 꽃 기준으로 답변 */
   flowerId?: string;
-  /** 꽃다발(여러 꽃) 기준으로 답변 — 서버 기록이 없는 시연용 카드에서 씀 */
-  bouquet?: { title: string; flowerIds: string[]; date?: string };
+  /** 꽃다발(여러 꽃) 기준으로 답변 — 서버 기록이 없는 시연용 카드에서 씀. cardId: 시연용 카드 주소 */
+  bouquet?: { title: string; flowerIds: string[]; date?: string; cardId?: string };
   /** 왼쪽 < 버튼 (탭 화면에서는 없음) */
   showBack?: boolean;
   /** 화면이 열리면 바로 보낼 질문 (AI 탭의 질문 예시를 눌렀을 때) */
@@ -76,6 +79,8 @@ export function ChatView({ recordId, flowerId, bouquet, showBack, question }: Pr
               title: `${r.title} 기준으로 답변해요`,
               subtitle: [names, days && days <= 30 ? `받은 지 ${days}일째` : null].filter(Boolean).join(' · '),
               art: 'bouquet',
+              // 아카이브에서 여는 내 꽃다발 화면 = 플라워 카드
+              open: () => router.push({ pathname: '/records/[id]', params: { id: recordId } }),
             });
         } else if (bouquet) {
           const all = (await getFlowers()).items;
@@ -91,6 +96,9 @@ export function ChatView({ recordId, flowerId, bouquet, showBack, question }: Pr
               title: `${bouquet.title} 기준으로 답변해요`,
               subtitle: [names, days && days <= 30 ? `받은 지 ${days}일째` : null].filter(Boolean).join(' · '),
               art: 'bouquet',
+              open: bouquet.cardId
+                ? () => router.push({ pathname: '/cards/[token]', params: { token: bouquet.cardId! } })
+                : undefined,
             });
         } else if (flowerId) {
           const f = await getFlower(flowerId);
@@ -99,8 +107,8 @@ export function ChatView({ recordId, flowerId, bouquet, showBack, question }: Pr
               flowerIds: [f.flower_id],
               flowerNames: f.name,
               title: `${f.name} 기준으로 답변해요`,
-              subtitle: f.features,
               art: f.flower_id,
+              open: () => router.push({ pathname: '/flowers/[id]', params: { id: f.flower_id } }),
             });
         }
       } catch {
@@ -171,19 +179,21 @@ export function ChatView({ recordId, flowerId, bouquet, showBack, question }: Pr
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {context ? (
           <Pressable
-            disabled={!context.recordId}
-            onPress={() => router.push({ pathname: '/records/[id]', params: { id: context.recordId! } })}
+            disabled={!context.open}
+            onPress={context.open}
             className="mx-6 mb-2 mt-2 flex-row items-center gap-2 rounded-card bg-surface-alt px-3 py-2.5 active:opacity-70">
             {context.art === 'bouquet' ? <BouquetArt width={28} /> : <FlowerArt flowerId={context.art} size={30} />}
             <View className="flex-1">
               <Text className="text-label font-medium text-ink" numberOfLines={1}>
                 {context.title}
               </Text>
-              <Text className="text-caption text-muted" numberOfLines={1}>
-                {context.subtitle}
-              </Text>
+              {context.subtitle ? (
+                <Text className="text-caption text-muted" numberOfLines={1}>
+                  {context.subtitle}
+                </Text>
+              ) : null}
             </View>
-            {context.recordId ? <Icon name="chevron-right" size={18} color="#8E8E8E" /> : null}
+            {context.open ? <Icon name="chevron-right" size={18} color="#8E8E8E" /> : null}
           </Pressable>
         ) : null}
 
