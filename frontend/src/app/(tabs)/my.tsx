@@ -74,18 +74,20 @@ export default function My() {
             value={aiCount ? String(aiCount) : undefined}
             onPress={() => router.push('/ai-history')}
           />
-          {shop.data ? (
-            <>
-              <ListRow
-                icon="qr"
-                title="QR 발급 내역"
-                value={issuedCount !== undefined ? String(issuedCount) : undefined}
-                onPress={() => router.push('/shop/bouquets')}
-              />
-              <ListRow icon="store" title="매장 관리" onPress={() => router.push('/shop/manage')} />
-            </>
-          ) : null}
         </Group>
+
+        {/* 사장님만: 내 꽃집 메뉴를 따로 묶는다 */}
+        {shop.data ? (
+          <Group title="내 꽃집">
+            <ListRow
+              icon="qr"
+              title="QR 발급 내역"
+              value={issuedCount !== undefined ? String(issuedCount) : undefined}
+              onPress={() => router.push('/shop/bouquets')}
+            />
+            <ListRow icon="store" title="매장 관리" onPress={() => router.push('/shop/manage')} />
+          </Group>
+        ) : null}
 
         <Group title="설정 · 지원">
           {/* 아직 화면이 없어서 눌리지 않게 둠 */}
