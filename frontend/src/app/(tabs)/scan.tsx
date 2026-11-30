@@ -30,13 +30,20 @@ export default function Scan() {
   const [permission, requestPermission] = useCameraPermissions();
   const [torch, setTorch] = useState(false);
   const handled = useRef(false); // 한 번 찍히면 여러 번 이동하지 않게
+  const rejected = useRef<string | null>(null); // 이미 안내한 다른 QR (계속 비추고 있어도 알림 반복 안 함)
   const granted = permission?.granted;
 
+  // 다른 탭에 갔다 오면 같은 QR이라도 다시 안내
+  useEffect(() => {
+    if (focused) rejected.current = null;
+  }, [focused]);
+
   const openCard = (data: string) => {
-    if (handled.current) return;
+    if (handled.current || data === rejected.current) return;
     handled.current = true;
     const token = tokenFromQr(data);
     if (!token) {
+      rejected.current = data;
       Alert.alert('BloomNote QR이 아니에요', '꽃다발에 붙어 있는 QR코드를 찍어 주세요.', [
         { text: '확인', onPress: () => (handled.current = false) },
       ]);
@@ -52,8 +59,12 @@ export default function Scan() {
     if (result.canceled) return;
     try {
       const found = await scanFromURLAsync(result.assets[0].uri, ['qr']);
-      if (found[0]) openCard(found[0].data);
-      else Alert.alert('QR코드를 찾지 못했어요', 'QR이 잘 보이는 사진을 골라 주세요.');
+      if (found[0]) {
+        rejected.current = null; // 직접 고른 사진은 매번 결과를 알려준다
+        openCard(found[0].data);
+      } else {
+        Alert.alert('QR코드를 찾지 못했어요', 'QR이 잘 보이는 사진을 골라 주세요.');
+      }
     } catch {
       Alert.alert('QR코드를 읽지 못했어요', '다른 사진으로 다시 시도해 주세요.');
     }

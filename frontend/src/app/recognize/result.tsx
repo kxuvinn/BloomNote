@@ -14,18 +14,21 @@ import { Text } from '@/components/ui/text';
 import { useApi } from '@/hooks/use-api';
 import { dots } from '@/lib/format';
 
-/** 피그마 B-04 AI 꽃 인식 결과 (POST /vision/predict) */
+/** 피그마 B-04 AI 꽃 인식 결과 (POST /vision/predict/upload) */
 export default function RecognizeResult() {
   const { uri } = useLocalSearchParams<{ uri: string }>();
-  const prediction = useApi(() => predictFlower(uri), [uri]);
+  const prediction = useApi(() => predictFlower({ uri }), [uri]);
   const flowers = useApi(() => getFlowers());
 
   // 사용자가 고른 꽃 (없으면 AI가 고른 꽃)
   const [picked, setPicked] = useState<string | null>(null);
-  const [manual, setManual] = useState(false);
+  const [manualOpen, setManualOpen] = useState<boolean | null>(null);
 
   const all = flowers.data?.items ?? [];
   const candidates = prediction.data?.candidates ?? [];
+  // AI가 확신하지 못했으면(모르는 꽃이거나 일치도 60% 미만) 직접 선택을 처음부터 펼쳐 둔다
+  const unsure = !!prediction.data && prediction.data.predicted_flower_id === null;
+  const manual = manualOpen ?? unsure;
   const selectedId = picked ?? prediction.data?.predicted_flower_id ?? null;
   const selected = all.find((f) => f.flower_id === selectedId);
   const confidence = candidates.find((c) => c.flower_id === selectedId)?.confidence;
@@ -73,6 +76,11 @@ export default function RecognizeResult() {
                   <Text className="text-label font-medium text-primary">{Math.round(confidence * 100)}%</Text>
                 </View>
               ) : null}
+              {unsure && !picked ? (
+                <Text className="text-body text-muted">
+                  AI가 어떤 꽃인지 확신하지 못했어요. 아래에서 비슷한 꽃을 골라 주세요.
+                </Text>
+              ) : null}
             </View>
 
             {/* 후보 + 직접 선택 */}
@@ -84,12 +92,12 @@ export default function RecognizeResult() {
                     label={nameOf(c.flower_id)}
                     selected={!manual && selectedId === c.flower_id}
                     onPress={() => {
-                      setManual(false);
+                      setManualOpen(false);
                       setPicked(c.flower_id);
                     }}
                   />
                 ))}
-                <Chip label="직접 선택" selected={manual} onPress={() => setManual((m) => !m)} />
+                <Chip label="직접 선택" selected={manual} onPress={() => setManualOpen(!manual)} />
               </View>
               {manual ? (
                 <View className="flex-row flex-wrap gap-2">
