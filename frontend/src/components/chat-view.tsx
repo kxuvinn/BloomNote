@@ -47,10 +47,12 @@ type Props = {
   bouquet?: { title: string; flowerIds: string[]; date?: string };
   /** 왼쪽 < 버튼 (탭 화면에서는 없음) */
   showBack?: boolean;
+  /** 화면이 열리면 바로 보낼 질문 (AI 탭의 질문 예시를 눌렀을 때) */
+  question?: string;
 };
 
-/** 피그마 D-01 AI 꽃 관리 채팅 (POST /chat) — 탭 화면과 "AI에게 물어보기" 화면이 같이 씀 */
-export function ChatView({ recordId, flowerId, bouquet, showBack }: Props) {
+/** 피그마 D-01 AI 채팅 (POST /chat) — "AI에게 물어보기" 화면 */
+export function ChatView({ recordId, flowerId, bouquet, showBack, question }: Props) {
   const [context, setContext] = useState<Context | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
@@ -150,21 +152,22 @@ export function ChatView({ recordId, flowerId, bouquet, showBack }: Props) {
     }
   };
 
+  const asked = useRef(false);
+  const needsContext = !!(recordId || flowerId || bouquet);
+  useEffect(() => {
+    if (!question || asked.current || (needsContext && !context)) return;
+    asked.current = true;
+    send(question);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [question, context]);
+
   // 피그마 D-01 첫 인사 (탭 / 꽃다발 기준)
   const greeting =
     recordId || flowerId || bouquet ? '등록된 꽃다발 기준으로 답해요. 궁금한 걸 물어보세요.' : '궁금한 걸 물어보세요.';
 
   return (
     <>
-      <NavBar
-        title="AI 꽃 관리"
-        hideBack={!showBack}
-        right={
-          <Pressable hitSlop={8} onPress={() => router.push('/flowers')}>
-            <Icon name="book" />
-          </Pressable>
-        }
-      />
+      <NavBar title="AI에게 물어보기" hideBack={!showBack} />
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {context ? (
           <Pressable

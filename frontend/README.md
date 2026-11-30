@@ -44,7 +44,7 @@ src/
     (tabs)/home.tsx     → B-01 홈 (매장 등록하면 사장님 홈으로 바뀜)
     (tabs)/archive.tsx  → C-02 나의 꽃 아카이브
     (tabs)/scan.tsx     → B-03 QR 스캔 (expo-camera, 탭바 숨김)
-    (tabs)/ai.tsx       → D-01 AI 관리 탭 (기준 없는 일반 질문)
+    (tabs)/ai.tsx       → AI 물어보기 탭 첫 화면 (내 꽃다발 고르기 · 질문 예시 → ai-chat)
     ai-chat.tsx         → D-01 "AI에게 물어보기" (?recordId= / ?flowerId= 기준, 하단 메뉴 없음)
     (tabs)/my.tsx       → E-01/E-02 마이페이지
     ai-history.tsx      → 마이페이지 > AI 질문 내역 (폰에만 저장, lib/ai-history.ts)
