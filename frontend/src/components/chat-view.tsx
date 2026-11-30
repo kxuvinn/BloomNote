@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
+  LayoutAnimation,
   Platform,
   Pressable,
   ScrollView,
@@ -14,7 +15,7 @@ import {
 import { ApiError, chat, getFlower, getFlowers, getRecord } from '@/api';
 import { BouquetArt, FlowerArt } from '@/components/flower-art';
 import { Icon } from '@/components/ui/icon';
-import { NavBar } from '@/components/ui/nav-bar';
+import { NavBar, PageTitle } from '@/components/ui/nav-bar';
 import { FONT, Text } from '@/components/ui/text';
 import { addAiTurn, newAiSessionId, type AiTurn } from '@/lib/ai-history';
 import { dayCount } from '@/lib/format';
@@ -50,10 +51,15 @@ type Props = {
   question?: string;
   /** 질문 내역에서 다시 연 대화: 그 대화 id와 지난 질문 · 답변 (이어서 물어보면 같은 대화에 쌓인다) */
   session?: { id: string; turns: AiTurn[] };
+  /**
+   * 아래 탭 "AI 물어보기"로 쓸 때: 탭 제목 줄(오른쪽 ＋ 새 대화 · 말풍선 질문 내역),
+   * 대화가 비어 있으면 가운데에 그림 · 안내 · 입력칸. 보내면 그 자리에서 대화가 시작된다 (다른 화면으로 안 넘어감)
+   */
+  tab?: boolean;
 };
 
 /** 피그마 D-01 AI 채팅 (POST /chat) — "AI에게 물어보기" 화면 */
-export function ChatView({ recordId, flowerId, bouquet, showBack, question, session }: Props) {
+export function ChatView({ recordId, flowerId, bouquet, showBack, question, session, tab }: Props) {
   const [context, setContext] = useState<Context | null>(null);
   // 지난 대화를 다시 열었으면 그 질문 · 답변부터 보여준다
   const [messages, setMessages] = useState<Message[]>(() =>
@@ -131,6 +137,8 @@ export function ChatView({ recordId, flowerId, bouquet, showBack, question, sess
     const message = text.trim();
     if (!message || sending) return;
     setInput('');
+    // 탭 첫 화면에서 처음 보낼 때: 가운데 안내가 사라지고 입력칸이 아래로 내려가는 걸 부드럽게
+    if (tab && !messages.length) LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setSending(true);
     setMessages((prev) => [...prev, { id: nextId.current++, from: 'user', text: message }]);
     try {
@@ -190,72 +198,98 @@ export function ChatView({ recordId, flowerId, bouquet, showBack, question, sess
   const greeting =
     recordId || flowerId || bouquet ? '등록된 꽃다발 기준으로 답해요. 궁금한 걸 물어보세요.' : '궁금한 걸 물어보세요.';
 
+  // 새 대화 (탭에서 ＋): 화면을 처음 상태로, 다음 질문부터 새 대화로 저장
+  const restart = () => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setMessages([]);
+    setInput('');
+    sessionId.current = newAiSessionId();
+  };
+
+  const inputBar = (
+    <InputBar value={input} onChange={setInput} onSend={() => send(input)} disabled={!input.trim() || sending} />
+  );
+
+  // 탭 첫 화면: 대화가 비어 있으면 가운데에 그림 · 안내 · 입력칸
+  const landing = tab && messages.length === 0 && !sending;
+
   return (
     <>
-      <NavBar title="AI에게 물어보기" hideBack={!showBack} />
-      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        {context ? (
-          <Pressable
-            disabled={!context.open}
-            onPress={context.open}
-            className="mx-6 mb-2 mt-2 flex-row items-center gap-2 rounded-card bg-surface-alt px-3 py-2.5 active:opacity-70">
-            {context.art === 'bouquet' ? <BouquetArt width={28} /> : <FlowerArt flowerId={context.art} size={30} />}
-            <View className="flex-1">
-              <Text className="text-label font-medium text-ink" numberOfLines={1}>
-                {context.title}
-              </Text>
-              {context.subtitle ? (
-                <Text className="text-caption text-muted" numberOfLines={1}>
-                  {context.subtitle}
-                </Text>
+      {tab ? (
+        <PageTitle
+          title="AI 물어보기"
+          right={
+            <View className="flex-row items-center gap-4">
+              {messages.length ? (
+                <Pressable hitSlop={8} onPress={restart} className="active:opacity-60">
+                  <Icon name="plus" />
+                </Pressable>
               ) : null}
+              <Pressable hitSlop={8} onPress={() => router.push('/ai-history')} className="active:opacity-60">
+                <Icon name="chat" />
+              </Pressable>
             </View>
-            {context.open ? <Icon name="chevron-right" size={18} color="#8E8E8E" /> : null}
-          </Pressable>
-        ) : null}
-
-        <ScrollView
-          ref={scroll}
-          className="flex-1"
-          contentContainerClassName="gap-3.5 px-6 py-2"
-          onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}>
-          <BotBubble text={greeting} />
-          {messages.map((m) =>
-            m.from === 'user' ? (
-              <View key={m.id} className="items-end pl-[60px]">
-                <View className="rounded-[18px] rounded-tr bg-primary px-3.5 py-3">
-                  <Text className="text-body text-on-primary">{m.text}</Text>
+          }
+        />
+      ) : (
+        <NavBar title="AI에게 물어보기" hideBack={!showBack} />
+      )}
+      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        {landing ? (
+          <View className="flex-1 items-center justify-center gap-6 px-6 pb-16">
+            <BouquetArt width={110} />
+            <View className="items-center gap-1.5">
+              <Text className="text-title font-bold text-ink">꽃이 궁금할 때 물어보세요</Text>
+              <Text className="text-body text-muted">꽃말, 관리법, 선물 고르기까지 답해 드려요</Text>
+            </View>
+            <View className="self-stretch">{inputBar}</View>
+          </View>
+        ) : (
+          <>
+            {context ? (
+              <Pressable
+                disabled={!context.open}
+                onPress={context.open}
+                className="mx-6 mb-2 mt-2 flex-row items-center gap-2 rounded-card bg-surface-alt px-3 py-2.5 active:opacity-70">
+                {context.art === 'bouquet' ? <BouquetArt width={28} /> : <FlowerArt flowerId={context.art} size={30} />}
+                <View className="flex-1">
+                  <Text className="text-label font-medium text-ink" numberOfLines={1}>
+                    {context.title}
+                  </Text>
+                  {context.subtitle ? (
+                    <Text className="text-caption text-muted" numberOfLines={1}>
+                      {context.subtitle}
+                    </Text>
+                  ) : null}
                 </View>
-              </View>
-            ) : (
-              <BotBubble key={m.id} {...m} />
-            ),
-          )}
-          {sending ? <ActivityIndicator color="#D9475C" size="small" className="self-start pl-6" /> : null}
-        </ScrollView>
+                {context.open ? <Icon name="chevron-right" size={18} color="#8E8E8E" /> : null}
+              </Pressable>
+            ) : null}
 
-        {/* 입력줄 */}
-        <View className="flex-row items-center gap-2.5 border-t border-line bg-surface px-4 py-3">
-          <TextInput
-            value={input}
-            onChangeText={setInput}
-            placeholder="꽃 관리에 대해 물어보세요"
-            placeholderTextColor="#8E8E8E"
-            className="h-[46px] flex-1 rounded-card bg-bg px-4 text-body text-ink"
-            style={{ fontFamily: FONT.regular }}
-            returnKeyType="send"
-            onSubmitEditing={() => send(input)}
-            maxLength={1000}
-          />
-          <Pressable
-            onPress={() => send(input)}
-            disabled={!input.trim() || sending}
-            className={`size-11 items-center justify-center rounded-full bg-primary ${
-              !input.trim() || sending ? 'opacity-40' : 'active:opacity-80'
-            }`}>
-            <Icon name="send" size={20} color="#FFFFFF" />
-          </Pressable>
-        </View>
+            <ScrollView
+              ref={scroll}
+              className="flex-1"
+              contentContainerClassName="gap-3.5 px-6 py-2"
+              onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}>
+              {tab ? null : <BotBubble text={greeting} />}
+              {messages.map((m) =>
+                m.from === 'user' ? (
+                  <View key={m.id} className="items-end pl-[60px]">
+                    <View className="rounded-[18px] rounded-tr bg-primary px-3.5 py-3">
+                      <Text className="text-body text-on-primary">{m.text}</Text>
+                    </View>
+                  </View>
+                ) : (
+                  <BotBubble key={m.id} {...m} />
+                ),
+              )}
+              {sending ? <ActivityIndicator color="#D9475C" size="small" className="self-start pl-6" /> : null}
+            </ScrollView>
+
+            {/* 입력줄 */}
+            <View className="border-t border-line bg-surface px-4 py-3">{inputBar}</View>
+          </>
+        )}
       </KeyboardAvoidingView>
     </>
   );
@@ -275,7 +309,8 @@ function BotBubble({
   return (
     <View className="flex-row items-start gap-2 pr-7">
       <Icon name="sparkle" size={16} />
-      <View className="flex-1 gap-2.5 rounded-[18px] rounded-tl bg-surface-alt px-3.5 py-3">
+      {/* 글자 길이만큼만 (긴 글은 화면 폭에서 줄바꿈) */}
+      <View className="shrink gap-2.5 rounded-[18px] rounded-tl bg-surface-alt px-3.5 py-3">
         {heading ? <Text className="text-body font-medium text-ink">{heading}</Text> : null}
         <Text className={`text-body ${failed ? 'text-muted' : 'text-ink'}`}>{text}</Text>
         {sources?.length ? (
@@ -289,6 +324,41 @@ function BotBubble({
           </View>
         ) : null}
       </View>
+    </View>
+  );
+}
+
+/** 질문 입력칸 (꽃 도감 검색칸과 같은 회색 칸 + 빨간 보내기) — 탭 첫 화면 가운데 · 대화 중 아래에 같이 씀 */
+function InputBar({
+  value,
+  onChange,
+  onSend,
+  disabled,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  onSend: () => void;
+  disabled: boolean;
+}) {
+  return (
+    <View className="h-[52px] flex-row items-center gap-2.5 rounded-card bg-surface-alt pl-4 pr-1.5">
+      <TextInput
+        value={value}
+        onChangeText={onChange}
+        placeholder="궁금한 걸 물어보세요"
+        placeholderTextColor="#8E8E8E"
+        className="h-full flex-1 text-body text-ink"
+        style={{ fontFamily: FONT.regular }}
+        returnKeyType="send"
+        onSubmitEditing={onSend}
+        maxLength={1000}
+      />
+      <Pressable
+        onPress={onSend}
+        disabled={disabled}
+        className={`size-10 items-center justify-center rounded-[10px] bg-primary ${disabled ? 'opacity-40' : 'active:opacity-80'}`}>
+        <Icon name="send" size={18} color="#FFFFFF" />
+      </Pressable>
     </View>
   );
 }
