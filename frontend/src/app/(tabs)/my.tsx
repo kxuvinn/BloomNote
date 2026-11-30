@@ -74,7 +74,6 @@ export default function My() {
             value={aiCount ? String(aiCount) : undefined}
             onPress={() => router.push('/ai-history')}
           />
-          <ListRow icon="book" title="꽃 도감" onPress={() => router.push('/flowers')} />
           {shop.data ? (
             <>
               <ListRow

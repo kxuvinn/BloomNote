@@ -1,8 +1,7 @@
-import { router, useFocusEffect } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
-import { Button } from '@/components/ui/button';
 import { NavBar } from '@/components/ui/nav-bar';
 import { Screen } from '@/components/ui/screen';
 import { Text } from '@/components/ui/text';
@@ -12,6 +11,7 @@ import { formatDate } from '@/lib/format';
 /**
  * 마이페이지 > 나의 활동 > AI 질문 내역
  * AI에게 물어본 질문과 답변 (이 폰에 저장한 것, lib/ai-history.ts). 날짜별로 묶고, 누르면 답변 전체를 펼친다.
+ * 내역이 없으면 가운데에 안내 문구만.
  */
 export default function AiHistory() {
   const [items, setItems] = useState<AiHistoryItem[] | null>(null);
@@ -35,14 +35,14 @@ export default function AiHistory() {
   return (
     <Screen>
       <NavBar title="AI 질문 내역" />
-      <ScrollView contentContainerClassName="gap-6 px-6 pb-8 pt-3">
-        {items && !items.length ? (
-          <View className="items-center gap-4 pt-16">
-            <Text className="text-body text-muted">아직 AI에게 물어본 질문이 없어요</Text>
-            <Button title="AI에게 물어보기" size="sm" onPress={() => router.navigate('/ai')} />
-          </View>
-        ) : (
-          groups.map((g) => (
+      {items && !items.length ? (
+        // 내역이 없으면 화면 한가운데 문구만
+        <View className="flex-1 items-center justify-center pb-16">
+          <Text className="text-body text-muted">아직 AI에게 물어본 질문이 없어요</Text>
+        </View>
+      ) : (
+        <ScrollView contentContainerClassName="gap-6 px-6 pb-8 pt-3">
+          {groups.map((g) => (
             <View key={g.day} className="gap-2.5">
               <Text className="px-1 text-label font-medium text-muted">{formatDate(g.day, true)}</Text>
               <View className="rounded-card border border-line bg-surface px-4">
@@ -63,9 +63,9 @@ export default function AiHistory() {
                 })}
               </View>
             </View>
-          ))
-        )}
-      </ScrollView>
+          ))}
+        </ScrollView>
+      )}
     </Screen>
   );
 }
