@@ -52,6 +52,7 @@ src/
     recognize/result.tsx→ B-04 AI 꽃 인식 결과 (POST /vision/predict/upload, 실제 모델)
     cards/[token].tsx   → B-05 디지털 플라워 카드 + 내 기록 탭(C-01 기록하기 폼) (/cards/example-… 는 예시 카드)
     records/[id].tsx    → C-03 꽃다발 상세
+    records/edit.tsx    → 기록 수정 (⋯ 메뉴 → 수정하기, C-01 폼 재사용)
     flowers/index.tsx   → D-02 꽃 도감
     flowers/[id].tsx    → D-03 꽃 상세
     shop/register.tsx   → E-05 내 꽃집 등록

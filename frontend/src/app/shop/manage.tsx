@@ -4,7 +4,7 @@ import { ScrollView, View } from 'react-native';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { getMyShop } from '@/api';
-import { CardBox, ListRow } from '@/components/list-row';
+import { CardBox } from '@/components/list-row';
 import { ErrorBox, Loading } from '@/components/state-view';
 import { Button } from '@/components/ui/button';
 import { NavBar } from '@/components/ui/nav-bar';
@@ -47,10 +47,6 @@ export default function ManageShop() {
             <Field label="매장 연락처" value={shop.phone} />
             <Field label="사업자등록번호" value={formatBizNo(shop.business_number)} />
 
-            <CardBox className="px-4 py-1">
-              <ListRow title="QR 발급 내역" onPress={() => router.push('/shop/bouquets')} />
-              <ListRow title="꽃다발 등록" onPress={() => router.push('/shop/new-bouquet')} />
-            </CardBox>
           </>
         )}
       </ScrollView>

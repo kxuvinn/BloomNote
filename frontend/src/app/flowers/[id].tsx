@@ -44,7 +44,7 @@ function parseSources(source: string) {
 
 /**
  * 피그마 D-03 꽃 상세 (GET /flowers/{id})
- * ?from=card: 플라워 카드(QR)에서 들어온 경우 → AI 버튼 없음
+ * ?from=card: 아직 기록 전인 플라워 카드(QR)에서 들어온 경우 → AI 버튼 없음
  */
 export default function FlowerDetail() {
   const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
@@ -53,7 +53,7 @@ export default function FlowerDetail() {
 
   return (
     <Screen>
-      <NavBar title="꽃 상세" right={<Icon name="heart" size={24} color="#1A1A1A" />} />
+      <NavBar title="꽃 상세" />
       {loading ? (
         <Loading />
       ) : error || !flower ? (

@@ -8,14 +8,16 @@ import { BouquetArt, FlowerArt } from '@/components/flower-art';
 import { Divider, FlowerRow } from '@/components/flower-tile';
 import { RecordForm } from '@/components/record-form';
 import { RecordInfo } from '@/components/record-info';
+import { RecordMenu } from '@/components/record-menu';
 import { SectionHeader } from '@/components/section-header';
 import { ErrorBox, Loading } from '@/components/state-view';
+import { Button } from '@/components/ui/button';
 import { Pill } from '@/components/ui/chip';
 import { Icon } from '@/components/ui/icon';
 import { NavBar } from '@/components/ui/nav-bar';
 import { Screen } from '@/components/ui/screen';
 import { Text } from '@/components/ui/text';
-import { useApi } from '@/hooks/use-api';
+import { useApi, useReloadOnFocus } from '@/hooks/use-api';
 import { findExample, isExampleId } from '@/lib/examples';
 import { formatDateLong } from '@/lib/format';
 
@@ -41,6 +43,8 @@ type CardView = {
   example: boolean;
   /** 아직 기록 안 했으면 null */
   record: MyRecord | null;
+  /** 서버에 저장된 내 기록 id (수정 · 삭제 · AI 질문 기준) */
+  recordId?: string;
 };
 
 async function loadCard(token: string): Promise<CardView> {
@@ -76,6 +80,7 @@ async function loadCard(token: string): Promise<CardView> {
     record: mine
       ? { giver: mine.giver_name, date: mine.received_date, reason: mine.reason, memo: mine.memo }
       : null,
+    recordId: mine?.record_id,
   };
 }
 
@@ -91,11 +96,33 @@ export default function FlowerCard() {
   const { token } = useLocalSearchParams<{ token: string }>();
   const { data: card, loading, error, reload } = useApi(() => loadCard(token), [token]);
   const [tab, setTab] = useState<Tab>('플라워 카드');
+  // 기록 수정 화면에서 돌아오면 바뀐 내용으로 (다시 불러오는 동안 화면은 그대로 둔다)
+  useReloadOnFocus(reload);
+
+  // AI 질문 기준: 내 기록이 있으면 그 기록, 시연용 카드는 이 꽃다발의 꽃들
+  const askAi = () => {
+    if (!card) return;
+    if (card.recordId) {
+      router.push({ pathname: '/ai-chat', params: { recordId: card.recordId } });
+    } else {
+      router.push({
+        pathname: '/ai-chat',
+        params: {
+          title: card.title,
+          flowerIds: card.flowers.map((f) => f.flower_id).join(','),
+          date: (card.record?.date ?? card.date).slice(0, 10),
+        },
+      });
+    }
+  };
 
   return (
     <Screen>
-      <NavBar title="플라워 카드" />
-      {loading ? (
+      <NavBar
+        title="플라워 카드"
+        right={card?.recordId ? <RecordMenu recordId={card.recordId} onDeleted={reload} /> : null}
+      />
+      {loading && !card ? (
         <Loading />
       ) : error || !card ? (
         <View className="px-6 pt-4">
@@ -140,7 +167,11 @@ export default function FlowerCard() {
                       <FlowerRow
                         flower={f}
                         onPress={() =>
-                          router.push({ pathname: '/flowers/[id]', params: { id: f.flower_id, from: 'card' } })
+                          router.push({
+                            pathname: '/flowers/[id]',
+                            // 아직 기록 전인 QR 카드에서는 꽃 상세에도 AI 버튼을 숨긴다
+                            params: card.record ? { id: f.flower_id } : { id: f.flower_id, from: 'card' },
+                          })
                         }
                       />
                     </Fragment>
@@ -180,6 +211,13 @@ export default function FlowerCard() {
             // 아직 기록 안 한 꽃다발: 바로 입력 폼. 저장하면 아카이브 탭으로 (새 기록이 맨 앞에 보임)
             <RecordForm token={token} onSaved={() => router.dismissTo('/archive')} />
           )}
+
+          {/* 기록한 꽃다발만 AI 버튼 (QR을 찍고 아직 기록 전이면 없음) */}
+          {card.record ? (
+            <View className="border-t border-line bg-surface px-6 pb-2 pt-3">
+              <Button title="AI에게 물어보기" onPress={askAi} />
+            </View>
+          ) : null}
         </>
       )}
     </Screen>

@@ -1,19 +1,19 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
-import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { ApiError, deleteRecord, getRecord, toAbsoluteUrl } from '@/api';
+import { getRecord, toAbsoluteUrl } from '@/api';
 import { BouquetArt, FlowerBox } from '@/components/flower-art';
 import { RecordInfo } from '@/components/record-info';
+import { RecordMenu } from '@/components/record-menu';
 import { ErrorBox, Loading } from '@/components/state-view';
 import { Button } from '@/components/ui/button';
 import { Pill } from '@/components/ui/chip';
 import { goBack, NavBar } from '@/components/ui/nav-bar';
 import { Screen } from '@/components/ui/screen';
-import { useApi } from '@/hooks/use-api';
+import { useApi, useReloadOnFocus } from '@/hooks/use-api';
 
 /** 피그마 C-03 꽃다발 상세 (GET /records/{id}) */
 export default function RecordDetail() {
@@ -21,28 +21,14 @@ export default function RecordDetail() {
   const { data: record, loading, error, reload } = useApi(() => getRecord(id), [id]);
   const [index, setIndex] = useState(0);
 
-  const askDelete = () =>
-    Alert.alert('기록을 삭제할까요?', '삭제한 기록은 되돌릴 수 없어요.', [
-      { text: '취소', style: 'cancel' },
-      {
-        text: '삭제',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await deleteRecord(id);
-            goBack();
-          } catch (e) {
-            Alert.alert('삭제하지 못했어요', e instanceof ApiError ? e.message : '잠시 후 다시 시도해 주세요.');
-          }
-        },
-      },
-    ]);
+  // 기록 수정 화면에서 돌아오면 바뀐 내용으로
+  useReloadOnFocus(reload);
 
-  if (loading || error || !record) {
+  if (!record) {
     return (
       <Screen>
         <NavBar title="꽃다발 상세" />
-        {loading ? (
+        {loading && !error ? (
           <Loading />
         ) : (
           <View className="px-6 pt-4">
@@ -58,7 +44,7 @@ export default function RecordDetail() {
 
   return (
     <Screen>
-      <NavBar title="꽃다발 상세" right={<Icon name="heart" size={24} color="#1A1A1A" />} />
+      <NavBar title="꽃다발 상세" right={<RecordMenu recordId={record.record_id} onDeleted={goBack} />} />
       <ScrollView contentContainerClassName="gap-5 px-6 pb-7 pt-3">
         {/* 큰 사진 (없으면 꽃다발 그림) */}
         <View className="h-[260px] items-center justify-center overflow-hidden rounded-2xl bg-primary-soft">
@@ -102,11 +88,6 @@ export default function RecordDetail() {
           flowerNames={flowerNames}
           memo={record.memo}
         />
-
-        {/* 수정 화면은 피그마에 없어서 삭제만 */}
-        <Pressable hitSlop={8} onPress={askDelete} className="self-center">
-          <Text className="text-center text-caption text-muted">기록 삭제</Text>
-        </Pressable>
       </ScrollView>
       {/* 화면 아래 고정 버튼 */}
       <View className="border-t border-line bg-surface px-6 pb-2 pt-3">

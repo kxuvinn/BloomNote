@@ -15,6 +15,7 @@ import type {
   QrIssue,
   RecordImage,
   RecordInput,
+  RecordPatch,
   Shop,
   ShopInput,
 } from './types';
@@ -46,6 +47,8 @@ export const getRecords = (opts: { q?: string; sort?: 'latest' | 'oldest' } = {}
 export const getRecord = (recordId: string) => api<FlowerRecord>(`/records/${recordId}`);
 export const createRecord = (body: RecordInput) => api<FlowerRecord>('/records', { method: 'POST', body });
 export const deleteRecord = (recordId: string) => api<null>(`/records/${recordId}`, { method: 'DELETE' });
+export const updateRecord = (recordId: string, body: RecordPatch) =>
+  api<FlowerRecord>(`/records/${recordId}`, { method: 'PATCH', body });
 export const addRecordImage = (recordId: string, photo: LocalPhoto) => {
   const form = new FormData();
   appendPhoto(form, 'image', photo);

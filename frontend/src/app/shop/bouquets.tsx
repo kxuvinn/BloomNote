@@ -9,7 +9,6 @@ import { cardQrPath, getBouquets, toAbsoluteUrl, type Bouquet } from '@/api';
 import { FlowerBox } from '@/components/flower-art';
 import { Divider } from '@/components/flower-tile';
 import { EmptyBox, ErrorBox, Loading } from '@/components/state-view';
-import { Button } from '@/components/ui/button';
 import { NavBar } from '@/components/ui/nav-bar';
 import { Screen } from '@/components/ui/screen';
 import { useApi, useReloadOnFocus } from '@/hooks/use-api';
@@ -31,7 +30,14 @@ export default function BouquetHistory() {
 
   return (
     <Screen>
-      <NavBar title="QR 발급 내역" />
+      <NavBar
+        title="QR 발급 내역"
+        right={
+          <Pressable hitSlop={8} onPress={() => router.push('/shop/new-bouquet')} className="active:opacity-60">
+            <Icon name="plus" />
+          </Pressable>
+        }
+      />
       <ScrollView contentContainerClassName="gap-4 px-6 pb-7 pt-2">
         {loading && !data ? (
           <Loading />
@@ -51,7 +57,6 @@ export default function BouquetHistory() {
         ) : (
           <EmptyBox title="아직 등록한 꽃다발이 없어요" description="꽃다발을 등록하고 QR을 발급해 보세요" />
         )}
-        <Button title="꽃다발 등록하기" onPress={() => router.push('/shop/new-bouquet')} />
       </ScrollView>
     </Screen>
   );
@@ -61,7 +66,7 @@ function QrItem({ bouquet }: { bouquet: Bouquet }) {
   const photo = toAbsoluteUrl(bouquet.photo_url);
   const first = bouquet.flowers[0]?.flower_id;
   const names = bouquet.flowers.map((f) => f.name);
-  const title = names.length === 1 ? `${names[0]} 단일` : names.join(' · ');
+  const title = names.join(' · ');
   const token = bouquet.access_token;
   const state = token ? 'QR 발급됨' : bouquet.status === 'approved' ? '승인됨 · QR 미발급' : '임시 저장';
 
