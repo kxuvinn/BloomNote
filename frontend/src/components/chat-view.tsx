@@ -194,10 +194,6 @@ export function ChatView({ recordId, flowerId, bouquet, showBack, question, sess
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [question, context]);
 
-  // 피그마 D-01 첫 인사 (탭 / 꽃다발 기준)
-  const greeting =
-    recordId || flowerId || bouquet ? '등록된 꽃다발 기준으로 답해요. 궁금한 걸 물어보세요.' : '궁금한 걸 물어보세요.';
-
   // 새 대화 (탭에서 ＋): 화면을 처음 상태로, 다음 질문부터 새 대화로 저장
   const restart = () => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -271,8 +267,7 @@ export function ChatView({ recordId, flowerId, bouquet, showBack, question, sess
               className="flex-1"
               contentContainerClassName="gap-3.5 px-6 py-2"
               onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}>
-              {tab ? null : <BotBubble text={greeting} />}
-              {messages.map((m) =>
+                  {messages.map((m) =>
                 m.from === 'user' ? (
                   <View key={m.id} className="items-end pl-[60px]">
                     <View className="rounded-[18px] rounded-tr bg-primary px-3.5 py-3">
