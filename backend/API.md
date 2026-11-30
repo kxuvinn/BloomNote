@@ -141,6 +141,18 @@ const card = await api(`/cards/${token}`, await getUserId());
 | `POST /vision/predict` | ○ | `{ "image_url": "..." }` | `{ predicted_flower_id, confidence, candidates }` |
 | `POST /recommendations` | | `occasion`, `relationship`(선택) | 목록 of Flower + `reason` |
 
+**사진 파일로 인식하기 (실제 모델):** `POST /vision/predict/upload`, 헤더 `X-User-Id`, multipart 필드 `image`. 응답은 `/vision/predict`와 같은 모양입니다.
+
+```ts
+import { File } from "expo-file-system";
+
+const form = new FormData();
+form.append("image", new File(uri) as any); // 카메라·갤러리에서 받은 uri
+const result = await api("/vision/predict/upload", userId, { method: "POST", body: form });
+```
+
+- 휴대폰 안의 파일 경로(`file://...`)를 `image_url`로 보내면 서버가 사진을 열 수 없습니다. 위 방식을 쓰세요. 기존 `/vision/predict`는 가짜 응답입니다.
+- 모델은 10종을 구분하지만 후보에는 DB에 있는 5종만 나옵니다. 모델의 1등이 5종이 아니면 `predicted_flower_id`는 `null`입니다.
 - `predicted_flower_id`는 신뢰도 0.6 미만이면 `null`입니다 → 직접 선택하게 해주세요.
 - `occasion`: `생일`, `졸업`, `기념일`, `위로`, `감사`. 다른 값은 기본 추천이 나옵니다. `relationship`은 아직 결과에 반영되지 않습니다.
 - AI 응답은 최대 20초 걸릴 수 있고, 실패하면 503입니다. 로딩과 재시도 화면이 필요합니다.

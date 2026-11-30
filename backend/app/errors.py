@@ -41,3 +41,9 @@ def register(app: FastAPI) -> None:
     def http_error(_, e: HTTPException):
         code = {404: "NOT_FOUND", 405: "METHOD_NOT_ALLOWED"}.get(e.status_code, "ERROR")
         return _response(e.status_code, code, str(e.detail))
+
+    @app.exception_handler(Exception)
+    def unexpected(_, e: Exception):
+        # 예상 못 한 에러도 JSON으로 돌려줘야 앱이 "연결 실패"로 착각하지 않는다.
+        # 원인(traceback)은 서버 로그(Azure 로그 스트림)에 그대로 찍힌다.
+        return _response(500, "INTERNAL_ERROR", f"서버 오류가 발생했습니다. ({type(e).__name__})")
