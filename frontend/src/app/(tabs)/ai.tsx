@@ -24,7 +24,7 @@ const QUESTIONS = [
 type Pick = { key: string; title: string; photo?: PhotoSrc; art: string; open: () => void };
 
 /**
- * 아래 탭 "AI 물어보기" 첫 화면 (홈과 같은 모양: 연분홍 배너 + 가로 카드 + 섹션)
+ * 아래 탭 "AI 물어보기" 첫 화면 (최소한으로: 입력칸 · 꽃다발 사진 · 질문 목록)
  * 바로 채팅창을 띄우지 않고: 자유 질문 · 내 꽃다발 고르기 · 질문 예시 → 채팅(/ai-chat)
  */
 export default function AiTab() {
@@ -55,27 +55,21 @@ export default function AiTab() {
   return (
     <Screen bottomInset={false}>
       <PageTitle title="AI 물어보기" />
-      <ScrollView contentContainerClassName="gap-8 px-6 pb-8 pt-2">
-        {/* 배너: 소개 + 질문 입력칸 (누르면 채팅) */}
-        <View className="gap-4 overflow-hidden rounded-card bg-primary-soft px-5 pb-5 pt-6">
-          <View className="flex-row items-end">
-            <View className="flex-1 gap-1.5">
-              <Text className="text-title font-bold text-ink">꽃이 궁금할 때{'\n'}물어보세요</Text>
-              <Text className="text-caption text-muted">꽃말 · 관리법 · 선물 고르기까지</Text>
-            </View>
-            <BouquetArt width={76} />
-          </View>
+      <ScrollView contentContainerClassName="gap-9 px-6 pb-8 pt-1">
+        {/* 안내 한 줄 + 질문 입력칸 (누르면 채팅) */}
+        <View className="gap-3">
+          <Text className="text-body text-muted">꽃말 · 관리법 · 선물 고르기까지 물어보세요</Text>
           <Pressable
             onPress={() => router.push('/ai-chat')}
-            className="h-12 flex-row items-center rounded-full bg-surface pl-5 pr-1.5 active:opacity-80">
+            className="h-[52px] flex-row items-center rounded-full border border-line bg-surface pl-5 pr-1.5 active:opacity-70">
             <Text className="flex-1 text-body text-muted">궁금한 걸 물어보세요</Text>
-            <View className="size-9 items-center justify-center rounded-full bg-primary">
-              <Icon name="send" size={17} color="#FFFFFF" />
+            <View className="size-10 items-center justify-center rounded-full bg-primary">
+              <Icon name="send" size={18} color="#FFFFFF" />
             </View>
           </Pressable>
         </View>
 
-        {/* 내 꽃다발 기준으로 (홈 아카이브 카드와 같은 모양) */}
+        {/* 내 꽃다발 기준으로: 사진 + 제목만 */}
         <View>
           <SectionHeader title="내 꽃다발로 물어보기" />
           <ScrollView
@@ -89,18 +83,17 @@ export default function AiTab() {
           </ScrollView>
         </View>
 
-        {/* 질문 예시 */}
+        {/* 질문 예시: 글자 목록 (구분선만) */}
         <View>
           <SectionHeader title="이런 걸 물어볼 수 있어요" />
-          <View className="gap-2.5">
-            {QUESTIONS.map((q) => (
+          <View>
+            {QUESTIONS.map((q, i) => (
               <Pressable
                 key={q}
                 onPress={() => router.push({ pathname: '/ai-chat', params: { q } })}
-                className="flex-row items-center gap-3 rounded-card bg-surface-alt px-4 py-[15px] active:opacity-70">
-                <Icon name="chat" size={18} color="#D9475C" />
+                className={`flex-row items-center py-4 active:opacity-60 ${i > 0 ? 'border-t border-line' : ''}`}>
                 <Text className="flex-1 text-body text-ink">{q}</Text>
-                <Icon name="chevron-right" size={16} color="#8E8E8E" />
+                <Icon name="chevron-right" size={16} color="#C4C4C4" />
               </Pressable>
             ))}
           </View>
@@ -110,21 +103,22 @@ export default function AiTab() {
   );
 }
 
-/** 꽃다발 한 칸: 사진(없으면 꽃 그림) + 제목 */
+/** 꽃다발 한 칸: 사진(없으면 연한 바탕 + 꽃 그림) + 제목 */
 function BouquetPick({ pick }: { pick: Pick }) {
   const bouquet = pick.art === 'bouquet';
   return (
-    <Pressable onPress={pick.open} className="w-[132px] overflow-hidden rounded-2xl bg-surface-alt active:opacity-70">
-      <View className={`h-[112px] items-center justify-center ${flowerBg(bouquet ? undefined : pick.art)}`}>
+    <Pressable onPress={pick.open} className="w-[120px] gap-2 active:opacity-70">
+      <View
+        className={`size-[120px] items-center justify-center overflow-hidden rounded-2xl ${flowerBg(bouquet ? undefined : pick.art)}`}>
         {pick.photo ? (
           <Image source={pick.photo} style={{ width: '100%', height: '100%' }} contentFit="cover" />
         ) : bouquet ? (
-          <BouquetArt width={80} />
+          <BouquetArt width={84} />
         ) : (
-          <FlowerArt flowerId={pick.art} size={80} />
+          <FlowerArt flowerId={pick.art} size={84} />
         )}
       </View>
-      <Text className="px-3 pb-3 pt-2.5 text-label font-bold text-ink" numberOfLines={1}>
+      <Text className="text-label font-medium text-ink" numberOfLines={1}>
         {pick.title}
       </Text>
     </Pressable>
