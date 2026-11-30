@@ -17,7 +17,7 @@ import { Chip } from '@/components/ui/chip';
 import { Icon } from '@/components/ui/icon';
 import { NavBar } from '@/components/ui/nav-bar';
 import { FONT, Text } from '@/components/ui/text';
-import { addAiQuestion } from '@/lib/ai-count';
+import { addAiHistory } from '@/lib/ai-history';
 import { dayCount } from '@/lib/format';
 
 type Message =
@@ -117,7 +117,6 @@ export function ChatView({ recordId, flowerId, bouquet, showBack }: Props) {
     setInput('');
     setSending(true);
     setMessages((prev) => [...prev, { id: nextId.current++, from: 'user', text: message }]);
-    addAiQuestion();
     try {
       const res = await chat({ message, record_id: context?.recordId, flower_ids: context?.flowerIds ?? [] });
       setMessages((prev) => [
@@ -130,6 +129,12 @@ export function ChatView({ recordId, flowerId, bouquet, showBack }: Props) {
           sources: res.sources.filter((s) => s && s !== 'mock'),
         },
       ]);
+      // 마이페이지 "AI 질문 내역"에 남긴다 (답변을 받은 질문만)
+      addAiHistory({
+        question: message,
+        answer: res.answer,
+        about: context?.flowerNames ? `${context.flowerNames} 기준` : undefined,
+      }).catch(() => {});
     } catch (e) {
       setMessages((prev) => [
         ...prev,
@@ -146,7 +151,8 @@ export function ChatView({ recordId, flowerId, bouquet, showBack }: Props) {
   };
 
   // 피그마 D-01 첫 인사 (탭 / 꽃다발 기준)
-  const greeting = recordId || flowerId || bouquet ? '등록된 꽃다발 기준으로 답해요. 궁금한 걸 물어보세요.' : '궁금한 걸 물어보세요.';
+  const greeting =
+    recordId || flowerId || bouquet ? '등록된 꽃다발 기준으로 답해요. 궁금한 걸 물어보세요.' : '궁금한 걸 물어보세요.';
 
   return (
     <>

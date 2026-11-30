@@ -126,7 +126,7 @@ export default function NewBouquet() {
             ) : (
               <View className="items-center gap-1.5">
                 <Icon name="camera" size={28} color="#8E8E8E" />
-                <Text className="text-label font-medium text-muted">사진 추가</Text>
+                <Text className="text-label font-medium text-muted">사진을 올리면 AI가 꽃을 찾아 줘요</Text>
               </View>
             )}
           </Pressable>

@@ -14,8 +14,6 @@ export type ExampleBouquet = {
   flowerIds: string[];
   /** 그림: 꽃다발 그림이면 'bouquet', 아니면 꽃 한 송이 */
   art: 'bouquet' | string;
-  /** 꽃집에서 받은 카드 메시지 */
-  message?: string;
   /** 내 기록 메모 */
   memo?: string;
   /** 내가 올린 사진 (assets/images/examples, 출처는 같은 폴더 CREDITS.md). 없으면 사진 칸 없음 */
@@ -31,7 +29,6 @@ export const EXAMPLES: ExampleBouquet[] = [
     reason: '졸업',
     flowerIds: ['rose', 'daisy', 'tulip'],
     art: 'bouquet',
-    message: '졸업 축하해! 앞으로도 늘 응원할게.',
     memo: '졸업식 끝나고 민지가 준 꽃다발. 사진 많이 찍은 날.',
     photos: [
       require('../../assets/images/examples/graduation-1.jpg'),
@@ -47,7 +44,6 @@ export const EXAMPLES: ExampleBouquet[] = [
     reason: '생일',
     flowerIds: ['sunflower'],
     art: 'sunflower',
-    message: '우리 딸 생일 축하해.',
     memo: '아침에 식탁 위에 놓여 있던 해바라기. 엄마가 직접 골랐다고 했다.',
     photos: [
       require('../../assets/images/examples/birthday-1.jpg'),

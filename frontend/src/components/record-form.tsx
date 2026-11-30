@@ -19,7 +19,6 @@ import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
 import { formatDate, today } from '@/lib/format';
-import { saveRecordCard } from '@/lib/record-cards';
 
 const REASONS = ['생일', '졸업', '기념일', '감사', '위로', '축하', '기타'];
 /** "기타"를 고르면 이유를 직접 쓴다 */
@@ -91,8 +90,6 @@ export function RecordForm({ token, record, onSaved }: Props) {
       const result = record
         ? await updateRecord(record.record_id, body)
         : await createRecord({ access_token: token!, ...body });
-      // 아카이브에서 이 기록을 열 때 판매자 사진 · 메시지까지 보여주려고 QR과 짝을 저장
-      if (token) await saveRecordCard(result.record_id, token).catch(() => {});
       // 사진은 기록을 저장한 뒤 한 장씩 올린다. 실패해도 기록은 남김
       const failed = (await Promise.allSettled(photos.map((p) => addRecordImage(result.record_id, p)))).filter(
         (r) => r.status === 'rejected',

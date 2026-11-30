@@ -47,6 +47,7 @@ src/
     (tabs)/ai.tsx       → D-01 AI 관리 탭 (기준 없는 일반 질문)
     ai-chat.tsx         → D-01 "AI에게 물어보기" (?recordId= / ?flowerId= 기준, 하단 메뉴 없음)
     (tabs)/my.tsx       → E-01/E-02 마이페이지
+    ai-history.tsx      → 마이페이지 > AI 질문 내역 (폰에만 저장, lib/ai-history.ts)
     notifications.tsx   → B-02 알림 (알림 API 없어서 예시 문구)
     recognize/camera.tsx→ B-03 QR 없을 시 (AI 인식 카메라)
     recognize/result.tsx→ B-04 AI 꽃 인식 결과 (POST /vision/predict/upload, 실제 모델)

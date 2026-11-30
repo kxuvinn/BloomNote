@@ -16,7 +16,6 @@ import { Icon } from '@/components/ui/icon';
 import { NavBar } from '@/components/ui/nav-bar';
 import { Screen } from '@/components/ui/screen';
 import { Text } from '@/components/ui/text';
-import { isBlankPhoto } from '@/lib/blank-photo';
 import type { PhotoSrc } from '@/lib/examples';
 import { formatDateLong } from '@/lib/format';
 
@@ -37,11 +36,8 @@ export type CardView = {
   sub?: string;
   date: string;
   flowers: Flower[];
-  message: string | null;
-  /** 카드 사진: 판매자가 올린 꽃다발 사진, 없으면 내가 올린 첫 사진. 둘 다 없으면 사진 칸 없음 */
-  photo?: PhotoSrc;
-  /** 판매자 사진이 "빈 사진"(사진 없이 만든 QR)일 때 대신 보여줄 내 사진 */
-  altPhoto?: PhotoSrc;
+  /** 카드 사진들 (옆으로 넘겨 봄): 내가 올린 사진만. 사장님 사진은 AI 꽃 인식용이라 보여주지 않는다. 없으면 사진 칸 없음 */
+  photos: PhotoSrc[];
   example: boolean;
   /** 아직 기록 안 했으면 null */
   record: MyRecord | null;
@@ -58,9 +54,7 @@ export function toCardView({ card, record }: { card?: Card | null; record?: Flow
     sub: record?.giver_name ? `From. ${record.giver_name}` : undefined,
     date: record?.received_date ?? card?.created_at ?? record?.created_at ?? '',
     flowers,
-    message: card?.message ?? null,
-    photo: toAbsoluteUrl(card?.photo_url) ?? photos[0],
-    altPhoto: card?.photo_url ? photos[0] : undefined,
+    photos,
     example: false,
     record: record
       ? {
@@ -157,27 +151,15 @@ export function FlowerCardScreen({ card, loading, error, reload, token, onDelete
 
 /** [플라워 카드] 탭: 카드 + 이 꽃다발의 꽃 + 관리법 */
 function CardTab({ card }: { card: CardView }) {
-  // 사장님이 사진 없이 만든 QR은 빈(1×1) 사진이 들어 있다 → 숨기고 내 사진이 있으면 그걸로
-  const [blank, setBlank] = useState(false);
-  const photo = blank ? card.altPhoto : card.photo;
-
   return (
     <ScrollView contentContainerClassName="gap-5 px-6 pb-7 pt-4">
       <View className="items-center gap-2 rounded-card bg-primary-soft px-5 pb-7 pt-6">
         <Pill label="디지털 플라워 카드" tone="primary-on-white" className="self-center" />
-        {photo ? (
-          <Image
-            source={photo}
-            style={{ width: 190, height: 207, borderRadius: 14 }}
-            contentFit="cover"
-            onLoad={(e) => !blank && isBlankPhoto(e.source.width, e.source.height) && setBlank(true)}
-          />
-        ) : null}
+        <PhotoPager photos={card.photos} />
         <Text className="mt-1 text-center text-display font-bold text-ink">{card.title}</Text>
         <Text className="text-center text-caption text-muted">
           {[formatDateLong(card.date), card.sub].filter(Boolean).join(' · ')}
         </Text>
-        {card.message ? <Text className="mt-2 text-center text-body text-ink">“{card.message}”</Text> : null}
       </View>
 
       {/* 이 꽃다발의 꽃 */}
@@ -226,12 +208,7 @@ function RecordTab({ card, record }: { card: CardView; record: MyRecord }) {
       {record.photos.length ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2.5">
           {record.photos.map((src, i) => (
-            <Image
-              key={i}
-              source={src}
-              style={{ width: 120, height: 120, borderRadius: 14 }}
-              contentFit="cover"
-            />
+            <Image key={i} source={src} style={{ width: 120, height: 120, borderRadius: 14 }} contentFit="cover" />
           ))}
         </ScrollView>
       ) : null}
@@ -247,6 +224,39 @@ function RecordTab({ card, record }: { card: CardView; record: MyRecord }) {
         memo={record.memo}
       />
     </ScrollView>
+  );
+}
+
+/**
+ * 카드 사진: 여러 장이면 옆으로 넘긴다 (아래 제목 · 날짜는 그대로). 아래 점으로 몇 번째인지 표시.
+ */
+function PhotoPager({ photos }: { photos: PhotoSrc[] }) {
+  const [width, setWidth] = useState(0);
+  const [page, setPage] = useState(0);
+  if (!photos.length) return null;
+
+  return (
+    <View className="mb-1 self-stretch" onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+      {width ? (
+        <ScrollView
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / width))}
+          style={{ borderRadius: 14 }}>
+          {photos.map((src, i) => (
+            <Image key={i} source={src} style={{ width, height: width }} contentFit="cover" />
+          ))}
+        </ScrollView>
+      ) : null}
+      {photos.length > 1 ? (
+        <View className="mt-3 flex-row justify-center gap-1.5">
+          {photos.map((_, i) => (
+            <View key={i} className={`size-1.5 rounded-full ${i === page ? 'bg-primary' : 'bg-line'}`} />
+          ))}
+        </View>
+      ) : null}
+    </View>
   );
 }
 

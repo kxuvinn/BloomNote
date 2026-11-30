@@ -1,17 +1,9 @@
 import { useLocalSearchParams } from 'expo-router';
 
-import { getCard, getRecord } from '@/api';
-import { FlowerCardScreen, toCardView, type CardView } from '@/components/flower-card-screen';
+import { getRecord } from '@/api';
+import { FlowerCardScreen, toCardView } from '@/components/flower-card-screen';
 import { goBack } from '@/components/ui/nav-bar';
 import { useApi, useReloadOnFocus } from '@/hooks/use-api';
-import { findRecordCard } from '@/lib/record-cards';
-
-async function loadRecordCard(id: string): Promise<CardView> {
-  const [record, token] = await Promise.all([getRecord(id), findRecordCard(id)]);
-  // 이 폰에서 QR로 만든 기록이면 판매자 사진 · 메시지도 같이 (카드를 못 불러와도 기록은 보여준다)
-  const card = token ? await getCard(token).catch(() => null) : null;
-  return toCardView({ card, record });
-}
 
 /**
  * 아카이브에서 연 내 꽃다발 (GET /records/{id})
@@ -19,7 +11,7 @@ async function loadRecordCard(id: string): Promise<CardView> {
  */
 export default function RecordDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data, loading, error, reload } = useApi(() => loadRecordCard(id), [id]);
+  const { data, loading, error, reload } = useApi(async () => toCardView({ record: await getRecord(id) }), [id]);
   // 기록 수정 화면에서 돌아오면 바뀐 내용으로
   useReloadOnFocus(reload);
 
