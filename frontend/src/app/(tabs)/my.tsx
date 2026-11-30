@@ -10,7 +10,7 @@ import { CardBox, ListRow } from '@/components/list-row';
 import { PageTitle } from '@/components/ui/nav-bar';
 import { Screen } from '@/components/ui/screen';
 import { useApi, useReloadOnFocus } from '@/hooks/use-api';
-import { getAiHistory } from '@/lib/ai-history';
+import { countAiQuestions } from '@/lib/ai-history';
 import { archiveItems } from '@/lib/archive-items';
 import { getDisplayName } from '@/lib/profile';
 
@@ -31,7 +31,7 @@ export default function My() {
   useFocusEffect(
     useCallback(() => {
       getDisplayName().then(setName);
-      getAiHistory().then((h) => setAiCount(h.length));
+      countAiQuestions().then(setAiCount);
     }, []),
   );
 

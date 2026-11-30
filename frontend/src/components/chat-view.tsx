@@ -17,7 +17,7 @@ import { Chip } from '@/components/ui/chip';
 import { Icon } from '@/components/ui/icon';
 import { NavBar } from '@/components/ui/nav-bar';
 import { FONT, Text } from '@/components/ui/text';
-import { addAiHistory } from '@/lib/ai-history';
+import { addAiTurn, newAiSessionId, type AiTurn } from '@/lib/ai-history';
 import { dayCount } from '@/lib/format';
 
 type Message =
@@ -52,12 +52,22 @@ type Props = {
   showBack?: boolean;
   /** 화면이 열리면 바로 보낼 질문 (AI 탭의 질문 예시를 눌렀을 때) */
   question?: string;
+  /** 질문 내역에서 다시 연 대화: 그 대화 id와 지난 질문 · 답변 (이어서 물어보면 같은 대화에 쌓인다) */
+  session?: { id: string; turns: AiTurn[] };
 };
 
 /** 피그마 D-01 AI 채팅 (POST /chat) — "AI에게 물어보기" 화면 */
-export function ChatView({ recordId, flowerId, bouquet, showBack, question }: Props) {
+export function ChatView({ recordId, flowerId, bouquet, showBack, question, session }: Props) {
   const [context, setContext] = useState<Context | null>(null);
-  const [messages, setMessages] = useState<Message[]>([]);
+  // 지난 대화를 다시 열었으면 그 질문 · 답변부터 보여준다
+  const [messages, setMessages] = useState<Message[]>(() =>
+    (session?.turns ?? []).flatMap((t, i): Message[] => [
+      { id: -2 * i - 2, from: 'user', text: t.question },
+      { id: -2 * i - 1, from: 'bot', text: t.answer },
+    ]),
+  );
+  // 이 화면에서 하는 질문들은 대화 하나로 저장 (질문 내역)
+  const sessionId = useRef(session?.id ?? newAiSessionId());
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const scroll = useRef<ScrollViewInstance>(null);
@@ -140,11 +150,22 @@ export function ChatView({ recordId, flowerId, bouquet, showBack, question }: Pr
         },
       ]);
       // 마이페이지 "AI 질문 내역"에 남긴다 (답변을 받은 질문만)
-      addAiHistory({
-        question: message,
-        answer: res.answer,
-        about: context?.flowerNames ? `${context.flowerNames} 기준` : undefined,
-      }).catch(() => {});
+      addAiTurn(
+        sessionId.current,
+        {
+          about: context?.flowerNames ? `${context.flowerNames} 기준` : undefined,
+          // 다시 열 때 같은 기준으로 (/ai-chat 주소 값)
+          params: {
+            recordId,
+            flowerId,
+            title: bouquet?.title,
+            flowerIds: bouquet?.flowerIds.join(','),
+            date: bouquet?.date,
+            card: bouquet?.cardId,
+          },
+        },
+        { question: message, answer: res.answer },
+      ).catch(() => {});
     } catch (e) {
       setMessages((prev) => [
         ...prev,

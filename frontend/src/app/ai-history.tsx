@@ -1,41 +1,42 @@
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
+import { Icon } from '@/components/ui/icon';
 import { NavBar } from '@/components/ui/nav-bar';
 import { Screen } from '@/components/ui/screen';
 import { Text } from '@/components/ui/text';
-import { getAiHistory, type AiHistoryItem } from '@/lib/ai-history';
+import { getAiSessions, type AiSession } from '@/lib/ai-history';
 import { formatDate } from '@/lib/format';
 
 /**
- * 마이페이지 > 나의 활동 > AI 질문 내역
- * AI에게 물어본 질문과 답변 (이 폰에 저장한 것, lib/ai-history.ts). 날짜별로 묶고, 누르면 답변 전체를 펼친다.
- * 내역이 없으면 가운데에 안내 문구만.
+ * AI 질문 내역 (마이페이지 > 나의 활동, AI 탭 오른쪽 위 ≡)
+ * 대화 하나가 한 줄: 첫 질문 · 마지막 답변 미리보기. 누르면 그 대화를 다시 열어 이어서 물어볼 수 있다.
+ * 이 폰에 저장한 것 (lib/ai-history.ts). 내역이 없으면 가운데에 안내 문구만.
  */
 export default function AiHistory() {
-  const [items, setItems] = useState<AiHistoryItem[] | null>(null);
-  const [open, setOpen] = useState<string | null>(null);
+  const [sessions, setSessions] = useState<AiSession[] | null>(null);
 
+  // 대화를 이어서 하고 돌아오면 최신 순서로
   useFocusEffect(
     useCallback(() => {
-      getAiHistory().then(setItems);
+      getAiSessions().then(setSessions);
     }, []),
   );
 
   // 날짜별 그룹 (최신순으로 저장돼 있음)
-  const groups: { day: string; items: AiHistoryItem[] }[] = [];
-  for (const item of items ?? []) {
-    const day = localDay(item.at);
+  const groups: { day: string; items: AiSession[] }[] = [];
+  for (const s of sessions ?? []) {
+    const day = localDay(s.at);
     const last = groups.at(-1);
-    if (last?.day === day) last.items.push(item);
-    else groups.push({ day, items: [item] });
+    if (last?.day === day) last.items.push(s);
+    else groups.push({ day, items: [s] });
   }
 
   return (
     <Screen>
       <NavBar title="AI 질문 내역" />
-      {items && !items.length ? (
+      {sessions && !sessions.length ? (
         // 내역이 없으면 화면 한가운데 문구만
         <View className="flex-1 items-center justify-center pb-16">
           <Text className="text-body text-muted">아직 AI에게 물어본 질문이 없어요</Text>
@@ -46,21 +47,26 @@ export default function AiHistory() {
             <View key={g.day} className="gap-2.5">
               <Text className="px-1 text-label font-medium text-muted">{formatDate(g.day, true)}</Text>
               <View className="rounded-card border border-line bg-surface px-4">
-                {g.items.map((item, i) => {
-                  const expanded = open === item.id;
-                  return (
-                    <Pressable
-                      key={item.id}
-                      onPress={() => setOpen(expanded ? null : item.id)}
-                      className={`gap-1.5 py-4 active:opacity-60 ${i > 0 ? 'border-t border-line' : ''}`}>
-                      {item.about ? <Text className="text-caption text-primary">{item.about}</Text> : null}
-                      <Text className="text-body font-medium text-ink">{item.question}</Text>
-                      <Text className="text-label text-muted" numberOfLines={expanded ? undefined : 2}>
-                        {item.answer}
+                {g.items.map((s, i) => (
+                  <Pressable
+                    key={s.id}
+                    onPress={() => router.push({ pathname: '/ai-chat', params: { session: s.id } })}
+                    className={`flex-row items-center gap-3 py-4 active:opacity-60 ${i > 0 ? 'border-t border-line' : ''}`}>
+                    <View className="flex-1 gap-1">
+                      {s.about ? <Text className="text-caption text-primary">{s.about}</Text> : null}
+                      <Text className="text-body font-medium text-ink" numberOfLines={1}>
+                        {s.turns[0]?.question}
                       </Text>
-                    </Pressable>
-                  );
-                })}
+                      <Text className="text-label text-muted" numberOfLines={2}>
+                        {s.turns.at(-1)?.answer}
+                      </Text>
+                      {s.turns.length > 1 ? (
+                        <Text className="text-caption text-muted">질문 {s.turns.length}개</Text>
+                      ) : null}
+                    </View>
+                    <Icon name="chevron-right" size={16} color="#C4C4C4" />
+                  </Pressable>
+                ))}
               </View>
             </View>
           ))}
