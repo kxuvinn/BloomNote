@@ -13,7 +13,6 @@ import {
 
 import { ApiError, chat, getFlower, getFlowers, getRecord } from '@/api';
 import { BouquetArt, FlowerArt } from '@/components/flower-art';
-import { Chip } from '@/components/ui/chip';
 import { Icon } from '@/components/ui/icon';
 import { NavBar } from '@/components/ui/nav-bar';
 import { FONT, Text } from '@/components/ui/text';
@@ -23,9 +22,6 @@ import { dayCount } from '@/lib/format';
 type Message =
   | { id: number; from: 'user'; text: string }
   | { id: number; from: 'bot'; text: string; heading?: string; sources?: string[]; failed?: boolean };
-
-// 피그마 D-01 추천 질문
-const SUGGESTIONS = ['드라이플라워로 만들 수 있어?', '시든 꽃잎은 어떻게 해?'];
 
 /** 질문의 기준 (꽃다발 기록 또는 꽃 한 종류) */
 type Context = {
@@ -236,17 +232,6 @@ export function ChatView({ recordId, flowerId, bouquet, showBack, question, sess
             ),
           )}
           {sending ? <ActivityIndicator color="#D9475C" size="small" className="self-start pl-6" /> : null}
-        </ScrollView>
-
-        {/* 추천 질문 */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          className="max-h-[50px] grow-0"
-          contentContainerClassName="gap-2 px-6 py-2">
-          {SUGGESTIONS.map((s) => (
-            <Chip key={s} label={s} onPress={() => send(s)} />
-          ))}
         </ScrollView>
 
         {/* 입력줄 */}

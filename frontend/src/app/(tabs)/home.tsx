@@ -1,18 +1,17 @@
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getFlowers, getMyShop, getRecords } from '@/api';
-import { BouquetArt, FlowerArt, flowerBg } from '@/components/flower-art';
+import { BouquetArt, FlowerArt } from '@/components/flower-art';
 import { FlowerTile } from '@/components/flower-tile';
+import { ArchiveMini } from '@/components/archive-mini';
 import { SectionHeader } from '@/components/section-header';
 import { ErrorBox, Loading } from '@/components/state-view';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { useApi, useReloadOnFocus } from '@/hooks/use-api';
-import { archiveItems, type ArchiveItem } from '@/lib/archive-items';
-import { formatDate } from '@/lib/format';
+import { archiveItems } from '@/lib/archive-items';
 
 /**
  * 피그마 B-01 홈 / B-01 사장님 등록 시 홈
@@ -89,7 +88,11 @@ export default function Home() {
           <ErrorBox message={flowers.error} onRetry={flowers.reload} />
         ) : (
           // 옆으로 넘겨서 꽃 전부 보기
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-6" contentContainerClassName="gap-3 px-6">
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            className="-mx-6"
+            contentContainerClassName="gap-3 px-6">
             {flowers.data?.items.map((f) => (
               <FlowerTile
                 key={f.flower_id}
@@ -110,7 +113,11 @@ export default function Home() {
         ) : records.error ? (
           <ErrorBox message={records.error} onRetry={records.reload} />
         ) : (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-6" contentContainerClassName="gap-3 px-6">
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            className="-mx-6"
+            contentContainerClassName="gap-3 px-6">
             {archiveItems(records.data?.items).map((item) => (
               <ArchiveMini key={item.key} item={item} />
             ))}
@@ -118,30 +125,5 @@ export default function Home() {
         )}
       </View>
     </ScrollView>
-  );
-}
-
-/** 홈 아카이브 한 칸 (피그마 ArchiveMini를 크게): 그림 + 제목 + From + 날짜 */
-function ArchiveMini({ item }: { item: ArchiveItem }) {
-  const bouquet = item.art === 'bouquet';
-  return (
-    <Pressable className="w-[160px] overflow-hidden rounded-2xl bg-surface-alt active:opacity-70" onPress={item.open}>
-      <View className={`h-[128px] items-center justify-center ${flowerBg(bouquet ? undefined : item.art)}`}>
-        {item.photo ? (
-          <Image source={item.photo} style={{ width: '100%', height: '100%' }} contentFit="cover" />
-        ) : bouquet ? (
-          <BouquetArt width={96} />
-        ) : (
-          <FlowerArt flowerId={item.art} size={96} />
-        )}
-      </View>
-      <View className="gap-0.5 px-3.5 pb-3.5 pt-3">
-        <Text className="text-body font-bold text-ink" numberOfLines={1}>
-          {item.title}
-        </Text>
-        {item.giver ? <Text className="text-caption text-muted">From. {item.giver}</Text> : null}
-        <Text className="text-caption text-muted">{formatDate(item.date)}</Text>
-      </View>
-    </Pressable>
   );
 }
