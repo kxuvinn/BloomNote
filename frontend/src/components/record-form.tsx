@@ -4,10 +4,9 @@ import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 
-import { addRecordImage, ApiError, createRecord, type Flower, type LocalPhoto } from '@/api';
-import { FlowerBox } from '@/components/flower-art';
+import { addRecordImage, ApiError, createRecord, type LocalPhoto } from '@/api';
 import { Button } from '@/components/ui/button';
-import { Chip, Pill } from '@/components/ui/chip';
+import { Chip } from '@/components/ui/chip';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
@@ -26,8 +25,6 @@ function ymd(d: Date) {
 type Props = {
   /** QR 카드의 access_token (기록이 이 꽃다발에 연결됨) */
   token: string;
-  /** QR에서 불러온 꽃 */
-  flowers: Flower[];
   /** 저장이 끝나면 (만든 기록 id) */
   onSaved: (recordId: string) => void;
 };
@@ -36,7 +33,7 @@ type Props = {
  * 피그마 C-01 꽃다발 기록하기 입력 폼 (POST /records → 사진은 POST /records/{id}/images)
  * 플라워 카드의 "내 기록" 탭에서 쓴다. 선물한 사람 · 이유 · 메모를 다 채우면 저장 버튼이 켜진다 (사진은 선택).
  */
-export function RecordForm({ token, flowers, onSaved }: Props) {
+export function RecordForm({ token, onSaved }: Props) {
   const [photos, setPhotos] = useState<LocalPhoto[]>([]);
   const [date, setDate] = useState(today());
   const [giver, setGiver] = useState('');
@@ -44,11 +41,7 @@ export function RecordForm({ token, flowers, onSaved }: Props) {
   const [memo, setMemo] = useState('');
   const [saving, setSaving] = useState(false);
 
-  // 아직 안 채운 칸 (버튼 아래에 알려준다)
-  const missing = [!giver.trim() && '선물한 사람', !reason && '선물받은 이유', !memo.trim() && '메모'].filter(
-    (m): m is string => !!m,
-  );
-  const filled = missing.length === 0;
+  const filled = !!giver.trim() && !!reason && !!memo.trim();
 
   const addPhoto = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -89,20 +82,7 @@ export function RecordForm({ token, flowers, onSaved }: Props) {
   return (
     // 안드로이드도 padding: 화면이 상태바 아래까지 그려지는(edge-to-edge) 앱이라 키보드가 칸을 가리지 않게
     <KeyboardAvoidingView className="flex-1" behavior="padding">
-      <ScrollView contentContainerClassName="gap-5 px-6 pb-7 pt-4" keyboardShouldPersistTaps="handled">
-        {/* QR에서 불러온 꽃 */}
-        <View className="gap-2.5 rounded-card bg-sage-soft p-4">
-          <View className="flex-row items-center gap-1.5">
-            <Icon name="check" size={18} color="#2F7752" />
-            <Text className="text-body font-medium text-sage">QR 꽃 정보 불러옴</Text>
-          </View>
-          <View className="flex-row flex-wrap gap-1.5">
-            {flowers.map((f) => (
-              <Pill key={f.flower_id} label={f.name} tone="sage" />
-            ))}
-          </View>
-        </View>
-
+      <ScrollView contentContainerClassName="gap-5 px-6 pb-3 pt-4" keyboardShouldPersistTaps="handled">
         {/* 꽃다발 사진 */}
         <View className="gap-2.5">
           <View className="flex-row items-center justify-between">
@@ -125,13 +105,6 @@ export function RecordForm({ token, flowers, onSaved }: Props) {
                 <Image source={{ uri: p.uri }} style={{ width: 96, height: 96, borderRadius: 14 }} contentFit="cover" />
               </Pressable>
             ))}
-            {/* 사진이 없을 땐 꽃 그림으로 자리 표시 */}
-            {photos.length === 0 && flowers[0] ? (
-              <>
-                <FlowerBox bouquet size={96} art={80} />
-                <FlowerBox flowerId={flowers[0].flower_id} size={96} art={70} />
-              </>
-            ) : null}
           </ScrollView>
         </View>
 
@@ -140,9 +113,7 @@ export function RecordForm({ token, flowers, onSaved }: Props) {
           label="선물한 사람"
           value={giver}
           onChangeText={setGiver}
-          placeholder="민지"
           maxLength={50}
-          right={<Icon name="user" size={20} color="#8E8E8E" />}
         />
 
         {/* 선물받은 이유 */}
@@ -165,12 +136,7 @@ export function RecordForm({ token, flowers, onSaved }: Props) {
           counter={`${memo.length}/${MAX_MEMO}`}
         />
 
-        <View className="mt-1 gap-2">
-          <Button title="내 꽃다발로 기록하기" loading={saving} disabled={!filled} onPress={save} />
-          {!filled ? (
-            <Text className="text-center text-caption text-muted">아직 비어 있어요: {missing.join(' · ')}</Text>
-          ) : null}
-        </View>
+        <Button title="내 꽃다발로 기록하기" className="mt-1" loading={saving} disabled={!filled} onPress={save} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

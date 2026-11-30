@@ -178,7 +178,7 @@ export default function FlowerCard() {
             </ScrollView>
           ) : (
             // 아직 기록 안 한 꽃다발: 바로 입력 폼. 저장하면 아카이브 탭으로 (새 기록이 맨 앞에 보임)
-            <RecordForm token={token} flowers={card.flowers} onSaved={() => router.dismissTo('/archive')} />
+            <RecordForm token={token} onSaved={() => router.dismissTo('/archive')} />
           )}
         </>
       )}
