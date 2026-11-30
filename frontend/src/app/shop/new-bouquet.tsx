@@ -17,6 +17,9 @@ import { useApi } from '@/hooks/use-api';
 
 /** 이 일치도 이상인 후보는 꽃다발에 들어 있다고 보고 자동 선택 (꽃다발은 여러 꽃이 섞여 있어서 1등만 고르지 않음) */
 const AUTO_PICK = 0.3;
+/** 사진 칸 비율(가로/세로) 범위: 이보다 긴 사진은 칸 안에 통째로 보이게(잘리지 않게) 줄인다 */
+const MIN_RATIO = 3 / 4;
+const MAX_RATIO = 16 / 9;
 
 /** AI 인식 상태 */
 type Ai =
@@ -33,6 +36,7 @@ type Ai =
 export default function NewBouquet() {
   const flowers = useApi(() => getFlowers());
   const [photo, setPhoto] = useState<LocalPhoto | null>(null);
+  const [ratio, setRatio] = useState(4 / 3); // 고른 사진의 가로/세로
   const [selected, setSelected] = useState<string[]>([]);
   const [ai, setAi] = useState<Ai>({ state: 'idle' });
   const [issuing, setIssuing] = useState(false);
@@ -64,7 +68,9 @@ export default function NewBouquet() {
   const pickPhoto = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: 'images', quality: 0.8 });
     if (result.canceled) return;
-    const next = { uri: result.assets[0].uri, mimeType: result.assets[0].mimeType };
+    const asset = result.assets[0];
+    const next = { uri: asset.uri, mimeType: asset.mimeType };
+    if (asset.width && asset.height) setRatio(asset.width / asset.height);
     setPhoto(next);
     recognize(next);
   };
@@ -95,12 +101,17 @@ export default function NewBouquet() {
 
         {/* 꽃다발 사진 (서버에서 필수) */}
         <View className="gap-3">
-          <Text className="text-subtitle font-bold text-ink">꽃다발 사진</Text>
+          <View className="flex-row items-center justify-between">
+            <Text className="text-subtitle font-bold text-ink">꽃다발 사진</Text>
+            {photo ? <Text className="text-label font-medium text-muted">눌러서 바꾸기</Text> : null}
+          </View>
           <Pressable
             onPress={pickPhoto}
-            className="h-[200px] items-center justify-center overflow-hidden rounded-card bg-surface-alt active:opacity-70">
+            // 사진이 있으면 칸 높이를 사진 비율에 맞춘다 (위아래가 잘리지 않게)
+            style={photo ? { aspectRatio: Math.min(MAX_RATIO, Math.max(MIN_RATIO, ratio)) } : { height: 200 }}
+            className="items-center justify-center overflow-hidden rounded-card bg-surface-alt active:opacity-70">
             {photo ? (
-              <Image source={{ uri: photo.uri }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
+              <Image source={{ uri: photo.uri }} style={{ width: '100%', height: '100%' }} contentFit="contain" />
             ) : (
               <View className="items-center gap-2">
                 <Icon name="camera" size={28} color="#8E8E8E" />

@@ -1,6 +1,7 @@
 // 화면에서는 이 파일의 함수만 가져다 쓰기: import { getFlowers } from '@/api';
 // 새 API가 필요하면 여기에 함수 하나씩 추가 (노션 "API 연동 안내사항" 참고)
 import { File } from 'expo-file-system';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
 import { api, ApiError } from './client';
 import type {
@@ -58,11 +59,26 @@ export const chat = (body: { message: string; record_id?: string; flower_ids?: s
  * 사진으로 꽃 인식 (서버 안의 ResNet50 모델). 사진은 서버에 저장되지 않는다.
  * - 후보에는 DB에 있는 꽃만 나온다. 모델이 모르는 꽃이거나 신뢰도 0.6 미만이면 predicted_flower_id가 null
  */
-export const predictFlower = (photo: LocalPhoto) => {
+export const predictFlower = async (photo: LocalPhoto) => {
   const form = new FormData();
-  appendPhoto(form, 'image', photo);
-  return api<FlowerPrediction>('/vision/predict/upload', { method: 'POST', body: form });
+  appendPhoto(form, 'image', await shrinkForAi(photo));
+  // 서버가 쉬고 있다가 모델을 처음 불러올 때는 오래 걸릴 수 있어서 넉넉히 기다린다
+  return api<FlowerPrediction>('/vision/predict/upload', { method: 'POST', body: form, timeoutMs: 60_000 });
 };
+
+/**
+ * 인식용으로 사진을 작게 (폰 사진은 몇 MB라 올리는 데 오래 걸림. 모델은 어차피 224px로 줄여서 봄)
+ * 줄이기에 실패하면 원본 그대로 보낸다
+ */
+async function shrinkForAi(photo: LocalPhoto): Promise<LocalPhoto> {
+  try {
+    const image = await ImageManipulator.manipulate(photo.uri).resize({ width: 1024 }).renderAsync();
+    const saved = await image.saveAsync({ compress: 0.8, format: SaveFormat.JPEG });
+    return { uri: saved.uri, mimeType: 'image/jpeg' };
+  } catch {
+    return photo;
+  }
+}
 
 // ── 사장님: 매장 ──
 /** 내 매장. 등록 안 했으면 null (서버는 404) */

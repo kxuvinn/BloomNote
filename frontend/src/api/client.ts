@@ -28,14 +28,16 @@ type Options = {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   body?: unknown; // 객체면 JSON, FormData면 그대로(사진 업로드)
   query?: Record<string, string | number | undefined>;
+  /** 이 시간(ms) 넘게 응답이 없으면 실패 처리 (기본 20초) */
+  timeoutMs?: number;
 };
 
 /**
  * 모든 API 호출은 이걸로.
  * - X-User-Id 헤더를 자동으로 붙인다 (/flowers 같은 공개 API에 붙어도 문제없음)
- * - 20초 넘게 응답이 없으면 실패 처리
+ * - 20초(timeoutMs) 넘게 응답이 없으면 실패 처리
  */
-export async function api<T>(path: string, { method = 'GET', body, query }: Options = {}): Promise<T> {
+export async function api<T>(path: string, { method = 'GET', body, query, timeoutMs = 20_000 }: Options = {}): Promise<T> {
   const params = new URLSearchParams();
   Object.entries(query ?? {}).forEach(([k, v]) => {
     if (v !== undefined && v !== '') params.append(k, String(v));
@@ -53,7 +55,7 @@ export async function api<T>(path: string, { method = 'GET', body, query }: Opti
   }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 20_000);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
     const res = await fetch(url, { method, headers, body: payload, signal: controller.signal });

@@ -1,3 +1,4 @@
+import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
@@ -10,12 +11,17 @@ import { Chip, Pill } from '@/components/ui/chip';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
-import { today } from '@/lib/format';
+import { formatDate, today } from '@/lib/format';
 
 const REASONS = ['생일', '졸업', '기념일', '감사', '위로', '축하', '기타'];
 const MAX_PHOTOS = 5;
 const MAX_MEMO = 300;
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Date → "YYYY-MM-DD" (폰 시간대 기준 날짜) */
+function ymd(d: Date) {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
 
 type Props = {
   /** QR 카드의 access_token (기록이 이 꽃다발에 연결됨) */
@@ -28,7 +34,7 @@ type Props = {
 
 /**
  * 피그마 C-01 꽃다발 기록하기 입력 폼 (POST /records → 사진은 POST /records/{id}/images)
- * 플라워 카드의 "내 기록" 탭에서 쓴다. 날짜 · 선물한 사람 · 이유 · 메모를 다 채우면 저장 버튼이 켜진다.
+ * 플라워 카드의 "내 기록" 탭에서 쓴다. 선물한 사람 · 이유 · 메모를 다 채우면 저장 버튼이 켜진다 (사진은 선택).
  */
 export function RecordForm({ token, flowers, onSaved }: Props) {
   const [photos, setPhotos] = useState<LocalPhoto[]>([]);
@@ -38,7 +44,11 @@ export function RecordForm({ token, flowers, onSaved }: Props) {
   const [memo, setMemo] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const filled = DATE_RE.test(date) && !!giver.trim() && !!reason && !!memo.trim();
+  // 아직 안 채운 칸 (버튼 아래에 알려준다)
+  const missing = [!giver.trim() && '선물한 사람', !reason && '선물받은 이유', !memo.trim() && '메모'].filter(
+    (m): m is string => !!m,
+  );
+  const filled = missing.length === 0;
 
   const addPhoto = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -77,7 +87,8 @@ export function RecordForm({ token, flowers, onSaved }: Props) {
   };
 
   return (
-    <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    // 안드로이드도 padding: 화면이 상태바 아래까지 그려지는(edge-to-edge) 앱이라 키보드가 칸을 가리지 않게
+    <KeyboardAvoidingView className="flex-1" behavior="padding">
       <ScrollView contentContainerClassName="gap-5 px-6 pb-7 pt-4" keyboardShouldPersistTaps="handled">
         {/* QR에서 불러온 꽃 */}
         <View className="gap-2.5 rounded-card bg-sage-soft p-4">
@@ -124,15 +135,7 @@ export function RecordForm({ token, flowers, onSaved }: Props) {
           </ScrollView>
         </View>
 
-        <TextField
-          label="선물받은 날짜"
-          value={date}
-          onChangeText={setDate}
-          placeholder="2026-02-14"
-          keyboardType="numbers-and-punctuation"
-          maxLength={10}
-          right={<Icon name="calendar" size={20} color="#8E8E8E" />}
-        />
+        <DateField value={date} onChange={setDate} />
         <TextField
           label="선물한 사람"
           value={giver}
@@ -162,8 +165,60 @@ export function RecordForm({ token, flowers, onSaved }: Props) {
           counter={`${memo.length}/${MAX_MEMO}`}
         />
 
-        <Button title="내 꽃다발로 기록하기" className="mt-1" loading={saving} disabled={!filled} onPress={save} />
+        <View className="mt-1 gap-2">
+          <Button title="내 꽃다발로 기록하기" loading={saving} disabled={!filled} onPress={save} />
+          {!filled ? (
+            <Text className="text-center text-caption text-muted">아직 비어 있어요: {missing.join(' · ')}</Text>
+          ) : null}
+        </View>
       </ScrollView>
     </KeyboardAvoidingView>
+  );
+}
+
+/** 피그마 "선물받은 날짜" 칸: 2026.02.14 (토). 누르면 달력 (오늘 이후는 고를 수 없음) */
+function DateField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [open, setOpen] = useState(false); // iOS: 칸 아래에 달력 펼치기
+  const current = new Date(`${value}T00:00:00`);
+
+  const press = () => {
+    if (Platform.OS === 'android') {
+      DateTimePickerAndroid.open({
+        value: current,
+        mode: 'date',
+        maximumDate: new Date(),
+        onChange: (e, d) => e.type === 'set' && d && onChange(ymd(d)),
+      });
+    } else {
+      setOpen((o) => !o);
+    }
+  };
+
+  return (
+    <View className="gap-2">
+      <Text className="text-label font-medium text-muted">선물받은 날짜</Text>
+      <Pressable
+        onPress={press}
+        className={`h-[52px] flex-row items-center rounded-card border bg-surface pl-4 pr-3.5 active:opacity-70 ${
+          open ? 'border-primary' : 'border-line'
+        }`}>
+        <Text className="flex-1 text-body text-ink">{formatDate(value, true)}</Text>
+        <Icon name="calendar" size={20} color="#8E8E8E" />
+      </Pressable>
+      {open ? (
+        <DateTimePicker
+          value={current}
+          mode="date"
+          display="inline"
+          locale="ko-KR"
+          maximumDate={new Date()}
+          accentColor="#D9475C"
+          onChange={(_, d) => {
+            if (d) onChange(ymd(d));
+            setOpen(false);
+          }}
+        />
+      ) : null}
+    </View>
   );
 }
