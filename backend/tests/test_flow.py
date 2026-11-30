@@ -9,6 +9,7 @@ os.environ.update(
     UPLOAD_DIR=f"{_tmp}/uploads",
     USE_MOCK="true",
     AZURE_STORAGE_CONNECTION_STRING="",
+    VISION_MODEL_PATH=f"{_tmp}/no-model.pt",
 )
 
 import pytest
@@ -135,3 +136,24 @@ def test_unexpected_error_is_json(client, monkeypatch):
         r = c.post("/bouquets", files=photo(), headers=seller)
     assert r.status_code == 500
     assert r.json()["error_code"] == "INTERNAL_ERROR"
+
+
+def test_vision_upload(client, monkeypatch):
+    def send(data=PNG):
+        return client.post("/vision/predict/upload", headers=user(),
+                           files={"image": ("a.png", data, "image/png")})
+
+    assert send().json()["predicted_flower_id"] == "rose"  # 모델 파일이 없으면 mock
+    assert send(b"").status_code == 400
+    assert send(PNG + b"0" * config.MAX_IMAGE_BYTES).status_code == 413
+
+    ranked = [{"flower_id": "rose", "confidence": 0.9}, {"flower_id": "lily", "confidence": 0.1}]
+    monkeypatch.setattr("app.services.vision.model_available", lambda: True)
+    monkeypatch.setattr("app.services.vision.classify", lambda _: ranked)
+    r = send().json()
+    assert r["predicted_flower_id"] == "rose"
+    assert [c["flower_id"] for c in r["candidates"]] == ["rose"]  # DB에 없는 lily는 제외
+
+    # 1등이 DB에 없는 꽃이면 DB에 있는 2등이 있어도 자동 선택하지 않는다
+    ranked[:] = [{"flower_id": "lily", "confidence": 0.65}, {"flower_id": "rose", "confidence": 0.3}]
+    assert send().json()["predicted_flower_id"] is None
