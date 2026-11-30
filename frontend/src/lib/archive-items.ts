@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 
 import { toAbsoluteUrl, type FlowerRecord } from '@/api';
 
-import { EXAMPLES, type ExampleBouquet } from './examples';
+import { EXAMPLES, type ExampleBouquet, type PhotoSrc } from './examples';
 
 /** 아카이브 카드 한 칸 (실제 기록 / 예시 공통) */
 export type ArchiveItem = {
@@ -12,7 +12,7 @@ export type ArchiveItem = {
   date: string; // YYYY-MM-DD
   /** 그림: 'bouquet' 또는 꽃 id */
   art: string;
-  photo?: string;
+  photo?: PhotoSrc;
   example: boolean;
   open: () => void;
 };
@@ -40,6 +40,7 @@ export function fromExample(e: ExampleBouquet): ArchiveItem {
     giver: e.giver,
     date: e.date,
     art: e.art,
+    photo: e.photos?.[0],
     example: true,
     open: () => router.push({ pathname: '/cards/[token]', params: { token: e.id } }),
   };

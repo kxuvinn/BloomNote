@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Alert, Keyboard, KeyboardAvoidingView, Pressable, ScrollView, Switch, View } from 'react-native';
 
 import { getMyShop, type Shop } from '@/api';
@@ -59,20 +59,10 @@ function ShopForm({ shop, saved }: { shop: Shop; saved: ShopSettings }) {
   const initial: ShopSettings = { ...DEFAULT_SETTINGS, ...saved, phone: saved.phone ?? shop.phone };
   const [base, setBase] = useState(initial); // 마지막으로 저장한 값 (바뀐 게 있는지 비교용)
   const [form, setForm] = useState(initial);
-  const [keyboard, setKeyboard] = useState(false);
-  const set = <K extends keyof ShopSettings>(key: K, value: ShopSettings[K]) => setForm((f) => ({ ...f, [key]: value }));
+  const set = <K extends keyof ShopSettings>(key: K, value: ShopSettings[K]) =>
+    setForm((f) => ({ ...f, [key]: value }));
 
   const changed = JSON.stringify(form) !== JSON.stringify(base);
-
-  // 키보드가 올라와 있는 동안은 아래 저장 버튼을 숨긴다
-  useEffect(() => {
-    const show = Keyboard.addListener('keyboardDidShow', () => setKeyboard(true));
-    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboard(false));
-    return () => {
-      show.remove();
-      hide.remove();
-    };
-  }, []);
 
   const save = async () => {
     const next = { ...form, phone: form.phone?.trim() || shop.phone, hours: form.hours.trim() };
@@ -84,85 +74,86 @@ function ShopForm({ shop, saved }: { shop: Shop; saved: ShopSettings }) {
   };
 
   return (
-    <KeyboardAvoidingView className="flex-1" behavior="padding">
-      <ScrollView contentContainerClassName="gap-5 px-6 pb-7 pt-2" keyboardShouldPersistTaps="handled">
-        {/* 매장 카드: 매장명 · 주소 (서버 값) */}
-        <CardBox outlined className="flex-row items-center gap-3.5 px-4 py-4">
-          <Icon name="store" size={26} color="#1A1A1A" />
-          <View className="flex-1 gap-0.5">
-            <Text className="text-subtitle font-bold text-ink">{shop.name}</Text>
-            <Text className="text-caption text-muted">{shop.address}</Text>
-          </View>
-          <View className="rounded-md bg-sage-soft px-2.5 py-1">
-            <Text className="text-caption text-sage">영업중</Text>
-          </View>
-        </CardBox>
-
-        <TextField
-          label="매장 연락처"
-          value={form.phone ?? ''}
-          onChangeText={(v) => set('phone', v)}
-          placeholder="02-000-0000"
-          keyboardType="phone-pad"
-          maxLength={20}
-        />
-        <TextField
-          label="영업 시간"
-          value={form.hours}
-          onChangeText={(v) => set('hours', v)}
-          placeholder="10:00 – 20:00"
-          maxLength={40}
-        />
-
-        {/* QR 라벨 설정 */}
-        <View className="gap-2">
-          <Text className="text-label font-medium text-muted">QR 라벨 설정</Text>
-          <CardBox outlined className="px-4">
-            <View className="flex-row items-center justify-between py-3.5">
-              <Text className="text-body font-medium text-ink">라벨 크기</Text>
-              <View className="flex-row gap-1.5">
-                {LABEL_SIZES.map((size) => {
-                  const on = form.labelSize === size;
-                  return (
-                    <Pressable
-                      key={size}
-                      onPress={() => set('labelSize', size)}
-                      className={`h-[34px] items-center justify-center rounded-[10px] px-3.5 ${on ? 'bg-ink' : 'bg-surface-alt'}`}>
-                      <Text className={`text-label font-medium ${on ? 'text-on-primary' : 'text-ink'}`}>{size}</Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
+    // 입력칸 영역만 키보드를 피해 줄어들고, 아래 저장 버튼은 제자리 (키보드가 그 위를 덮을 뿐 들썩이지 않음)
+    <View className="flex-1">
+      <KeyboardAvoidingView className="flex-1" behavior="padding">
+        <ScrollView contentContainerClassName="gap-5 px-6 pb-7 pt-2" keyboardShouldPersistTaps="handled">
+          {/* 매장 카드: 매장명 · 주소 (서버 값) */}
+          <CardBox outlined className="flex-row items-center gap-3.5 px-4 py-4">
+            <Icon name="store" size={26} color="#1A1A1A" />
+            <View className="flex-1 gap-0.5">
+              <Text className="text-subtitle font-bold text-ink">{shop.name}</Text>
+              <Text className="text-caption text-muted">{shop.address}</Text>
             </View>
-            <View className="h-px bg-line" />
-            <View className="flex-row items-center justify-between py-3">
-              <Text className="text-body font-medium text-ink">라벨에 매장명 표시</Text>
-              <Switch
-                value={form.showShopName}
-                onValueChange={(v) => set('showShopName', v)}
-                trackColor={{ true: '#D9475C', false: '#ECECEC' }}
-                thumbColor="#FFFFFF"
-                ios_backgroundColor="#ECECEC"
-              />
+            <View className="rounded-md bg-sage-soft px-2.5 py-1">
+              <Text className="text-caption text-sage">영업중</Text>
             </View>
           </CardBox>
-        </View>
 
-        {/* 사업자 정보 (보기만) */}
-        <CardBox outlined className="px-4">
-          <View className="flex-row items-center py-4">
-            <Text className="flex-1 text-body font-medium text-ink">사업자 정보</Text>
-            <Text className="text-label font-medium text-sage">확인 완료 · {formatBizNo(shop.business_number)}</Text>
+          <TextField
+            label="매장 연락처"
+            value={form.phone ?? ''}
+            onChangeText={(v) => set('phone', v)}
+            placeholder="02-000-0000"
+            keyboardType="phone-pad"
+            maxLength={20}
+          />
+          <TextField
+            label="영업 시간"
+            value={form.hours}
+            onChangeText={(v) => set('hours', v)}
+            placeholder="10:00 – 20:00"
+            maxLength={40}
+          />
+
+          {/* QR 라벨 설정 */}
+          <View className="gap-2">
+            <Text className="text-label font-medium text-muted">QR 라벨 설정</Text>
+            <CardBox outlined className="px-4">
+              <View className="flex-row items-center justify-between py-3.5">
+                <Text className="text-body font-medium text-ink">라벨 크기</Text>
+                <View className="flex-row gap-1.5">
+                  {LABEL_SIZES.map((size) => {
+                    const on = form.labelSize === size;
+                    return (
+                      <Pressable
+                        key={size}
+                        onPress={() => set('labelSize', size)}
+                        className={`h-[34px] items-center justify-center rounded-[10px] px-3.5 ${on ? 'bg-ink' : 'bg-surface-alt'}`}>
+                        <Text className={`text-label font-medium ${on ? 'text-on-primary' : 'text-ink'}`}>{size}</Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+              <View className="h-px bg-line" />
+              <View className="flex-row items-center justify-between py-3">
+                <Text className="text-body font-medium text-ink">라벨에 매장명 표시</Text>
+                <Switch
+                  value={form.showShopName}
+                  onValueChange={(v) => set('showShopName', v)}
+                  trackColor={{ true: '#D9475C', false: '#ECECEC' }}
+                  thumbColor="#FFFFFF"
+                  ios_backgroundColor="#ECECEC"
+                />
+              </View>
+            </CardBox>
           </View>
-        </CardBox>
-      </ScrollView>
 
-      {keyboard ? null : (
-        <View className="border-t border-line bg-surface px-6 pb-2 pt-3">
-          <Button title="저장하기" disabled={!changed} onPress={save} />
-        </View>
-      )}
-    </KeyboardAvoidingView>
+          {/* 사업자 정보 (보기만) */}
+          <CardBox outlined className="px-4">
+            <View className="flex-row items-center py-4">
+              <Text className="flex-1 text-body font-medium text-ink">사업자 정보</Text>
+              <Text className="text-label font-medium text-sage">확인 완료 · {formatBizNo(shop.business_number)}</Text>
+            </View>
+          </CardBox>
+        </ScrollView>
+      </KeyboardAvoidingView>
+
+      <View className="border-t border-line bg-surface px-6 pb-2 pt-3">
+        <Button title="저장하기" disabled={!changed} onPress={save} />
+      </View>
+    </View>
   );
 }
 

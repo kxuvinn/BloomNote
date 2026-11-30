@@ -17,6 +17,7 @@ import { NavBar } from '@/components/ui/nav-bar';
 import { Screen } from '@/components/ui/screen';
 import { Text } from '@/components/ui/text';
 import { isBlankPhoto } from '@/lib/blank-photo';
+import type { PhotoSrc } from '@/lib/examples';
 import { formatDateLong } from '@/lib/format';
 
 /** 내가 이 꽃다발을 기록한 내용 ("내 기록" 탭) */
@@ -25,8 +26,8 @@ export type MyRecord = {
   date: string | null;
   reason: string | null;
   memo: string | null;
-  /** 내가 올린 사진 주소 */
-  photos: string[];
+  /** 내가 올린 사진 */
+  photos: PhotoSrc[];
 };
 
 /** 화면에 그릴 카드 내용 (QR 카드 / 아카이브의 내 기록 / 시연용 카드 공통) */
@@ -38,9 +39,9 @@ export type CardView = {
   flowers: Flower[];
   message: string | null;
   /** 카드 사진: 판매자가 올린 꽃다발 사진, 없으면 내가 올린 첫 사진. 둘 다 없으면 사진 칸 없음 */
-  photo?: string;
+  photo?: PhotoSrc;
   /** 판매자 사진이 "빈 사진"(사진 없이 만든 QR)일 때 대신 보여줄 내 사진 */
-  altPhoto?: string;
+  altPhoto?: PhotoSrc;
   example: boolean;
   /** 아직 기록 안 했으면 null */
   record: MyRecord | null;
@@ -166,7 +167,7 @@ function CardTab({ card }: { card: CardView }) {
         <Pill label="디지털 플라워 카드" tone="primary-on-white" className="self-center" />
         {photo ? (
           <Image
-            source={{ uri: photo }}
+            source={photo}
             style={{ width: 190, height: 207, borderRadius: 14 }}
             contentFit="cover"
             onLoad={(e) => !blank && isBlankPhoto(e.source.width, e.source.height) && setBlank(true)}
@@ -224,10 +225,10 @@ function RecordTab({ card, record }: { card: CardView; record: MyRecord }) {
     <ScrollView contentContainerClassName="gap-5 px-6 pb-7 pt-4">
       {record.photos.length ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2.5">
-          {record.photos.map((uri) => (
+          {record.photos.map((src, i) => (
             <Image
-              key={uri}
-              source={{ uri }}
+              key={i}
+              source={src}
               style={{ width: 120, height: 120, borderRadius: 14 }}
               contentFit="cover"
             />

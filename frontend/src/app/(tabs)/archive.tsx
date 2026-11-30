@@ -91,7 +91,7 @@ function ArchiveCard({ item }: { item: ArchiveItem }) {
       onPress={item.open}>
       <View className={`h-[104px] items-center justify-center ${flowerBg(bouquet ? undefined : item.art)}`}>
         {item.photo ? (
-          <Image source={{ uri: item.photo }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
+          <Image source={item.photo} style={{ width: '100%', height: '100%' }} contentFit="cover" />
         ) : bouquet ? (
           <BouquetArt width={92} />
         ) : (

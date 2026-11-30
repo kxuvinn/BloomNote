@@ -104,12 +104,10 @@ export default function NewBouquet() {
       <ScrollView contentContainerClassName="gap-6 px-6 pb-8 pt-3">
         <BouquetSteps current={step} />
 
-        {/* 꽃다발 사진 (서버에서 필수) */}
+        {/* 꽃다발 사진 (없어도 됨: 없으면 빈 사진을 대신 올린다) */}
         <View className="gap-3">
           <View className="flex-row items-center justify-between">
-            <Text className="text-subtitle font-bold text-ink">
-              꽃다발 사진 <Text className="text-label font-medium text-muted">(선택)</Text>
-            </Text>
+            <Text className="text-subtitle font-bold text-ink">꽃다발 사진</Text>
             {photo ? <Text className="text-label font-medium text-muted">눌러서 바꾸기</Text> : null}
           </View>
           <Pressable
@@ -120,16 +118,15 @@ export default function NewBouquet() {
                 ? {
                     aspectRatio: Math.min(MAX_RATIO, Math.max(MIN_RATIO, ratio)),
                   }
-                : { height: 200 }
+                : { height: 160 }
             }
             className="items-center justify-center overflow-hidden rounded-card bg-surface-alt active:opacity-70">
             {photo ? (
               <Image source={{ uri: photo.uri }} style={{ width: '100%', height: '100%' }} contentFit="contain" />
             ) : (
-              <View className="items-center gap-2">
+              <View className="items-center gap-1.5">
                 <Icon name="camera" size={28} color="#8E8E8E" />
-                <Text className="text-body font-medium text-muted">사진을 올리면 AI가 꽃을 골라 드려요</Text>
-                <Text className="text-caption text-muted">사진 없이 아래에서 꽃만 골라도 돼요</Text>
+                <Text className="text-label font-medium text-muted">사진 추가</Text>
               </View>
             )}
           </Pressable>
@@ -173,10 +170,7 @@ export default function NewBouquet() {
       </ScrollView>
 
       {/* 화면 아래 고정 버튼 */}
-      <View className="gap-2 border-t border-line bg-surface px-6 pb-2 pt-3">
-        <Text className="text-center text-caption text-muted">
-          {selected.length ? '꽃 구성을 확인한 뒤 QR을 발급해 주세요' : '사용한 꽃을 골라 주세요'}
-        </Text>
+      <View className="border-t border-line bg-surface px-6 pb-2 pt-3">
         <Button
           title="QR 발급하기"
           disabled={!selected.length || ai.state === 'loading'}
@@ -195,17 +189,17 @@ function AiNote({ ai }: { ai: Ai }) {
     return (
       <View className="flex-row items-center gap-2 rounded-card bg-surface-alt px-4 py-3">
         <ActivityIndicator size="small" color="#D9475C" />
-        <Text className="text-label text-muted">AI가 사진에서 꽃을 찾고 있어요…</Text>
+        <Text className="text-label text-muted">AI가 꽃을 찾고 있어요…</Text>
       </View>
     );
   }
   const found = ai.state === 'done' && ai.count > 0;
   const text =
     ai.state === 'fail'
-      ? `${ai.message} 사용한 꽃을 직접 골라 주세요.`
+      ? 'AI가 사진을 분석하지 못했어요'
       : found
-        ? 'AI가 사진에서 찾은 꽃을 골라 뒀어요. 다르면 눌러서 바꿔 주세요.'
-        : 'AI가 꽃을 알아보지 못했어요. 사용한 꽃을 직접 골라 주세요.';
+        ? 'AI가 찾은 꽃을 골라 뒀어요'
+        : 'AI가 꽃을 찾지 못했어요';
   return (
     <View className={`rounded-card px-4 py-3 ${found ? 'bg-sage-soft' : 'bg-surface-alt'}`}>
       <Text className={`text-label ${found ? 'text-sage' : 'text-muted'}`}>{text}</Text>
