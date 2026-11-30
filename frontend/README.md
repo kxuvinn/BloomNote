@@ -49,15 +49,15 @@ src/
     (tabs)/my.tsx       → E-01/E-02 마이페이지
     notifications.tsx   → B-02 알림 (알림 API 없어서 예시 문구)
     recognize/camera.tsx→ B-03 QR 없을 시 (AI 인식 카메라)
-    recognize/result.tsx→ B-04 AI 꽃 인식 결과 (지금은 서버 mock일 때만 결과가 나옴)
-    cards/[token].tsx   → B-05 디지털 플라워 카드 (/cards/example-… 는 예시 카드)
-    records/new.tsx     → C-01 꽃다발 기록하기
+    recognize/result.tsx→ B-04 AI 꽃 인식 결과 (POST /vision/predict/upload, 실제 모델)
+    cards/[token].tsx   → B-05 디지털 플라워 카드 + 내 기록 탭(C-01 기록하기 폼) (/cards/example-… 는 예시 카드)
     records/[id].tsx    → C-03 꽃다발 상세
     flowers/index.tsx   → D-02 꽃 도감
     flowers/[id].tsx    → D-03 꽃 상세
     shop/register.tsx   → E-05 내 꽃집 등록
     shop/done.tsx       → E-06 사장님 모드 추가 완료
-    shop/new-bouquet.tsx→ F-06 꽃다발 등록 · QR 발급
+    shop/new-bouquet.tsx→ F-06 꽃다발 등록 (사진 AI 인식 → 꽃 자동 선택)
+    shop/qr.tsx         → F-06 QR 발급 완료 · 인쇄
     shop/bouquets.tsx   → F-03 QR 발급 내역
     shop/manage.tsx     → F-04 매장 관리 (보기만)
   api/                  ← 백엔드 호출은 전부 여기

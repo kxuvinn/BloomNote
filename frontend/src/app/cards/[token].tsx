@@ -6,10 +6,10 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { getCard, getFlowers, getRecords, toAbsoluteUrl, type Flower } from '@/api';
 import { BouquetArt, FlowerArt } from '@/components/flower-art';
 import { Divider, FlowerRow } from '@/components/flower-tile';
+import { RecordForm } from '@/components/record-form';
 import { RecordInfo } from '@/components/record-info';
 import { SectionHeader } from '@/components/section-header';
-import { EmptyBox, ErrorBox, Loading } from '@/components/state-view';
-import { Button } from '@/components/ui/button';
+import { ErrorBox, Loading } from '@/components/state-view';
 import { Pill } from '@/components/ui/chip';
 import { Icon } from '@/components/ui/icon';
 import { NavBar } from '@/components/ui/nav-bar';
@@ -41,8 +41,6 @@ type CardView = {
   example: boolean;
   /** 아직 기록 안 했으면 null */
   record: MyRecord | null;
-  /** 서버에 저장된 내 기록 id (AI 질문 기준으로 씀) */
-  recordId?: string;
 };
 
 async function loadCard(token: string): Promise<CardView> {
@@ -78,7 +76,6 @@ async function loadCard(token: string): Promise<CardView> {
     record: mine
       ? { giver: mine.giver_name, date: mine.received_date, reason: mine.reason, memo: mine.memo }
       : null,
-    recordId: mine?.record_id,
   };
 }
 
@@ -87,31 +84,13 @@ type Tab = (typeof TABS)[number];
 
 /**
  * 피그마 B-05 디지털 플라워 카드 (GET /cards/{access_token}, 또는 /cards/example-… 시연용)
- * 위 탭: [플라워 카드 | 내 기록] — 내 기록은 꽃다발 상세(C-03)의 정보
+ * 위 탭: [플라워 카드 | 내 기록]
+ * - 내 기록: 기록했으면 꽃다발 상세(C-03)의 정보, 아직이면 기록하기 입력 폼(C-01)
  */
 export default function FlowerCard() {
   const { token } = useLocalSearchParams<{ token: string }>();
   const { data: card, loading, error, reload } = useApi(() => loadCard(token), [token]);
   const [tab, setTab] = useState<Tab>('플라워 카드');
-
-  const goRecord = () => router.push({ pathname: '/records/new', params: { token } });
-
-  // AI 질문 기준: 내 기록이 있으면 그 기록, 없으면 이 꽃다발의 꽃들
-  const askAi = () => {
-    if (!card) return;
-    if (card.recordId) {
-      router.push({ pathname: '/ai-chat', params: { recordId: card.recordId } });
-    } else {
-      router.push({
-        pathname: '/ai-chat',
-        params: {
-          title: card.title,
-          flowerIds: card.flowers.map((f) => f.flower_id).join(','),
-          date: (card.record?.date ?? card.date).slice(0, 10),
-        },
-      });
-    }
-  };
 
   return (
     <Screen>
@@ -160,7 +139,9 @@ export default function FlowerCard() {
                       {i > 0 && <Divider />}
                       <FlowerRow
                         flower={f}
-                        onPress={() => router.push({ pathname: '/flowers/[id]', params: { id: f.flower_id } })}
+                        onPress={() =>
+                          router.push({ pathname: '/flowers/[id]', params: { id: f.flower_id, from: 'card' } })
+                        }
                       />
                     </Fragment>
                   ))}
@@ -180,40 +161,25 @@ export default function FlowerCard() {
                   ))}
                 </View>
               </View>
-
-              {/* 아직 기록 안 한 실제 카드만 기록 버튼 */}
-              {!card.record && !card.example ? <Button title="내 꽃다발로 기록하기" onPress={goRecord} /> : null}
+            </ScrollView>
+          ) : card.record ? (
+            <ScrollView contentContainerClassName="gap-5 px-6 pb-7 pt-4">
+              <View className="gap-1.5">
+                {card.record.reason ? <Pill label={card.record.reason} /> : null}
+                <Text className="text-display font-bold text-ink">{card.title}</Text>
+              </View>
+              <RecordInfo
+                giver={card.record.giver}
+                date={card.record.date}
+                reason={card.record.reason}
+                flowerNames={card.flowers.map((f) => f.name).join(' · ')}
+                memo={card.record.memo}
+              />
             </ScrollView>
           ) : (
-            <ScrollView contentContainerClassName="gap-5 px-6 pb-7 pt-4">
-              {card.record ? (
-                <>
-                  <View className="gap-1.5">
-                    {card.record.reason ? <Pill label={card.record.reason} /> : null}
-                    <Text className="text-display font-bold text-ink">{card.title}</Text>
-                  </View>
-                  <RecordInfo
-                    giver={card.record.giver}
-                    date={card.record.date}
-                    reason={card.record.reason}
-                    flowerNames={card.flowers.map((f) => f.name).join(' · ')}
-                    memo={card.record.memo}
-                  />
-                </>
-              ) : (
-                <EmptyBox
-                  title="아직 기록하지 않은 꽃다발이에요"
-                  description="받은 날짜 · 선물한 사람 · 메모를 남겨 보세요"
-                  action={{ title: '내 꽃다발로 기록하기', onPress: goRecord }}
-                />
-              )}
-            </ScrollView>
+            // 아직 기록 안 한 꽃다발: 바로 입력 폼. 저장하면 카드를 다시 불러와 기록 내용을 보여준다
+            <RecordForm token={token} flowers={card.flowers} onSaved={reload} />
           )}
-
-          {/* 화면 아래 고정 버튼 (꽃다발 상세 · 꽃 상세와 같은 모양) */}
-          <View className="border-t border-line bg-surface px-6 pb-2 pt-3">
-            <Button title="AI에게 물어보기" icon="sparkle" onPress={askAi} />
-          </View>
         </>
       )}
     </Screen>

@@ -112,7 +112,6 @@ export default function RecordDetail() {
       <View className="border-t border-line bg-surface px-6 pb-2 pt-3">
         <Button
           title="AI에게 물어보기"
-          icon="sparkle"
           onPress={() => router.push({ pathname: '/ai-chat', params: { recordId: record.record_id } })}
         />
       </View>
