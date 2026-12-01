@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 
 from dotenv import load_dotenv
 
@@ -21,6 +22,9 @@ STORAGE_CONNECTION_STRING = _env("AZURE_STORAGE_CONNECTION_STRING")
 STORAGE_CONTAINER = _env("AZURE_STORAGE_CONTAINER", "photos")
 VISION_API_URL = _env("VISION_API_URL")
 CHAT_API_URL = _env("CHAT_API_URL").rstrip("/")
+# 이 파일이 있으면 /vision/predict/upload가 실제 모델을 쓴다 (USE_MOCK과 무관)
+VISION_MODEL_PATH = _env("VISION_MODEL_PATH",
+                         str(Path(__file__).resolve().parent.parent / "model" / "model.pt"))
 CORS_ORIGINS = [o.strip() for o in _env("CORS_ORIGINS", "*").split(",")]
 
 AI_TIMEOUT_SECONDS = 20

@@ -8,3 +8,7 @@ python-dotenv>=1.0
 httpx>=0.27
 qrcode[pil]>=7.4
 azure-storage-blob>=12.20
+# 이미지 분류 (CPU 전용. 이 색인이 없으면 Linux에서 수 GB짜리 GPU 버전이 설치된다)
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0
+torchvision==0.29.2

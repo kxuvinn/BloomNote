@@ -4,3 +4,5 @@ __pycache__/
 .pytest_cache/
 *.db
 uploads/
+# 학습 모델(약 90MB)은 git에 올리지 않고 따로 전달한다
+*.pt
