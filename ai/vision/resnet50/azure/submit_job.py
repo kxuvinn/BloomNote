@@ -56,6 +56,7 @@ def main():
     ap.add_argument("--epochs-ft", type=int, default=12)
     ap.add_argument("--batch", type=int, default=32)
     ap.add_argument("--note", default="", help="작업 이름에 붙일 메모 (예: 200장-5종)")
+    ap.add_argument("--multilabel", action="store_true", help="다중 라벨 학습 (src/train_multilabel.py)")
     ap.add_argument("--stream", action="store_true", help="로그를 터미널로 따라보기")
     ap.add_argument("--download", metavar="JOB_NAME", help="끝난 작업의 outputs 내려받기")
     args = ap.parse_args()
@@ -86,20 +87,36 @@ def main():
     job = command(
         code=str(ROOT / "src"),
         command=(
-            "python train.py --data ${{inputs.data}} --out ./outputs --export-onnx "
-            f"--epochs-head {args.epochs_head} --epochs-ft {args.epochs_ft} --batch {args.batch}"
+            ("python train_multilabel.py --data ${{inputs.data}} --out ./outputs " if args.multilabel else
+             "python train.py --data ${{inputs.data}} --out ./outputs --export-onnx ")
+            + f"--epochs-head {args.epochs_head} --epochs-ft {args.epochs_ft} --batch {args.batch}"
         ),
         inputs={"data": Input(type=AssetTypes.URI_FOLDER, path=f"azureml:{args.data_name}:{args.data_version}")},
         environment=env,
         compute=args.compute,
-        experiment_name="bloomnote-resnet50",
-        display_name=f"resnet50 {args.data_version} {args.note}".strip(),
+        experiment_name="bloomnote-resnet50-multilabel" if args.multilabel else "bloomnote-resnet50",
+        display_name=f"resnet50{'-multilabel' if args.multilabel else ''} {args.data_version} {args.note}".strip(),
     )
     submitted = ml.jobs.create_or_update(job)
     print(f"[job] {submitted.name}\n[studio] {submitted.studio_url}")
     if args.stream:
-        ml.jobs.stream(submitted.name)
-        print(f"내려받기: python azure/submit_job.py --download {submitted.name}")
+        # ml.jobs.stream()은 이 작업 영역의 저장소 방식에서 로그 주소 만들기에 실패해서, 상태만 1분마다 확인한다
+        last, t0 = None, time.time()
+        while True:
+            status = ml.jobs.get(submitted.name).status
+            if status != last:
+                print(f"[{(time.time() - t0) / 60:5.1f}분] {status}", flush=True)
+                last = status
+            if status in ("Completed", "Failed", "Canceled", "NotResponding"):
+                break
+            time.sleep(60)
+        dst = ROOT / "runs" / submitted.name
+        if status == "Completed":
+            ml.jobs.download(submitted.name, output_name="default", download_path=str(dst))
+            print(f"[download] {dst}/artifacts/outputs")
+        else:
+            ml.jobs.download(submitted.name, all=True, download_path=str(dst / "logs"))
+            print(f"[logs] {dst}/logs  (user_logs/std_log.txt 확인)")
 
 
 if __name__ == "__main__":

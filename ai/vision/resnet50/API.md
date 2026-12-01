@@ -27,7 +27,7 @@
 | 이름 | 기본값 | 범위 | 설명 |
 |---|---|---|---|
 | `top_k` | 3 | 1–10 | 돌려받을 후보 수 |
-| `threshold` | 0.6 | 0–1 | 1등 확률이 이 값 미만이면 `needs_review: true` |
+| `threshold` | 0.6 | 0–1 | (단일 분류 모델만) 1등 확률이 이 값 미만이면 `needs_review: true` |
 
 ```bash
 curl -X POST http://localhost:8000/classify -F "file=@rose.jpg"
@@ -44,41 +44,62 @@ const result = await res.json();
 
 ### 응답 200
 
-실제 10종 모델 응답 (Azure ML에서 학습한 `model.pt`):
+**다중 라벨 모델** (Azure ML에서 학습, `mode: "multilabel"`): 꽃마다 "있다 / 없다"를 따로 판단한다.
+장미·카네이션 꽃다발 사진의 실제 응답:
 
 ```json
 {
+  "mode": "multilabel",
   "top": [
-    {"label": "rose", "name_ko": "장미", "prob": 0.9293},
-    {"label": "tulip", "name_ko": "튤립", "prob": 0.0142},
-    {"label": "carnation", "name_ko": "카네이션", "prob": 0.0122}
+    {"label": "rose", "name_ko": "장미", "prob": 0.9748, "threshold": 0.1},
+    {"label": "carnation", "name_ko": "카네이션", "prob": 0.9537, "threshold": 0.15},
+    {"label": "sunflower", "name_ko": "해바라기", "prob": 0.0048, "threshold": 0.35}
+  ],
+  "flowers": [
+    {"label": "rose", "name_ko": "장미", "prob": 0.9748, "threshold": 0.1},
+    {"label": "carnation", "name_ko": "카네이션", "prob": 0.9537, "threshold": 0.15}
   ],
   "needs_review": false
 }
 ```
 
-확신이 낮을 때 (1등 확률 0.6 미만):
+| 필드 | 타입 | 설명 |
+|---|---|---|
+| `mode` | 문자열 | `"multilabel"`(꽃별 판단) 또는 `"single"`(예전 단일 분류 모델) |
+| `flowers` | 배열 | **사진에 있다고 판단한 꽃 전부** (확률 높은 순). 꽃다발의 꽃 목록은 이 값을 쓴다 |
+| `top` | 배열 | 10종 중 확률이 높은 순서로 `top_k`개. 직접 고르는 화면의 후보 순서로 쓴다 |
+| `*.label` | 문자열 | 영문 라벨 (아래 목록 중 하나). 저장 · 비교할 때는 이 값을 쓴다 |
+| `*.name_ko` | 문자열 | 화면에 보여 줄 한글 이름 |
+| `*.prob` | 숫자 | 다중 라벨: **꽃마다 따로 계산한 "이 꽃이 있을 확률"이라 합이 1이 아니다**. 단일: 합이 1인 확률 |
+| `*.threshold` | 숫자 | (다중 라벨만) 이 꽃의 기준값. `prob ≥ threshold`이면 `flowers`에 들어간다. 꽃별 기준값은 `model.pt` 안에 있다 |
+| `needs_review` | 불리언 | `flowers`가 비어 있으면 `true` → 직접 선택 화면으로 |
 
-```json
+- 앱에서 확률 0.3 같은 기준을 따로 정할 필요가 없다. `flowers`를 그대로 체크하고, 사장님이 수정할 수 있게 둔다.
+- 예전 단일 분류 `model.pt`를 넣어도 같은 형식이 나온다 (`flowers`는 1등이 `threshold`(기본 0.6) 이상일 때 1개).
+- 쿼리 `threshold`는 단일 분류 모델에서만 쓴다.
+
+**백엔드 `/vision/predict/upload` 제안 (PR #4 리뷰 반영)**
+
+```jsonc
 {
-  "top": [
-    {"label": "carnation", "name_ko": "카네이션", "prob": 0.3553},
-    {"label": "hydrangea", "name_ko": "수국", "prob": 0.3125},
-    {"label": "chrysanthemum", "name_ko": "국화", "prob": 0.1399}
-  ],
-  "needs_review": true
+  "predicted_flower_id": "rose",              // 기존 그대로: flowers[0] (없으면 null) → 수령자 인식 화면
+  "predicted_flower_ids": ["rose", "carnation"], // 추가: flowers 전부 (DB에 있는 꽃만) → 사장님 QR 만들기
+  "confidence": 0.9748,
+  "candidates": [ { "flower_id": "rose", "confidence": 0.9748 }, ... ]
 }
 ```
 
-| 필드 | 타입 | 설명 |
-|---|---|---|
-| `top` | 배열 | 확률이 높은 순서. 길이는 `top_k` |
-| `top[].label` | 문자열 | 영문 라벨 (아래 목록 중 하나). 저장·비교할 때는 이 값을 쓴다 |
-| `top[].name_ko` | 문자열 | 화면에 보여 줄 한글 이름 |
-| `top[].prob` | 숫자 | 0–1 사이 확률, 소수 넷째 자리까지 |
-| `needs_review` | 불리언 | `true`면 자동 등록하지 말고 사장님 확인(승인/편집) 화면으로 보낸다 |
+### 정확도 (Azure ML 다중 라벨 모델)
 
-`top[0]`이 1등 예측이다. `needs_review`가 `false`여도 앱에서 결과를 수정할 수 있게 두는 것을 권장한다.
+| 평가 세트 | 장수 | 결과 |
+|---|---|---|
+| 한 송이 사진 (테스트) | 299 | 1등 정확도 0.910 |
+| 합성 꽃다발 (테스트 사진 2~4장을 이어 붙임) | 300 | 사진별 F1 0.873 |
+| **실제 꽃다발** (Wikimedia Commons, 라벨 직접 확인) | 77 | 사진별 F1 0.646 (기존 단일 모델 + 0.3 규칙은 0.553) |
+| └ 여러 종이 섞인 꽃다발 | 19 | 사진별 F1 0.523 (기존 0.416), 꽃을 평균 2.3종 중 1.05종 찾음 |
+
+- 실제 꽃다발에서는 꽃을 덜 찾는다 (섞인 꽃다발에서 약 절반). 특히 거베라를 많이 놓친다 (재현율 0.24). 꽃집 스타일 사진으로 보강 예정
+- 그래서 앱에서는 `flowers`를 자동 체크한 뒤 **사장님이 빠진 꽃을 추가할 수 있어야 한다**
 
 ### 오류 응답
 
@@ -118,9 +139,8 @@ const result = await res.json();
 
 ## 참고
 
-- 모델: Azure ML(T4 GPU)에서 학습. 테스트 정확도 0.913, Macro F1 0.914.
+- 모델: Azure ML(T4 GPU)에서 학습한 다중 라벨 ResNet50.
 - 사진 1장 처리 시간: 모델 담당 맥북에서 약 30–40ms. 백엔드 서버(CPU)에서는 수십~수백 ms.
-- 기준값 0.6일 때 테스트 사진의 약 80%가 자동 승인되고, 자동 승인된 사진의 정확도는 97.9%였다. (팀 결정: 0.6 미만이면 자동 선택하지 않음)
 - 휴대폰 사진의 회전 정보(EXIF)는 서버가 반영하므로 앱에서 돌려서 보낼 필요 없다.
 - 사진은 서버에 저장하지 않는다.
 
@@ -128,7 +148,7 @@ const result = await res.json();
 
 ```bash
 pip install fastapi "uvicorn[standard]" python-multipart
-BLOOMNOTE_MODEL=runs/sincere_salt_rcbfw6rt0x/artifacts/outputs/model.pt uvicorn src.serve:app --port 8000
+BLOOMNOTE_MODEL=runs/ashy_pot_flpwk3q0v2/artifacts/outputs/model.pt uvicorn src.serve:app --port 8000
 ```
 
 - `http://localhost:8000/docs` 에서 사진을 올려 바로 시험할 수 있다.

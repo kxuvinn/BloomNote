@@ -4,3 +4,4 @@ outputs/
 config.json
 *.pt
 *.onnx
+.env

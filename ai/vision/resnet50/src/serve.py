@@ -4,7 +4,7 @@
 
 실행
   pip install fastapi "uvicorn[standard]" python-multipart
-  BLOOMNOTE_MODEL=runs/sincere_salt_rcbfw6rt0x/artifacts/outputs/model.pt uvicorn src.serve:app --port 8000
+  BLOOMNOTE_MODEL=runs/ashy_pot_flpwk3q0v2/artifacts/outputs/model.pt uvicorn src.serve:app --port 8000
   # 같은 와이파이의 휴대폰에서 시험하려면 --host 0.0.0.0 추가
 
 시험
@@ -28,7 +28,7 @@ from predict import FlowerClassifier  # noqa: E402
 _HERE = Path(__file__).resolve().parent
 # 모델 위치: 환경변수 BLOOMNOTE_MODEL > serve.py 옆의 model.pt (팀원에게 넘긴 폴더) > 학습 결과 폴더
 MODEL_PATH = os.environ.get("BLOOMNOTE_MODEL") or (
-    str(_HERE / "model.pt") if (_HERE / "model.pt").exists() else "runs/sincere_salt_rcbfw6rt0x/artifacts/outputs/model.pt")
+    str(_HERE / "model.pt") if (_HERE / "model.pt").exists() else "runs/ashy_pot_flpwk3q0v2/artifacts/outputs/model.pt")
 MAX_BYTES = 10 * 1024 * 1024  # 10MB
 
 app = FastAPI(title="BloomNote 꽃 분류 API", version="1.0")
@@ -46,7 +46,7 @@ def health():
 async def classify(
     file: UploadFile = File(..., description="꽃 사진 (jpg, png, webp 등)"),
     top_k: int = Query(3, ge=1, le=10, description="돌려받을 후보 수"),
-    threshold: float = Query(0.6, ge=0.0, le=1.0, description="1등 확률이 이 값 미만이면 needs_review=true"),
+    threshold: float = Query(0.6, ge=0.0, le=1.0, description="(단일 분류 모델만) 1등 확률이 이 값 미만이면 needs_review=true. 다중 라벨은 model.pt 안의 꽃별 기준값을 쓴다"),
 ):
     data = await file.read()
     if not data:
