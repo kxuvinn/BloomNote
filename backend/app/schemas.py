@@ -274,7 +274,8 @@ class CandidateOut(BaseModel):
 
 
 class PredictOut(BaseModel):
-    predicted_flower_id: str | None
+    predicted_flower_id: str | None  # 가장 확실한 꽃 1송이 (기존 앱 호환)
+    predicted_flower_ids: list[str]  # 사진에 있다고 판단한 꽃 전부 (확률 높은 순, 없으면 [])
     confidence: float
     candidates: list[CandidateOut]
 

@@ -38,13 +38,19 @@ def predict_upload(data: bytes, known_ids: set[str]) -> dict:
         if config.USE_MOCK:
             return predict("")
         raise _unavailable()
-    ranked = vision.classify(data)
-    # 모델은 10종이지만 DB에 있는 꽃만 후보로 준다. 1등이 DB에 없는 꽃이면 자동 선택하지 않는다.
-    # 확률은 모델 값 그대로 둔다 (다시 나누면 확신이 부풀려진다).
-    result = summarize([c for c in ranked if c["flower_id"] in known_ids][:3])
-    if not ranked or ranked[0]["flower_id"] not in known_ids:
-        result["predicted_flower_id"] = None
-    return result
+    result = vision.classify(data)
+    # DB에 있는 꽃만 돌려준다. 확률은 모델 값 그대로 둔다 (다시 나누면 확신이 부풀려진다).
+    # 몇 송이를 "있다"고 볼지는 모델이 정한다(꽃별 기준값). 여기서 0.6으로 다시 거르지 않는다.
+    detected = [f for f in result["flowers"] if f in known_ids]
+    candidates = [c for c in result["ranked"] if c["flower_id"] in known_ids][:max(3, len(detected))]
+    # 가장 확실한 꽃이 DB에 없는 꽃이면 predicted_flower_id는 비운다 (DB에 있는 다른 꽃으로 대신하지 않는다)
+    best = result["flowers"][0] if result["flowers"] else None
+    return {
+        "predicted_flower_id": best if best in known_ids else None,
+        "predicted_flower_ids": detected,
+        "confidence": candidates[0]["confidence"] if candidates else 0.0,
+        "candidates": candidates,
+    }
 
 
 def summarize(candidates: list[dict]) -> dict:
@@ -53,6 +59,7 @@ def summarize(candidates: list[dict]) -> dict:
     confident = bool(top) and top["confidence"] >= config.CONFIDENCE_THRESHOLD
     return {
         "predicted_flower_id": top["flower_id"] if confident else None,
+        "predicted_flower_ids": [top["flower_id"]] if confident else [],
         "confidence": top["confidence"] if top else 0.0,
         "candidates": candidates,
     }

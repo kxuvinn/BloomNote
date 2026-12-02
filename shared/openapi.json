@@ -3640,6 +3640,13 @@
             ],
             "title": "Predicted Flower Id"
           },
+          "predicted_flower_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Predicted Flower Ids"
+          },
           "confidence": {
             "type": "number",
             "title": "Confidence"
@@ -3655,6 +3662,7 @@
         "type": "object",
         "required": [
           "predicted_flower_id",
+          "predicted_flower_ids",
           "confidence",
           "candidates"
         ],
