@@ -1,0 +1,16 @@
+name: bloomnote-pytorch
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip
+  - pip:
+      - torch==2.3.1
+      - torchvision==0.18.1
+      - scikit-learn
+      - matplotlib
+      - pillow
+      - scipy
+      - onnx
+      - mlflow
+      - azureml-mlflow

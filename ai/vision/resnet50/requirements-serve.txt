@@ -1,0 +1,7 @@
+# 백엔드에서 꽃 분류 API를 돌릴 때 (CPU만 사용)
+torch
+torchvision
+pillow
+fastapi
+uvicorn[standard]
+python-multipart
