@@ -18,6 +18,8 @@ import { Chip } from '@/components/ui/chip';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
+import { editExample } from '@/lib/example-store';
+import type { ExampleBouquet } from '@/lib/examples';
 import { formatDate, today } from '@/lib/format';
 
 const REASONS = ['생일', '졸업', '기념일', '감사', '위로', '축하', '기타'];
@@ -36,29 +38,32 @@ type Props = {
   /** 저장이 끝나면 (기록 id) */
   onSaved: (recordId: string) => void;
 } & (
-  | /** 새 기록: QR 카드의 access_token (기록이 이 꽃다발에 연결됨) */ { token: string; record?: undefined }
-  | /** 기록 수정: 이미 있는 기록 */ { record: FlowerRecord; token?: undefined }
+  | /** 새 기록: QR 카드의 access_token (기록이 이 꽃다발에 연결됨) */ { token: string; record?: undefined; example?: undefined }
+  | /** 기록 수정: 이미 있는 기록 */ { record: FlowerRecord; token?: undefined; example?: undefined }
+  | /** 시연용 꽃다발 수정: 이 폰에만 저장 (사진은 바꿀 수 없음) */ { example: ExampleBouquet; token?: undefined; record?: undefined }
 );
 
 /**
  * 피그마 C-01 꽃다발 기록하기 입력 폼
  * - 새 기록: POST /records (플라워 카드의 "내 기록" 탭) / 수정: PATCH /records/{id} (기록 수정 화면)
  * - 새로 고른 사진은 저장 뒤 POST /records/{id}/images로 한 장씩 올린다
+ * - 시연용 꽃다발 수정: 서버가 아니라 이 폰에 저장 (lib/example-store)
  * 선물한 사람 · 이유 · 메모를 다 채우면 아래 고정 버튼이 켜진다 (사진은 선택)
  */
-export function RecordForm({ token, record, onSaved }: Props) {
+export function RecordForm({ token, record, example, onSaved }: Props) {
   const saved = record?.images ?? []; // 이미 올린 사진 (수정 때)
+  const examplePhotos = example?.photos ?? []; // 시연용 사진 (보기만)
   const [photos, setPhotos] = useState<LocalPhoto[]>([]);
-  const [date, setDate] = useState(record?.received_date ?? today());
-  const [giver, setGiver] = useState(record?.giver_name ?? '');
+  const [date, setDate] = useState(record?.received_date ?? example?.date ?? today());
+  const [giver, setGiver] = useState(record?.giver_name ?? example?.giver ?? '');
   // 목록에 없는 이유로 저장된 기록은 "기타" + 직접 쓴 글로 불러온다
-  const savedReason = record?.reason ?? null;
+  const savedReason = record?.reason ?? example?.reason ?? null;
   const custom = !!savedReason && !REASONS.includes(savedReason);
   const [reason, setReason] = useState<string | null>(custom ? ETC : savedReason);
   const [etc, setEtc] = useState(custom ? savedReason : '');
-  const [memo, setMemo] = useState(record?.memo ?? '');
+  const [memo, setMemo] = useState(record?.memo ?? example?.memo ?? '');
   const [saving, setSaving] = useState(false);
-  const room = MAX_PHOTOS - saved.length - photos.length; // 더 올릴 수 있는 장수
+  const room = example ? 0 : MAX_PHOTOS - saved.length - photos.length; // 더 올릴 수 있는 장수
 
   // 실제로 저장할 이유: "기타"면 직접 쓴 글
   const finalReason = reason === ETC ? etc.trim() : reason;
@@ -80,6 +85,13 @@ export function RecordForm({ token, record, onSaved }: Props) {
     if (!filled) return;
     setSaving(true); // 버튼 연타로 같은 기록이 여러 개 생기지 않게
     try {
+      if (example) {
+        // 이유를 그대로 두면 원래 제목 유지
+        const title = finalReason === example.reason ? example.title : `${finalReason} 꽃다발`;
+        await editExample(example.id, { title, giver: giver.trim(), date, reason: finalReason!, memo: memo.trim() });
+        onSaved(example.id);
+        return;
+      }
       const body = {
         title: `${finalReason} 꽃다발`,
         giver_name: giver.trim(),
@@ -112,7 +124,7 @@ export function RecordForm({ token, record, onSaved }: Props) {
             <View className="flex-row items-center justify-between">
               <Text className="text-subtitle font-bold text-ink">꽃다발 사진</Text>
               <Text className="text-label font-medium text-muted">
-                {saved.length + photos.length}/{MAX_PHOTOS}
+                {example ? examplePhotos.length : saved.length + photos.length}/{MAX_PHOTOS}
               </Text>
             </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2.5">
@@ -124,6 +136,9 @@ export function RecordForm({ token, record, onSaved }: Props) {
                   <Text className="text-caption text-primary">사진 추가</Text>
                 </Pressable>
               )}
+              {examplePhotos.map((src, i) => (
+                <Image key={i} source={src} style={{ width: 96, height: 96, borderRadius: 14 }} contentFit="cover" />
+              ))}
               {saved.map((img) => (
                 <Image
                   key={img.image_id}
@@ -187,7 +202,7 @@ export function RecordForm({ token, record, onSaved }: Props) {
       {/* 화면 아래 고정 버튼 */}
       <View className="border-t border-line bg-surface px-6 pb-2 pt-3">
         <Button
-          title={record ? '수정 완료' : '내 꽃다발로 기록하기'}
+          title={record || example ? '수정 완료' : '내 꽃다발로 기록하기'}
           loading={saving}
           disabled={!filled}
           onPress={save}

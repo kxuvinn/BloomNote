@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 
 import { toAbsoluteUrl, type FlowerRecord } from '@/api';
 
-import { EXAMPLES, type ExampleBouquet, type PhotoSrc } from './examples';
+import type { ExampleBouquet, PhotoSrc } from './examples';
 
 /** 아카이브 카드 한 칸 (실제 기록 / 예시 공통) */
 export type ArchiveItem = {
@@ -46,7 +46,10 @@ export function fromExample(e: ExampleBouquet): ArchiveItem {
   };
 }
 
-/** 내 기록(최신순) 뒤에 시연용 꽃다발이 항상 이어진다 — 새로 기록해도 시연용은 남아 있음 */
-export function archiveItems(records: FlowerRecord[] | undefined): ArchiveItem[] {
-  return [...(records ?? []).map(fromRecord), ...EXAMPLES.map(fromExample)];
+/**
+ * 내 기록(최신순) 뒤에 시연용 꽃다발이 이어진다 — 새로 기록해도 시연용은 남아 있음
+ * examples: useExamples() (⋯ 메뉴로 삭제한 시연용은 빠져 있음)
+ */
+export function archiveItems(records: FlowerRecord[] | undefined, examples: ExampleBouquet[]): ArchiveItem[] {
+  return [...(records ?? []).map(fromRecord), ...examples.map(fromExample)];
 }

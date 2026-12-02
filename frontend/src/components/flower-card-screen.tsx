@@ -119,7 +119,14 @@ export function FlowerCardScreen({ card, loading, error, reload, token, onDelete
     <Screen>
       <NavBar
         title="플라워 카드"
-        right={card?.recordId ? <RecordMenu recordId={card.recordId} onDeleted={onDeleted} /> : null}
+        right={
+          card?.recordId ? (
+            <RecordMenu recordId={card.recordId} onDeleted={onDeleted} />
+          ) : card?.exampleId ? (
+            // 시연용 카드도 수정 · 삭제 (이 폰에만 저장)
+            <RecordMenu exampleId={card.exampleId} onDeleted={onDeleted} />
+          ) : null
+        }
       />
       {loading && !card ? (
         <Loading />

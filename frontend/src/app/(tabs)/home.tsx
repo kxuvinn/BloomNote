@@ -12,6 +12,7 @@ import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { useApi, useReloadOnFocus } from '@/hooks/use-api';
 import { archiveItems } from '@/lib/archive-items';
+import { useExamples } from '@/lib/example-store';
 
 /**
  * 피그마 B-01 홈 / B-01 사장님 등록 시 홈
@@ -22,6 +23,8 @@ export default function Home() {
   const flowers = useApi(() => getFlowers());
   const records = useApi(() => getRecords({ sort: 'latest' }));
   const shop = useApi(() => getMyShop());
+  const examples = useExamples();
+  const archive = archiveItems(records.data?.items, examples);
 
   const refresh = () => {
     flowers.reload();
@@ -112,13 +115,15 @@ export default function Home() {
           <Loading />
         ) : records.error ? (
           <ErrorBox message={records.error} onRetry={records.reload} />
+        ) : !archive.length ? (
+          <Text className="text-body text-muted">아직 기록한 꽃다발이 없어요</Text>
         ) : (
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
             className="-mx-6"
             contentContainerClassName="gap-3 px-6">
-            {archiveItems(records.data?.items).map((item) => (
+            {archive.map((item) => (
               <ArchiveMini key={item.key} item={item} />
             ))}
           </ScrollView>

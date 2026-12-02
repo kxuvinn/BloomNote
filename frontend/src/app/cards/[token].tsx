@@ -2,14 +2,16 @@ import { useLocalSearchParams } from 'expo-router';
 
 import { getCard, getFlowers, getRecords, type Flower } from '@/api';
 import { FlowerCardScreen, toCardView, type CardView } from '@/components/flower-card-screen';
+import { goBack } from '@/components/ui/nav-bar';
 import { useApi, useReloadOnFocus } from '@/hooks/use-api';
-import { findExample, isExampleId } from '@/lib/examples';
+import { getExample } from '@/lib/example-store';
+import { isExampleId } from '@/lib/examples';
 
 async function loadCard(token: string): Promise<CardView> {
   if (isExampleId(token)) {
-    // 시연용 카드: 꽃 정보만 서버 꽃 도감에서 가져온다
-    const ex = findExample(token);
-    if (!ex) throw new Error('카드를 찾을 수 없어요.');
+    // 시연용 카드: 꽃 정보만 서버 꽃 도감에서 가져온다 (⋯ 메뉴로 수정한 내용 반영, 삭제했으면 없음)
+    const ex = await getExample(token);
+    if (!ex) throw new Error('삭제된 카드예요.');
     const all = (await getFlowers()).items;
     return {
       title: ex.title,
@@ -46,8 +48,8 @@ export default function FlowerCard() {
       error={error}
       reload={reload}
       token={isExampleId(token) ? undefined : token}
-      // 삭제하면 이 카드는 다시 "기록 전" 상태로
-      onDeleted={reload}
+      // 내 기록 삭제: 이 카드는 다시 "기록 전" 상태로 / 시연용 카드 삭제: 카드가 없어지니 뒤로
+      onDeleted={isExampleId(token) ? goBack : reload}
     />
   );
 }
