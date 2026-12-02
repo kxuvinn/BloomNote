@@ -66,6 +66,3 @@ export const editExample = (id: string, edit: ExampleEdit) =>
   save({ ...state, edits: { ...state.edits, [id]: edit } });
 
 export const deleteExample = (id: string) => save({ ...state, hidden: [...new Set([...state.hidden, id])] });
-
-/** 시연용 꽃다발을 모두 지운다 (마이페이지 "기록 · 질문 내역 모두 지우기") */
-export const deleteAllExamples = () => save({ hidden: EXAMPLES.map((e) => e.id), edits: {} });

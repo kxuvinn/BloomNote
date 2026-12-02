@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState, type ReactNode } from 'react';
-import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
@@ -13,8 +13,7 @@ import { useApi, useReloadOnFocus } from '@/hooks/use-api';
 import { countAiQuestions } from '@/lib/ai-history';
 import { archiveItems } from '@/lib/archive-items';
 import { useExamples } from '@/lib/example-store';
-import { getDisplayName } from '@/lib/profile';
-import { resetMyData } from '@/lib/reset-data';
+import { DISPLAY_NAME } from '@/lib/profile';
 
 /**
  * 피그마 E-01 마이페이지 (일반 회원) / E-02 마이페이지 (사장님)
@@ -29,34 +28,12 @@ export default function My() {
   useReloadOnFocus(bouquets.reload);
 
   const examples = useExamples();
-  const [name, setName] = useState('');
   const [aiCount, setAiCount] = useState<number | null>(null);
   useFocusEffect(
     useCallback(() => {
-      getDisplayName().then(setName);
       countAiQuestions().then(setAiCount);
     }, []),
   );
-
-  // 기록 · 질문 내역 모두 지우기 (확인 창을 한 번 띄운다)
-  const reset = () =>
-    Alert.alert('기록을 모두 지울까요?', '꽃다발 기록과 AI 질문 내역이 모두 삭제돼요. 되돌릴 수 없어요.', [
-      { text: '취소', style: 'cancel' },
-      {
-        text: '모두 지우기',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await resetMyData();
-            records.reload();
-            countAiQuestions().then(setAiCount);
-            Alert.alert('모두 지웠어요');
-          } catch {
-            Alert.alert('지우지 못했어요', '잠시 후 다시 시도해 주세요.');
-          }
-        },
-      },
-    ]);
 
   // 아카이브 화면과 같은 개수 (기록이 없으면 시연용 꽃다발 개수)
   const recordCount = records.data ? String(archiveItems(records.data.items, examples).length) : '-';
@@ -79,7 +56,7 @@ export default function My() {
             <FlowerArt flowerId="rose" size={46} />
           </View>
           <View className="flex-1">
-            <Text className="text-subtitle font-bold text-ink">{name}</Text>
+            <Text className="text-subtitle font-bold text-ink">{DISPLAY_NAME}</Text>
             {shop.data ? <Text className="text-caption text-muted">{shop.data.name}</Text> : null}
           </View>
           {/* 피그마처럼 글자만 둠 (프로필 수정 화면은 없음) */}
@@ -116,7 +93,6 @@ export default function My() {
           {/* 아직 화면이 없어서 눌리지 않게 둠 */}
           <ListRow icon="bell" title="설정" />
           <ListRow icon="chat" title="고객센터" />
-          <ListRow icon="close" title="기록 · 질문 내역 모두 지우기" onPress={reset} />
         </Group>
 
         {/* 일반 회원: 사장님 모드 안내 */}

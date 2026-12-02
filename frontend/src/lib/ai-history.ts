@@ -73,6 +73,3 @@ export async function addAiTurn(
 
 /** 새 대화 id */
 export const newAiSessionId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-
-/** 질문 내역 모두 지우기 (마이페이지 "기록 · 질문 내역 모두 지우기") */
-export const clearAiHistory = () => AsyncStorage.removeItem(KEY);

@@ -7,7 +7,6 @@ import { NavBar } from '@/components/ui/nav-bar';
 import { Screen } from '@/components/ui/screen';
 import { TextField } from '@/components/ui/text-field';
 import { enterHome } from '@/lib/go-home';
-import { setDisplayName } from '@/lib/profile';
 
 /**
  * 피그마 A-03 로그인
@@ -20,9 +19,7 @@ export default function Login() {
   const [id, setId] = useState('');
   const [password, setPassword] = useState('');
 
-  const fakeLogin = async () => {
-    // 마이페이지에 보여줄 이름만 폰에 저장 (아이디의 @ 앞부분)
-    await setDisplayName(id.split('@')[0]);
+  const fakeLogin = () => {
     enterHome(); // 뒤로가기 · 쓸어 넘기기로 로그인 화면에 못 돌아오게
   };
 
