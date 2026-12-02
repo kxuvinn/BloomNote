@@ -13,6 +13,8 @@ type Props = TextInputProps & {
   counter?: string;
   /** 필수 입력: 라벨 옆에 빨간 * */
   required?: boolean;
+  /** 여러 줄 칸의 최소 높이 (메모처럼 길게 쓰는 칸) */
+  minHeight?: number;
 };
 
 /** 입력칸 위 작은 제목. 필수면 빨간 * (입력칸이 아닌 칸 — 날짜 · 칩 — 에서도 씀) */
@@ -26,7 +28,7 @@ export function FieldLabel({ label, required }: { label: string; required?: bool
 }
 
 /** 피그마 입력칸: 위에 라벨, 포커스되면 테두리가 빨간색 */
-export function TextField({ label, right, counter, required, multiline, onFocus, onBlur, ...rest }: Props) {
+export function TextField({ label, right, counter, required, minHeight, multiline, onFocus, onBlur, ...rest }: Props) {
   const [focused, setFocused] = useState(false);
 
   return (
@@ -40,7 +42,7 @@ export function TextField({ label, right, counter, required, multiline, onFocus,
           placeholderTextColor="#8E8E8E"
           multiline={multiline}
           className={`text-body text-ink ${multiline ? 'min-h-[22px]' : 'flex-1'}`}
-          style={{ fontFamily: FONT.regular, ...(multiline ? { textAlignVertical: 'top' as const } : null) }}
+          style={{ fontFamily: FONT.regular, ...(multiline ? { textAlignVertical: 'top' as const, minHeight } : null) }}
           onFocus={(e) => {
             setFocused(true);
             onFocus?.(e);

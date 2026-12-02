@@ -175,6 +175,15 @@ export function RecordForm({ token, record, example, onSaved }: Props) {
             </ScrollView>
           </View>
 
+          {/* 순서: 꽃다발 이름 - 날짜 - 선물한 사람 - 받은 이유 - 메모 */}
+          <TextField
+            label="꽃다발 이름"
+            value={name}
+            onChangeText={setName}
+            // 비워 두면 받은 이유로 이름이 붙는다 (이유를 고르면 그 이름을 미리 보여줌)
+            placeholder={autoTitle ? `비우면 '${autoTitle}'` : '비우면 받은 이유로 자동 입력'}
+            maxLength={30}
+          />
           <DateField value={date} onChange={setDate} />
           <TextField
             label="선물한 사람"
@@ -205,20 +214,12 @@ export function RecordForm({ token, record, example, onSaved }: Props) {
           </View>
 
           <TextField
-            label="꽃다발 이름"
-            value={name}
-            onChangeText={setName}
-            // 비워 두면 받은 이유로 이름이 붙는다
-            placeholder={autoTitle ? `비워 두면 '${autoTitle}'로 저장돼요` : '비워 두면 받은 이유로 이름이 붙어요'}
-            maxLength={30}
-          />
-
-          <TextField
             label="메모"
             value={memo}
             onChangeText={setMemo}
             placeholder="이 꽃다발에 대한 기억을 남겨 보세요"
             multiline
+            minHeight={140} // 300자까지 쓰는 칸이라 처음부터 넉넉하게
             maxLength={MAX_MEMO}
             counter={`${memo.length}/${MAX_MEMO}`}
           />
