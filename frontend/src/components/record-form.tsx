@@ -181,7 +181,7 @@ export function RecordForm({ token, record, example, onSaved }: Props) {
             value={name}
             onChangeText={setName}
             // 비워 두면 받은 이유로 이름이 붙는다 (이유를 고르면 그 이름을 미리 보여줌)
-            placeholder={autoTitle ? `비우면 '${autoTitle}'` : '비우면 받은 이유로 자동 입력'}
+            placeholder={autoTitle ? `비우면 '${autoTitle}'로 입력돼요` : '비우면 받은 이유로 입력돼요'}
             maxLength={30}
           />
           <DateField value={date} onChange={setDate} />
@@ -219,7 +219,7 @@ export function RecordForm({ token, record, example, onSaved }: Props) {
             onChangeText={setMemo}
             placeholder="이 꽃다발에 대한 기억을 남겨 보세요"
             multiline
-            minHeight={140} // 300자까지 쓰는 칸이라 처음부터 넉넉하게
+            minHeight={100} // 300자까지 쓰는 칸이라 처음부터 조금 넉넉하게
             maxLength={MAX_MEMO}
             counter={`${memo.length}/${MAX_MEMO}`}
           />
