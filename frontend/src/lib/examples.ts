@@ -68,7 +68,7 @@ export const EXAMPLES: ExampleBouquet[] = [
     date: '2025-05-21',
     reason: '기념일',
     flowerIds: ['tulip'],
-    art: 'bouquet', // 기념일 꽃다발은 꽃다발 그림으로
+    art: 'tulip',
     memo: '처음 만난 지 1년 되는 날.',
   },
 ];
