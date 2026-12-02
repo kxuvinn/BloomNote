@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { TextField } from '@/components/ui/text-field';
+import { FieldLabel, TextField } from '@/components/ui/text-field';
 import { editExample } from '@/lib/example-store';
 import type { ExampleBouquet } from '@/lib/examples';
 import { formatDate, today } from '@/lib/format';
@@ -48,7 +48,8 @@ type Props = {
  * - 새 기록: POST /records (플라워 카드의 "내 기록" 탭) / 수정: PATCH /records/{id} (기록 수정 화면)
  * - 새로 고른 사진은 저장 뒤 POST /records/{id}/images로 한 장씩 올린다
  * - 시연용 꽃다발 수정: 서버가 아니라 이 폰에 저장 (lib/example-store)
- * 선물한 사람 · 이유 · 메모를 다 채우면 아래 고정 버튼이 켜진다 (사진은 선택)
+ * 필수(*): 날짜 · 선물한 사람 · 받은 이유. 다 채우면 아래 고정 버튼이 켜진다 (꽃다발 이름 · 메모 · 사진은 선택)
+ * 꽃다발 이름을 비우면 받은 이유로 "생일 꽃다발"처럼 붙인다
  */
 export function RecordForm({ token, record, example, onSaved }: Props) {
   const saved = record?.images ?? []; // 이미 올린 사진 (수정 때)
@@ -58,6 +59,9 @@ export function RecordForm({ token, record, example, onSaved }: Props) {
   const [giver, setGiver] = useState(record?.giver_name ?? example?.giver ?? '');
   // 목록에 없는 이유로 저장된 기록은 "기타" + 직접 쓴 글로 불러온다
   const savedReason = record?.reason ?? example?.reason ?? null;
+  // 꽃다발 이름: 이유로 자동으로 붙은 이름("졸업 꽃다발")이면 빈칸으로 불러온다 (이유를 바꾸면 이름도 따라 바뀌게)
+  const savedTitle = record?.title ?? example?.title ?? '';
+  const [name, setName] = useState(savedTitle === `${savedReason} 꽃다발` ? '' : savedTitle);
   const custom = !!savedReason && !REASONS.includes(savedReason);
   const [reason, setReason] = useState<string | null>(custom ? ETC : savedReason);
   const [etc, setEtc] = useState(custom ? savedReason : '');
@@ -67,7 +71,11 @@ export function RecordForm({ token, record, example, onSaved }: Props) {
 
   // 실제로 저장할 이유: "기타"면 직접 쓴 글
   const finalReason = reason === ETC ? etc.trim() : reason;
-  const filled = !!giver.trim() && !!finalReason && !!memo.trim();
+  // 이름을 안 쓰면 받은 이유로 "생일 꽃다발"
+  const autoTitle = finalReason ? `${finalReason} 꽃다발` : '';
+  const finalTitle = name.trim() || autoTitle;
+  // 필수: 날짜(기본 오늘) · 선물한 사람 · 받은 이유. 꽃다발 이름 · 메모 · 사진은 선택
+  const filled = !!giver.trim() && !!finalReason;
 
   const addPhoto = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -87,17 +95,22 @@ export function RecordForm({ token, record, example, onSaved }: Props) {
     try {
       if (example) {
         // 이유를 그대로 두면 원래 제목 유지
-        const title = finalReason === example.reason ? example.title : `${finalReason} 꽃다발`;
-        await editExample(example.id, { title, giver: giver.trim(), date, reason: finalReason!, memo: memo.trim() });
+        await editExample(example.id, {
+          title: finalTitle,
+          giver: giver.trim(),
+          date,
+          reason: finalReason!,
+          memo: memo.trim() || undefined,
+        });
         onSaved(example.id);
         return;
       }
       const body = {
-        title: `${finalReason} 꽃다발`,
+        title: finalTitle,
         giver_name: giver.trim(),
         received_date: date,
         reason: finalReason,
-        memo: memo.trim(),
+        memo: memo.trim() || null,
       };
       const result = record
         ? await updateRecord(record.record_id, body)
@@ -162,6 +175,7 @@ export function RecordForm({ token, record, example, onSaved }: Props) {
           <DateField value={date} onChange={setDate} />
           <TextField
             label="선물한 사람"
+            required
             value={giver}
             onChangeText={setGiver}
             placeholder="누구에게 받은 꽃다발인가요?"
@@ -170,7 +184,7 @@ export function RecordForm({ token, record, example, onSaved }: Props) {
 
           {/* 선물받은 이유 */}
           <View className="gap-2.5">
-            <Text className="text-label font-medium text-muted">선물받은 이유</Text>
+            <FieldLabel label="선물받은 이유" required />
             <View className="flex-row flex-wrap gap-2">
               {REASONS.map((r) => (
                 <Chip key={r} label={r} selected={reason === r} onPress={() => setReason(reason === r ? null : r)} />
@@ -186,6 +200,15 @@ export function RecordForm({ token, record, example, onSaved }: Props) {
               />
             ) : null}
           </View>
+
+          <TextField
+            label="꽃다발 이름"
+            value={name}
+            onChangeText={setName}
+            // 비워 두면 받은 이유로 이름이 붙는다
+            placeholder={autoTitle ? `비워 두면 '${autoTitle}'로 저장돼요` : '비워 두면 받은 이유로 이름이 붙어요'}
+            maxLength={30}
+          />
 
           <TextField
             label="메모"
@@ -232,7 +255,7 @@ function DateField({ value, onChange }: { value: string; onChange: (v: string) =
 
   return (
     <View className="gap-2">
-      <Text className="text-label font-medium text-muted">선물받은 날짜</Text>
+      <FieldLabel label="선물받은 날짜" required />
       <Pressable
         onPress={press}
         className={`h-[52px] flex-row items-center rounded-card border bg-surface pl-4 pr-3.5 active:opacity-70 ${

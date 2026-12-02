@@ -83,6 +83,8 @@ type Props = {
   token?: string;
   /** ⋯ 메뉴에서 기록을 삭제한 뒤 */
   onDeleted: () => void;
+  /** 처음 열 탭 (QR로 열면 "내 기록") */
+  initialTab?: Tab;
 };
 
 /**
@@ -91,8 +93,8 @@ type Props = {
  * - 내 기록: 기록했으면 기록 내용, 아직이면 기록하기 입력 폼(C-01)
  * - 기록이 있으면: 오른쪽 위 ⋯(수정 · 삭제), 아래 "AI에게 물어보기"
  */
-export function FlowerCardScreen({ card, loading, error, reload, token, onDeleted }: Props) {
-  const [tab, setTab] = useState<Tab>('플라워 카드');
+export function FlowerCardScreen({ card, loading, error, reload, token, onDeleted, initialTab = '플라워 카드' }: Props) {
+  const [tab, setTab] = useState<Tab>(initialTab);
 
   // AI 질문 기준: 내 기록이 있으면 그 기록, 시연용 카드는 이 꽃다발의 꽃들
   const askAi = () => {

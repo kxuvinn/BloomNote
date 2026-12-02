@@ -36,6 +36,18 @@ export function flowerBg(flowerId?: string) {
   return photoOf(flowerId) ? 'bg-surface' : 'bg-primary-soft';
 }
 
+/** 아이콘 칸 배경: 꽃마다 정해진 연한 색 (피그마 D-02 기준), 꽃다발 · 그 밖의 꽃은 연분홍 */
+const ICON_BG: Record<string, string> = {
+  rose: 'bg-primary-soft',
+  tulip: 'bg-sage-soft',
+  daisy: 'bg-gold-soft',
+  sunflower: 'bg-gold-soft',
+  dandelion: 'bg-surface-alt',
+};
+export function iconBg(flowerId?: string) {
+  return (flowerId && ICON_BG[flowerId]) || 'bg-primary-soft';
+}
+
 type ArtProps = {
   flowerId?: string;
   /** 사진 한 변 길이 (fill이면 무시) */
@@ -83,20 +95,20 @@ type BoxProps = {
   flowerId?: string;
   /** 박스 크기 */
   size: number;
-  /** 꽃다발 그림 크기 (꽃 사진은 박스를 꽉 채움) */
+  /** 그림 크기 */
   art: number;
   /** 꽃다발 그림을 쓸지 */
   bouquet?: boolean;
   className?: string;
 };
 
-/** 박스 + 꽃 사진(꽉 채움) 또는 꽃다발 그림 (목록·썸네일 공통) */
+/** 사진을 안 올린 꽃다발 썸네일: 꽃이 한 종이면 그 꽃 아이콘, 여러 종이면 꽃다발 그림 */
 export function FlowerBox({ flowerId, size, art, bouquet, className = '' }: BoxProps) {
   return (
     <View
-      className={`items-center justify-center overflow-hidden rounded-card ${bouquet ? 'bg-primary-soft' : 'border border-line bg-surface'} ${className}`}
+      className={`items-center justify-center overflow-hidden rounded-card ${iconBg(bouquet ? undefined : flowerId)} ${className}`}
       style={{ width: size, height: size }}>
-      {bouquet ? <BouquetArt width={art} /> : <FlowerArt flowerId={flowerId} size={art} fill />}
+      {bouquet ? <BouquetArt width={art} /> : <FlowerArt flowerId={flowerId} size={art} icon />}
     </View>
   );
 }
