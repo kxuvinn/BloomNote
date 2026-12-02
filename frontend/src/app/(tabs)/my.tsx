@@ -10,7 +10,7 @@ import { CardBox, ListRow } from '@/components/list-row';
 import { PageTitle } from '@/components/ui/nav-bar';
 import { Screen } from '@/components/ui/screen';
 import { useApi, useReloadOnFocus } from '@/hooks/use-api';
-import { getAiQuestionCount } from '@/lib/ai-count';
+import { countAiQuestions } from '@/lib/ai-history';
 import { archiveItems } from '@/lib/archive-items';
 import { getDisplayName } from '@/lib/profile';
 
@@ -27,11 +27,11 @@ export default function My() {
   useReloadOnFocus(bouquets.reload);
 
   const [name, setName] = useState('');
-  const [aiCount, setAiCount] = useState(0);
+  const [aiCount, setAiCount] = useState<number | null>(null);
   useFocusEffect(
     useCallback(() => {
       getDisplayName().then(setName);
-      getAiQuestionCount().then(setAiCount);
+      countAiQuestions().then(setAiCount);
     }, []),
   );
 
@@ -66,27 +66,28 @@ export default function My() {
           </View>
         </View>
 
-        {/* 숫자 */}
-        <CardBox outlined className="flex-row items-center px-2 py-6">
-          <Stat value={recordCount} label="받은 꽃다발" />
-          <View className="h-8 w-px bg-line" />
-          <Stat value={String(aiCount)} label="AI 질문" />
-        </CardBox>
-
         <Group title="나의 활동">
           <ListRow icon="grid" title="나의 꽃 아카이브" value={recordCount} onPress={() => router.push('/archive')} />
-          {shop.data ? (
-            <>
-              <ListRow
-                icon="qr"
-                title="QR 발급 내역"
-                value={issuedCount !== undefined ? String(issuedCount) : undefined}
-                onPress={() => router.push('/shop/bouquets')}
-              />
-              <ListRow icon="store" title="매장 관리" onPress={() => router.push('/shop/manage')} />
-            </>
-          ) : null}
+          <ListRow
+            icon="chat"
+            title="AI 질문 내역"
+            value={aiCount ? String(aiCount) : undefined}
+            onPress={() => router.push('/ai-history')}
+          />
         </Group>
+
+        {/* 사장님만: 내 꽃집 메뉴를 따로 묶는다 */}
+        {shop.data ? (
+          <Group title="내 꽃집">
+            <ListRow
+              icon="qr"
+              title="QR 발급 내역"
+              value={issuedCount !== undefined ? String(issuedCount) : undefined}
+              onPress={() => router.push('/shop/bouquets')}
+            />
+            <ListRow icon="store" title="매장 관리" onPress={() => router.push('/shop/manage')} />
+          </Group>
+        ) : null}
 
         <Group title="설정 · 지원">
           {/* 아직 화면이 없어서 눌리지 않게 둠 */}
@@ -109,15 +110,6 @@ export default function My() {
         ) : null}
       </ScrollView>
     </Screen>
-  );
-}
-
-function Stat({ value, label }: { value: string; label: string }) {
-  return (
-    <View className="flex-1 items-center gap-0.5">
-      <Text className="text-display font-bold text-primary">{value}</Text>
-      <Text className="text-caption text-muted">{label}</Text>
-    </View>
   );
 }
 

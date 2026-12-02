@@ -44,22 +44,24 @@ src/
     (tabs)/home.tsx     → B-01 홈 (매장 등록하면 사장님 홈으로 바뀜)
     (tabs)/archive.tsx  → C-02 나의 꽃 아카이브
     (tabs)/scan.tsx     → B-03 QR 스캔 (expo-camera, 탭바 숨김)
-    (tabs)/ai.tsx       → D-01 AI 관리 탭 (기준 없는 일반 질문)
+    (tabs)/ai.tsx       → AI 물어보기 탭 첫 화면 (내 꽃다발 고르기 · 질문 예시 → ai-chat)
     ai-chat.tsx         → D-01 "AI에게 물어보기" (?recordId= / ?flowerId= 기준, 하단 메뉴 없음)
     (tabs)/my.tsx       → E-01/E-02 마이페이지
+    ai-history.tsx      → 마이페이지 > AI 질문 내역 (폰에만 저장, lib/ai-history.ts)
     notifications.tsx   → B-02 알림 (알림 API 없어서 예시 문구)
     recognize/camera.tsx→ B-03 QR 없을 시 (AI 인식 카메라)
-    recognize/result.tsx→ B-04 AI 꽃 인식 결과 (지금은 서버 mock일 때만 결과가 나옴)
-    cards/[token].tsx   → B-05 디지털 플라워 카드 (/cards/example-… 는 예시 카드)
-    records/new.tsx     → C-01 꽃다발 기록하기
-    records/[id].tsx    → C-03 꽃다발 상세
+    recognize/result.tsx→ B-04 AI 꽃 인식 결과 (POST /vision/predict/upload, 실제 모델)
+    cards/[token].tsx   → B-05 디지털 플라워 카드 + 내 기록 탭(C-01 기록하기 폼) (/cards/example-… 는 예시 카드)
+    records/[id].tsx    → 아카이브에서 연 내 꽃다발 (플라워 카드와 같은 화면: components/flower-card-screen.tsx)
+    records/edit.tsx    → 기록 수정 (⋯ 메뉴 → 수정하기, C-01 폼 재사용)
     flowers/index.tsx   → D-02 꽃 도감
     flowers/[id].tsx    → D-03 꽃 상세
     shop/register.tsx   → E-05 내 꽃집 등록
     shop/done.tsx       → E-06 사장님 모드 추가 완료
-    shop/new-bouquet.tsx→ F-06 꽃다발 등록 · QR 발급
+    shop/new-bouquet.tsx→ F-06 꽃다발 등록 (사진 AI 인식 → 꽃 자동 선택)
+    shop/qr.tsx         → F-06 QR 발급 완료 · 인쇄
     shop/bouquets.tsx   → F-03 QR 발급 내역
-    shop/manage.tsx     → F-04 매장 관리 (보기만)
+    shop/manage.tsx     → F-04 매장 관리 (연락처 · 영업 시간 · QR 라벨 설정은 폰에만 저장)
   api/                  ← 백엔드 호출은 전부 여기
     client.ts           → 주소, X-User-Id 헤더, 에러 처리, 20초 제한
     index.ts            → getFlowers() 같은 함수 모음 (새 API는 여기에 추가)

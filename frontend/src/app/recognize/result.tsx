@@ -14,25 +14,26 @@ import { Text } from '@/components/ui/text';
 import { useApi } from '@/hooks/use-api';
 import { dots } from '@/lib/format';
 
-/** 피그마 B-04 AI 꽃 인식 결과 (POST /vision/predict) */
+/** 피그마 B-04 AI 꽃 인식 결과 (POST /vision/predict/upload) */
 export default function RecognizeResult() {
   const { uri } = useLocalSearchParams<{ uri: string }>();
-  const prediction = useApi(() => predictFlower(uri), [uri]);
+  const prediction = useApi(() => predictFlower({ uri }), [uri]);
   const flowers = useApi(() => getFlowers());
 
   // 사용자가 고른 꽃 (없으면 AI가 고른 꽃)
   const [picked, setPicked] = useState<string | null>(null);
-  const [manual, setManual] = useState(false);
+  const [manualOpen, setManualOpen] = useState<boolean | null>(null);
 
   const all = flowers.data?.items ?? [];
   const candidates = prediction.data?.candidates ?? [];
+  // AI가 확신하지 못했거나(모르는 꽃이거나 일치도 60% 미만) 인식에 실패했으면 직접 선택을 처음부터 펼쳐 둔다
+  const unsure = (!!prediction.data && prediction.data.predicted_flower_id === null) || !!prediction.error;
+  const manual = manualOpen ?? unsure;
   const selectedId = picked ?? prediction.data?.predicted_flower_id ?? null;
   const selected = all.find((f) => f.flower_id === selectedId);
   const confidence = candidates.find((c) => c.flower_id === selectedId)?.confidence;
   const nameOf = (id: string) => all.find((f) => f.flower_id === id)?.name ?? id;
 
-  const loading = prediction.loading || flowers.loading;
-  const error = prediction.error ?? flowers.error;
 
   return (
     <Screen>
@@ -49,16 +50,15 @@ export default function RecognizeResult() {
           {uri ? <Image source={{ uri }} style={{ width: '100%', height: '100%' }} contentFit="cover" /> : null}
         </View>
 
-        {loading ? (
+        {flowers.loading ? (
           <Loading />
-        ) : error ? (
-          <ErrorBox
-            message={error}
-            onRetry={() => {
-              prediction.reload();
-              flowers.reload();
-            }}
-          />
+        ) : flowers.error ? (
+          <ErrorBox message={flowers.error} onRetry={flowers.reload} />
+        ) : prediction.loading ? (
+          <View className="items-center gap-3 py-8">
+            <Loading className="" />
+            <Text className="text-body text-muted">AI가 사진에서 꽃을 찾고 있어요…</Text>
+          </View>
         ) : (
           <>
             {/* 이름 + 일치도 */}
@@ -73,6 +73,19 @@ export default function RecognizeResult() {
                   <Text className="text-label font-medium text-primary">{Math.round(confidence * 100)}%</Text>
                 </View>
               ) : null}
+              {prediction.error && !picked ? (
+                // 인식 실패: 이유 + 다시 시도. 아래 목록에서 직접 고를 수도 있다
+                <View className="flex-row items-center gap-3 rounded-card bg-surface-alt px-4 py-3">
+                  <Text className="flex-1 text-label text-muted">
+                    {prediction.error} 아래에서 직접 골라도 돼요.
+                  </Text>
+                  <Button title="다시 인식" size="sm" variant="outline" onPress={prediction.reload} />
+                </View>
+              ) : unsure && !picked ? (
+                <Text className="text-body text-muted">
+                  AI가 어떤 꽃인지 확신하지 못했어요. 아래에서 비슷한 꽃을 골라 주세요.
+                </Text>
+              ) : null}
             </View>
 
             {/* 후보 + 직접 선택 */}
@@ -84,12 +97,12 @@ export default function RecognizeResult() {
                     label={nameOf(c.flower_id)}
                     selected={!manual && selectedId === c.flower_id}
                     onPress={() => {
-                      setManual(false);
+                      setManualOpen(false);
                       setPicked(c.flower_id);
                     }}
                   />
                 ))}
-                <Chip label="직접 선택" selected={manual} onPress={() => setManual((m) => !m)} />
+                <Chip label="직접 선택" selected={manual} onPress={() => setManualOpen(!manual)} />
               </View>
               {manual ? (
                 <View className="flex-row flex-wrap gap-2">
@@ -120,8 +133,11 @@ export default function RecognizeResult() {
         )}
 
         <View className="gap-2.5">
-          {/* 기록은 QR(카드)로만 만들 수 있어서 피그마처럼 흐리게 둔다 */}
+          {/* 지금 서버는 QR로 받은 꽃다발만 기록할 수 있다 (백엔드에 QR 없는 기록 요청 중) → 흐리게 + 이유 안내 */}
           <Button title="이 꽃다발로 기록하기" disabled />
+          <Text className="text-center text-caption text-muted">
+            지금은 꽃다발 QR을 찍어야 기록할 수 있어요. QR 없이 기록하기는 준비 중이에요.
+          </Text>
           <Button title="다시 촬영하기" variant="outline" onPress={goBack} />
         </View>
       </ScrollView>

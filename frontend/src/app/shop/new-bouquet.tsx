@@ -1,64 +1,99 @@
-import * as Clipboard from 'expo-clipboard';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
-import { useState } from 'react';
-import { Alert, Pressable, ScrollView, Share, View } from 'react-native';
+import { router } from 'expo-router';
+import { useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Pressable, ScrollView, View } from 'react-native';
 
-import {
-  ApiError,
-  approveBouquet,
-  createBouquet,
-  getFlowers,
-  issueQr,
-  toAbsoluteUrl,
-  type LocalPhoto,
-  type QrIssue,
-} from '@/api';
-import { Icon } from '@/components/ui/icon';
-import { Text } from '@/components/ui/text';
+import { ApiError, approveBouquet, createBouquet, getFlowers, issueQr, predictFlower, type LocalPhoto } from '@/api';
+import { BouquetSteps } from '@/components/bouquet-steps';
 import { FlowerArt } from '@/components/flower-art';
 import { ErrorBox, Loading } from '@/components/state-view';
 import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
 import { NavBar } from '@/components/ui/nav-bar';
 import { Screen } from '@/components/ui/screen';
+import { Text } from '@/components/ui/text';
 import { useApi } from '@/hooks/use-api';
+import { blankPhoto } from '@/lib/blank-photo';
 
-const STEPS = ['1. 꽃 선택', '2. 정보 확인', '3. QR 발급'];
+/** 이 일치도 이상인 후보는 꽃다발에 들어 있다고 보고 자동 선택 (꽃다발은 여러 꽃이 섞여 있어서 1등만 고르지 않음) */
+const AUTO_PICK = 0.3;
+/** 사진 칸 비율(가로/세로) 범위: 이보다 긴 사진은 칸 안에 통째로 보이게(잘리지 않게) 줄인다 */
+const MIN_RATIO = 3 / 4;
+const MAX_RATIO = 16 / 9;
+
+/** AI 인식 상태 */
+type Ai =
+  { state: 'idle' } | { state: 'loading' } | { state: 'done'; count: number } | { state: 'fail'; message: string };
 
 /**
- * 피그마 F-06 꽃다발 등록 · QR 발급
- * 사진 + 꽃 선택 → POST /bouquets → /approve → /qr
+ * 피그마 F-06 꽃다발 등록
+ * 사진 → AI 인식(POST /vision/predict/upload)으로 사용한 꽃 자동 선택 → 확인 후 발급
+ * 발급: POST /bouquets → /approve → /qr → QR 화면(/shop/qr)으로 이동
  */
 export default function NewBouquet() {
   const flowers = useApi(() => getFlowers());
   const [photo, setPhoto] = useState<LocalPhoto | null>(null);
+  const [ratio, setRatio] = useState(4 / 3); // 고른 사진의 가로/세로
   const [selected, setSelected] = useState<string[]>([]);
+  const [ai, setAi] = useState<Ai>({ state: 'idle' });
   const [issuing, setIssuing] = useState(false);
-  const [qr, setQr] = useState<QrIssue | null>(null);
+  const photoSeq = useRef(0); // 인식 중에 사진을 또 바꾸면 예전 결과는 버린다
 
-  const step = qr ? 2 : photo && selected.length ? 1 : 0;
+  const step = selected.length ? 1 : 0;
   const names = (flowers.data?.items ?? []).filter((f) => selected.includes(f.flower_id)).map((f) => f.name);
 
-  const toggle = (id: string) => {
-    if (qr) return; // 발급 후에는 이 화면에서 바꾸지 않음
+  const toggle = (id: string) =>
     setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+
+  const recognize = async (next: LocalPhoto) => {
+    const seq = ++photoSeq.current;
+    setAi({ state: 'loading' });
+    try {
+      const res = await predictFlower(next);
+      if (seq !== photoSeq.current) return;
+      const ids = res.candidates
+        .filter((c) => c.flower_id === res.predicted_flower_id || c.confidence >= AUTO_PICK)
+        .map((c) => c.flower_id);
+      setSelected(ids);
+      setAi({ state: 'done', count: ids.length });
+    } catch (e) {
+      if (seq !== photoSeq.current) return;
+      setAi({
+        state: 'fail',
+        message: e instanceof ApiError ? e.message : '사진을 분석하지 못했어요.',
+      });
+    }
   };
 
   const pickPhoto = async () => {
-    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: 'images', quality: 0.8 });
-    if (!result.canceled) setPhoto({ uri: result.assets[0].uri, mimeType: result.assets[0].mimeType });
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: 'images',
+      quality: 0.8,
+    });
+    if (result.canceled) return;
+    const asset = result.assets[0];
+    const next = { uri: asset.uri, mimeType: asset.mimeType };
+    if (asset.width && asset.height) setRatio(asset.width / asset.height);
+    setPhoto(next);
+    recognize(next);
   };
 
   const issue = async () => {
-    if (!photo) return;
+    if (!selected.length) return;
     setIssuing(true);
     try {
-      const bouquet = await createBouquet(photo, selected);
+      // 사진은 선택: 없으면 빈 사진을 대신 올린다 (서버가 사진을 꼭 받아서. 카드에서는 안 보임)
+      const bouquet = await createBouquet(photo ?? blankPhoto(), selected);
       await approveBouquet(bouquet.bouquet_id);
-      setQr(await issueQr(bouquet.bouquet_id));
+      const qr = await issueQr(bouquet.bouquet_id);
+      // 발급 화면에서 뒤로 가면 이 화면이 아니라 홈으로 가야 해서 replace
+      router.replace({
+        pathname: '/shop/qr',
+        params: { url: qr.url, image: qr.image_url, names: names.join(' · ') },
+      });
     } catch (e) {
       Alert.alert('QR을 발급하지 못했어요', e instanceof ApiError ? e.message : '잠시 후 다시 시도해 주세요.');
-    } finally {
       setIssuing(false);
     }
   };
@@ -66,38 +101,32 @@ export default function NewBouquet() {
   return (
     <Screen>
       <NavBar title="QR 만들기" />
-      <ScrollView contentContainerClassName="gap-5 px-6 pb-7 pt-3">
-        {/* 단계 표시 */}
-        <View className="flex-row gap-2">
-          {STEPS.map((label, i) => {
-            // 지난 단계: 초록 / 지금 단계: 빨강 / 남은 단계: 회색 (클래스는 통째로 써야 Tailwind가 만듦)
-            const look =
-              i < step
-                ? { bar: 'bg-sage', text: 'text-sage' }
-                : i === step
-                  ? { bar: 'bg-primary', text: 'text-primary' }
-                  : { bar: 'bg-line', text: 'text-muted' };
-            return (
-              <View key={label} className="flex-1 gap-2">
-                <View className={`h-1 rounded-sm ${look.bar}`} />
-                <Text className={`text-label font-medium ${look.text}`}>{label}</Text>
-              </View>
-            );
-          })}
-        </View>
+      <ScrollView contentContainerClassName="gap-6 px-6 pb-8 pt-3">
+        <BouquetSteps current={step} />
 
-        {/* 꽃다발 사진 (서버에서 필수) */}
+        {/* 꽃다발 사진 (없어도 됨: 없으면 빈 사진을 대신 올린다) */}
         <View className="gap-3">
-          <Text className="text-subtitle font-bold text-ink">꽃다발 사진</Text>
+          <View className="flex-row items-center justify-between">
+            <Text className="text-subtitle font-bold text-ink">꽃다발 사진</Text>
+            {photo ? <Text className="text-label font-medium text-muted">눌러서 바꾸기</Text> : null}
+          </View>
           <Pressable
-            onPress={qr ? undefined : pickPhoto}
-            className="h-[160px] items-center justify-center overflow-hidden rounded-card bg-surface-alt active:opacity-70">
+            onPress={pickPhoto}
+            // 사진이 있으면 칸 높이를 사진 비율에 맞춘다 (위아래가 잘리지 않게)
+            style={
+              photo
+                ? {
+                    aspectRatio: Math.min(MAX_RATIO, Math.max(MIN_RATIO, ratio)),
+                  }
+                : { height: 160 }
+            }
+            className="items-center justify-center overflow-hidden rounded-card bg-surface-alt active:opacity-70">
             {photo ? (
-              <Image source={{ uri: photo.uri }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
+              <Image source={{ uri: photo.uri }} style={{ width: '100%', height: '100%' }} contentFit="contain" />
             ) : (
               <View className="items-center gap-1.5">
-                <Icon name="plus" size={20} color="#8E8E8E" />
-                <Text className="text-label font-medium text-muted">사진 추가</Text>
+                <Icon name="camera" size={28} color="#8E8E8E" />
+                <Text className="text-label font-medium text-muted">사진을 올리면 AI가 꽃을 찾아 줘요</Text>
               </View>
             )}
           </Pressable>
@@ -109,6 +138,7 @@ export default function NewBouquet() {
             <Text className="text-subtitle font-bold text-ink">사용한 꽃</Text>
             <Text className="text-label font-medium text-muted">{selected.length}종 선택됨</Text>
           </View>
+          <AiNote ai={ai} />
           {flowers.loading ? (
             <Loading className="py-4" />
           ) : flowers.error ? (
@@ -137,51 +167,42 @@ export default function NewBouquet() {
             </View>
           )}
         </View>
-
-        {qr ? (
-          <QrResult qr={qr} names={names} />
-        ) : (
-          <>
-            <Button title="QR 발급하기" disabled={!photo || !selected.length} loading={issuing} onPress={issue} />
-            <Text className="text-center text-caption text-muted">
-              꽃 구성을 확인한 뒤 QR을 발급해 주세요. 발급 후에도 꽃 정보는 수정할 수 있어요.
-            </Text>
-          </>
-        )}
       </ScrollView>
+
+      {/* 화면 아래 고정 버튼 */}
+      <View className="border-t border-line bg-surface px-6 pb-2 pt-3">
+        <Button
+          title="QR 발급하기"
+          disabled={!selected.length || ai.state === 'loading'}
+          loading={issuing}
+          onPress={issue}
+        />
+      </View>
     </Screen>
   );
 }
 
-/** 발급 결과: QR 이미지 + 인쇄(공유) · 링크 복사 */
-function QrResult({ qr, names }: { qr: QrIssue; names: string[] }) {
+/** AI 인식 결과 한 줄 안내 */
+function AiNote({ ai }: { ai: Ai }) {
+  if (ai.state === 'idle') return null;
+  if (ai.state === 'loading') {
+    return (
+      <View className="flex-row items-center gap-2 rounded-card bg-surface-alt px-4 py-3">
+        <ActivityIndicator size="small" color="#D9475C" />
+        <Text className="text-label text-muted">AI가 꽃을 찾고 있어요…</Text>
+      </View>
+    );
+  }
+  const found = ai.state === 'done' && ai.count > 0;
+  const text =
+    ai.state === 'fail'
+      ? 'AI가 사진을 분석하지 못했어요'
+      : found
+        ? 'AI가 찾은 꽃을 골라 뒀어요'
+        : 'AI가 꽃을 찾지 못했어요';
   return (
-    <View className="items-center gap-3 rounded-card bg-surface-alt px-5 pb-5 pt-6">
-      <Text className="text-center text-title font-bold text-ink">QR코드가 발급되었어요</Text>
-      <Text className="text-center text-caption text-muted">
-        {names.join(' · ')} 꽃다발 · 디지털 플라워 카드 생성 완료
-      </Text>
-      <View className="rounded-card bg-surface p-3.5">
-        <Image source={{ uri: toAbsoluteUrl(qr.image_url) }} style={{ width: 148, height: 148 }} contentFit="contain" />
-      </View>
-      <View className="rounded-md bg-surface-alt px-2.5 py-1">
-        <Text className="text-caption text-muted" numberOfLines={1}>
-          {qr.access_token.slice(0, 12)}…
-        </Text>
-      </View>
-      <View className="w-full flex-row gap-2.5">
-        {/* 앱에서 바로 인쇄하는 기능은 아직 없어서, 공유 시트로 프린터·메신저에 보내게 한다 */}
-        <Button title="인쇄하기" className="flex-1" onPress={() => Share.share({ message: qr.url })} />
-        <Button
-          title="링크 복사"
-          variant="outline"
-          className="flex-1"
-          onPress={async () => {
-            await Clipboard.setStringAsync(qr.url);
-            Alert.alert('링크를 복사했어요');
-          }}
-        />
-      </View>
+    <View className={`rounded-card px-4 py-3 ${found ? 'bg-sage-soft' : 'bg-surface-alt'}`}>
+      <Text className={`text-label ${found ? 'text-sage' : 'text-muted'}`}>{text}</Text>
     </View>
   );
 }

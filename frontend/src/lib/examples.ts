@@ -2,6 +2,9 @@
 // 서버에 저장된 기록이 아니다. 누르면 플라워 카드(/cards/example-…)가 열린다.
 // 꽃 정보(꽃말·특징·관리법)는 서버 꽃 도감에서 그대로 가져온다.
 
+/** 사진: 서버 사진 주소(문자열) 또는 앱에 넣은 사진(require 결과 숫자). expo-image가 둘 다 그대로 받는다 */
+export type PhotoSrc = string | number;
+
 export type ExampleBouquet = {
   id: string; // 카드 주소에 쓰는 값: /cards/{id}
   title: string;
@@ -11,10 +14,10 @@ export type ExampleBouquet = {
   flowerIds: string[];
   /** 그림: 꽃다발 그림이면 'bouquet', 아니면 꽃 한 송이 */
   art: 'bouquet' | string;
-  /** 꽃집에서 받은 카드 메시지 */
-  message?: string;
   /** 내 기록 메모 */
   memo?: string;
+  /** 내가 올린 사진 (assets/images/examples, 출처는 같은 폴더 CREDITS.md). 없으면 사진 칸 없음 */
+  photos?: PhotoSrc[];
 };
 
 export const EXAMPLES: ExampleBouquet[] = [
@@ -26,8 +29,12 @@ export const EXAMPLES: ExampleBouquet[] = [
     reason: '졸업',
     flowerIds: ['rose', 'daisy', 'tulip'],
     art: 'bouquet',
-    message: '졸업 축하해! 앞으로도 늘 응원할게.',
     memo: '졸업식 끝나고 민지가 준 꽃다발. 사진 많이 찍은 날.',
+    photos: [
+      require('../../assets/images/examples/graduation-1.jpg'),
+      require('../../assets/images/examples/graduation-2.jpg'),
+      require('../../assets/images/examples/graduation-3.jpg'),
+    ],
   },
   {
     id: 'example-birthday',
@@ -37,8 +44,11 @@ export const EXAMPLES: ExampleBouquet[] = [
     reason: '생일',
     flowerIds: ['sunflower'],
     art: 'sunflower',
-    message: '우리 딸 생일 축하해.',
     memo: '아침에 식탁 위에 놓여 있던 해바라기. 엄마가 직접 골랐다고 했다.',
+    photos: [
+      require('../../assets/images/examples/birthday-1.jpg'),
+      require('../../assets/images/examples/birthday-2.jpg'),
+    ],
   },
   {
     id: 'example-thanks',
@@ -49,6 +59,7 @@ export const EXAMPLES: ExampleBouquet[] = [
     flowerIds: ['daisy'],
     art: 'daisy',
     memo: '프로젝트 마지막 날 팀에서 같이 준 꽃.',
+    photos: [require('../../assets/images/examples/thanks-1.jpg')],
   },
   {
     id: 'example-anniversary',

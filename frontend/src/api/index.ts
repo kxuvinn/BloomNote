@@ -1,6 +1,7 @@
 // 화면에서는 이 파일의 함수만 가져다 쓰기: import { getFlowers } from '@/api';
 // 새 API가 필요하면 여기에 함수 하나씩 추가 (노션 "API 연동 안내사항" 참고)
 import { File } from 'expo-file-system';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
 import { api, ApiError } from './client';
 import type {
@@ -14,6 +15,7 @@ import type {
   QrIssue,
   RecordImage,
   RecordInput,
+  RecordPatch,
   Shop,
   ShopInput,
 } from './types';
@@ -45,6 +47,8 @@ export const getRecords = (opts: { q?: string; sort?: 'latest' | 'oldest' } = {}
 export const getRecord = (recordId: string) => api<FlowerRecord>(`/records/${recordId}`);
 export const createRecord = (body: RecordInput) => api<FlowerRecord>('/records', { method: 'POST', body });
 export const deleteRecord = (recordId: string) => api<null>(`/records/${recordId}`, { method: 'DELETE' });
+export const updateRecord = (recordId: string, body: RecordPatch) =>
+  api<FlowerRecord>(`/records/${recordId}`, { method: 'PATCH', body });
 export const addRecordImage = (recordId: string, photo: LocalPhoto) => {
   const form = new FormData();
   appendPhoto(form, 'image', photo);
@@ -55,13 +59,29 @@ export const addRecordImage = (recordId: string, photo: LocalPhoto) => {
 export const chat = (body: { message: string; record_id?: string; flower_ids?: string[] }) =>
   api<ChatAnswer>('/chat', { method: 'POST', body });
 /**
- * 사진으로 꽃 인식.
- * ⚠️ 서버는 "서버가 열 수 있는 사진 주소"를 받는데, 수령자가 사진을 올릴 API가 아직 없다.
- *    지금은 폰 안의 사진 주소를 그대로 보낸다 → 서버가 가짜(mock) AI일 때만 결과가 나옴.
- *    업로드 API가 생기면: 사진 업로드 → 받은 주소를 여기에 넘기기.
+ * 사진으로 꽃 인식 (서버 안의 ResNet50 모델). 사진은 서버에 저장되지 않는다.
+ * - 후보에는 DB에 있는 꽃만 나온다. 모델이 모르는 꽃이거나 신뢰도 0.6 미만이면 predicted_flower_id가 null
  */
-export const predictFlower = (imageUrl: string) =>
-  api<FlowerPrediction>('/vision/predict', { method: 'POST', body: { image_url: imageUrl } });
+export const predictFlower = async (photo: LocalPhoto) => {
+  const form = new FormData();
+  appendPhoto(form, 'image', await shrinkForAi(photo));
+  // 서버가 쉬고 있다가 모델을 처음 불러올 때는 오래 걸릴 수 있어서 넉넉히 기다린다
+  return api<FlowerPrediction>('/vision/predict/upload', { method: 'POST', body: form, timeoutMs: 60_000 });
+};
+
+/**
+ * 인식용으로 사진을 작게 (폰 사진은 몇 MB라 올리는 데 오래 걸림. 모델은 어차피 224px로 줄여서 봄)
+ * 줄이기에 실패하면 원본 그대로 보낸다
+ */
+async function shrinkForAi(photo: LocalPhoto): Promise<LocalPhoto> {
+  try {
+    const image = await ImageManipulator.manipulate(photo.uri).resize({ width: 1024 }).renderAsync();
+    const saved = await image.saveAsync({ compress: 0.8, format: SaveFormat.JPEG });
+    return { uri: saved.uri, mimeType: 'image/jpeg' };
+  } catch {
+    return photo;
+  }
+}
 
 // ── 사장님: 매장 ──
 /** 내 매장. 등록 안 했으면 null (서버는 404) */

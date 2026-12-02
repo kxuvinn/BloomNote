@@ -23,7 +23,7 @@ export default function ShopDone() {
           icon="user"
           title="일반 모드"
           badge="그대로 사용"
-          description="QR 스캔 · 꽃 기록 · AI 관리 · 꽃 도감"
+          description="QR 스캔 · 꽃 기록 · AI 물어보기 · 꽃 도감"
           border
         />
         <ModeRow icon="store" title="사장님 모드" badge="새로 추가" isNew description="꽃다발 등록 · QR 발급 · 매장 관리" />

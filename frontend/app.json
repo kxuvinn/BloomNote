@@ -46,7 +46,8 @@
           "image": "./assets/images/bouquet.png",
           "imageWidth": 150
         }
-      ]
+      ],
+      "@react-native-community/datetimepicker"
     ],
     "experiments": {
       "typedRoutes": true,
