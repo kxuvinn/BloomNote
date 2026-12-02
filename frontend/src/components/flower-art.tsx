@@ -1,8 +1,23 @@
 import { Image } from 'expo-image';
 import { View } from 'react-native';
 
-// 피그마 🧩 Components > Flower Illustrations 의 SVG 원본
-const ART = {
+// 꽃 사진: 흰 배경에 한 송이 (Figma AI로 생성, 640px jpg). 꽃이 늘면 같은 조건으로 만들어 여기에 추가
+const PHOTOS = {
+  carnation: require('@/assets/images/flowers/photos/carnation.jpg'),
+  chrysanthemum: require('@/assets/images/flowers/photos/chrysanthemum.jpg'),
+  daisy: require('@/assets/images/flowers/photos/daisy.jpg'),
+  dandelion: require('@/assets/images/flowers/photos/dandelion.jpg'),
+  freesia: require('@/assets/images/flowers/photos/freesia.jpg'),
+  gerbera: require('@/assets/images/flowers/photos/gerbera.jpg'),
+  hydrangea: require('@/assets/images/flowers/photos/hydrangea.jpg'),
+  lily: require('@/assets/images/flowers/photos/lily.jpg'),
+  rose: require('@/assets/images/flowers/photos/rose.jpg'),
+  sunflower: require('@/assets/images/flowers/photos/sunflower.jpg'),
+  tulip: require('@/assets/images/flowers/photos/tulip.jpg'),
+} as const;
+
+// 피그마 🧩 Components > Flower Illustrations 의 SVG 원본 (홈 로고 · 프로필 같은 아이콘 자리에만)
+const ICONS = {
   rose: require('@/assets/images/flowers/rose.svg'),
   tulip: require('@/assets/images/flowers/tulip.svg'),
   daisy: require('@/assets/images/flowers/daisy.svg'),
@@ -14,24 +29,49 @@ const BOUQUET = require('@/assets/images/bouquet.svg');
 /** 꽃다발 그림 원본 비율 (220 × 240) */
 const BOUQUET_RATIO = 240 / 220;
 
-/** 꽃마다 정해진 연한 배경색 (피그마 D-02 꽃 도감 기준) */
-const BG: Record<string, string> = {
-  rose: 'bg-primary-soft',
-  tulip: 'bg-sage-soft',
-  daisy: 'bg-gold-soft',
-  sunflower: 'bg-gold-soft',
-  dandelion: 'bg-surface-alt',
-};
+const photoOf = (flowerId?: string) => (flowerId ? PHOTOS[flowerId as keyof typeof PHOTOS] : undefined);
 
+/** 그림 칸 배경: 꽃 사진은 흰 배경 사진이라 흰색, 꽃다발 그림은 연분홍 */
 export function flowerBg(flowerId?: string) {
-  return (flowerId && BG[flowerId]) || 'bg-primary-soft';
+  return photoOf(flowerId) ? 'bg-surface' : 'bg-primary-soft';
 }
 
-/** 꽃 한 송이 그림. 모르는 꽃이면 꽃다발 그림으로 대신한다 */
-export function FlowerArt({ flowerId, size }: { flowerId?: string; size: number }) {
-  const source = flowerId ? ART[flowerId as keyof typeof ART] : undefined;
+type ArtProps = {
+  flowerId?: string;
+  /** 사진 한 변 길이 (fill이면 무시) */
+  size: number;
+  /** 감싼 칸을 꽉 채운다 (칸이 가로로 길면 꽃이 있는 위쪽을 남기고 자름). 감싼 칸에 overflow-hidden 필요 */
+  fill?: boolean;
+  /** fill일 때 꽃 쪽(사진 위쪽)을 확대 (작은 목록 칸에서 꽃이 너무 작아 보이지 않게). 예: 1.6 */
+  zoom?: number;
+  /** 사진 대신 피그마 아이콘 (홈 로고 · 프로필) */
+  icon?: boolean;
+};
+
+/** 꽃 한 송이 사진. 모르는 꽃이면 꽃다발 그림으로 대신한다 */
+export function FlowerArt({ flowerId, size, fill, zoom = 1, icon }: ArtProps) {
+  const source = icon ? (flowerId ? ICONS[flowerId as keyof typeof ICONS] : undefined) : photoOf(flowerId);
   if (!source) return <BouquetArt width={size * 0.9} />;
-  return <Image source={source} style={{ width: size, height: size }} contentFit="contain" />;
+  if (icon) return <Image source={source} style={{ width: size, height: size }} contentFit="contain" />;
+  if (fill) {
+    // 확대: 가로는 가운데, 세로는 꽃(사진의 위 1/4쯤)이 칸 가운데 오도록
+    const pct = (n: number) => `${n * 100}%` as const;
+    return (
+      <Image
+        source={source}
+        style={{
+          position: 'absolute',
+          width: pct(zoom),
+          height: pct(zoom),
+          left: pct((1 - zoom) / 2),
+          top: zoom > 1 ? pct(0.5 - zoom * 0.32) : 0,
+        }}
+        contentFit="cover"
+        contentPosition="top"
+      />
+    );
+  }
+  return <Image source={source} style={{ width: size, height: size, borderRadius: size * 0.2 }} contentFit="cover" />;
 }
 
 /** 꽃다발 그림 (가로 길이만 주면 세로는 비율대로) */
@@ -43,20 +83,20 @@ type BoxProps = {
   flowerId?: string;
   /** 박스 크기 */
   size: number;
-  /** 그림 크기 */
+  /** 꽃다발 그림 크기 (꽃 사진은 박스를 꽉 채움) */
   art: number;
   /** 꽃다발 그림을 쓸지 */
   bouquet?: boolean;
   className?: string;
 };
 
-/** 연한 배경 박스 + 가운데 꽃 그림 (목록·썸네일 공통) */
+/** 박스 + 꽃 사진(꽉 채움) 또는 꽃다발 그림 (목록·썸네일 공통) */
 export function FlowerBox({ flowerId, size, art, bouquet, className = '' }: BoxProps) {
   return (
     <View
-      className={`items-center justify-center overflow-hidden rounded-card ${flowerBg(bouquet ? undefined : flowerId)} ${className}`}
+      className={`items-center justify-center overflow-hidden rounded-card ${bouquet ? 'bg-primary-soft' : 'border border-line bg-surface'} ${className}`}
       style={{ width: size, height: size }}>
-      {bouquet ? <BouquetArt width={art} /> : <FlowerArt flowerId={flowerId} size={art} />}
+      {bouquet ? <BouquetArt width={art} /> : <FlowerArt flowerId={flowerId} size={art} fill />}
     </View>
   );
 }

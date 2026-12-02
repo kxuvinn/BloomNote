@@ -17,7 +17,7 @@ export function ArchiveMini({ item }: { item: ArchiveItem }) {
         ) : bouquet ? (
           <BouquetArt width={96} />
         ) : (
-          <FlowerArt flowerId={item.art} size={96} />
+          <FlowerArt flowerId={item.art} size={96} fill />
         )}
       </View>
       <View className="gap-0.5 px-3.5 pb-3.5 pt-3">

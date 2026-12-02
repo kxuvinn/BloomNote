@@ -103,7 +103,7 @@ function ArchiveCard({ item }: { item: ArchiveItem }) {
         ) : bouquet ? (
           <BouquetArt width={92} />
         ) : (
-          <FlowerArt flowerId={item.art} size={84} />
+          <FlowerArt flowerId={item.art} size={84} fill />
         )}
       </View>
       <View className="gap-0.5 px-3 pb-3 pt-2.5">

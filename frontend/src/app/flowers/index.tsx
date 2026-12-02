@@ -100,8 +100,8 @@ function FlowerItem({ flower }: { flower: Flower }) {
     <Pressable
       onPress={() => router.push({ pathname: '/flowers/[id]', params: { id: flower.flower_id } })}
       className="flex-row items-center gap-4 py-4 active:opacity-60">
-      <View className={`size-16 items-center justify-center rounded-2xl ${flowerBg(flower.flower_id)}`}>
-        <FlowerArt flowerId={flower.flower_id} size={52} />
+      <View className={`size-16 items-center justify-center overflow-hidden rounded-2xl border border-line ${flowerBg(flower.flower_id)}`}>
+        <FlowerArt flowerId={flower.flower_id} size={52} fill zoom={1.7} />
       </View>
       <View className="flex-1">
         <View className="flex-row items-baseline gap-1.5">

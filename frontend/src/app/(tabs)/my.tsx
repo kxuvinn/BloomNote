@@ -53,7 +53,7 @@ export default function My() {
         {/* 프로필 */}
         <View className="flex-row items-center gap-3.5">
           <View className="size-[60px] items-center justify-center rounded-full bg-primary-soft">
-            <FlowerArt flowerId="rose" size={46} />
+            <FlowerArt flowerId="rose" size={46} icon />
           </View>
           <View className="flex-1">
             <Text className="text-subtitle font-bold text-ink">{DISPLAY_NAME}</Text>
