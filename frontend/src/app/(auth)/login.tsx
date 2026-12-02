@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { BrandLogo } from '@/components/brand-logo';
 import { Button } from '@/components/ui/button';
@@ -26,35 +27,37 @@ export default function Login() {
   return (
     <Screen>
       <NavBar title="로그인" />
-      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerClassName="flex-grow px-6" keyboardShouldPersistTaps="handled">
-          <View className="mt-10 mb-8">
-            <BrandLogo />
-          </View>
+      {/* 키보드가 올라오면 입력 중인 칸이 키보드 위로 보이게 자동 스크롤 (react-native-keyboard-controller) */}
+      <KeyboardAwareScrollView
+        bottomOffset={24}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 24 }}>
+        <View className="mt-10 mb-8">
+          <BrandLogo />
+        </View>
 
-          <View className="gap-5">
-            <TextField
-              label="아이디"
-              placeholder="jiwoo@email.com"
-              value={id}
-              onChangeText={setId}
-              autoCapitalize="none"
-              keyboardType="email-address"
-            />
-            <TextField
-              label="비밀번호"
-              placeholder="비밀번호"
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry
-              onSubmitEditing={fakeLogin}
-            />
-          </View>
+        <View className="gap-5">
+          <TextField
+            label="아이디"
+            placeholder="jiwoo@email.com"
+            value={id}
+            onChangeText={setId}
+            autoCapitalize="none"
+            keyboardType="email-address"
+          />
+          <TextField
+            label="비밀번호"
+            placeholder="비밀번호"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            onSubmitEditing={fakeLogin}
+          />
+        </View>
 
-          <View className="min-h-8 flex-1" />
-          <Button title="로그인" onPress={fakeLogin} className="mb-4" />
-        </ScrollView>
-      </KeyboardAvoidingView>
+        <View className="min-h-8 flex-1" />
+        <Button title="로그인" onPress={fakeLogin} className="mb-4" />
+      </KeyboardAwareScrollView>
     </Screen>
   );
 }

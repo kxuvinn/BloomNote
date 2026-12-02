@@ -2,7 +2,8 @@ import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/d
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import {
   addRecordImage,
@@ -128,10 +129,12 @@ export function RecordForm({ token, record, example, onSaved }: Props) {
   };
 
   return (
-    // 입력칸 영역만 키보드를 피해 줄어들고, 아래 기록 버튼은 제자리 (키보드가 그 위를 덮을 뿐 들썩이지 않음)
+    // 키보드가 올라오면 입력 중인 칸(메모 등)이 키보드 위로 보이게 자동 스크롤, 아래 기록 버튼은 제자리
     <View className="flex-1">
-      <KeyboardAvoidingView className="flex-1" behavior="padding">
-        <ScrollView contentContainerClassName="gap-5 px-6 pb-6 pt-4" keyboardShouldPersistTaps="handled">
+      <KeyboardAwareScrollView
+        bottomOffset={24}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ gap: 20, paddingHorizontal: 24, paddingBottom: 24, paddingTop: 16 }}>
           {/* 꽃다발 사진 */}
           <View className="gap-2.5">
             <View className="flex-row items-center justify-between">
@@ -219,8 +222,7 @@ export function RecordForm({ token, record, example, onSaved }: Props) {
             maxLength={MAX_MEMO}
             counter={`${memo.length}/${MAX_MEMO}`}
           />
-        </ScrollView>
-      </KeyboardAvoidingView>
+      </KeyboardAwareScrollView>
 
       {/* 화면 아래 고정 버튼 */}
       <View className="border-t border-line bg-surface px-6 pb-2 pt-3">
