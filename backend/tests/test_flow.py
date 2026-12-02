@@ -48,7 +48,7 @@ def seller_bouquet(client):
 
 def test_health_and_flowers(client):
     assert client.get("/health").json() == {"status": "ok", "use_mock": True}
-    assert client.get("/flowers").json()["total"] == 5
+    assert client.get("/flowers").json()["total"] == 11
     assert client.get("/flowers", params={"q": "장미"}).json()["items"][0]["flower_id"] == "rose"
     assert client.get("/flowers", params={"q": "%"}).json()["total"] == 0
     assert client.get("/flowers/rose").json()["meaning_by_color"]["red"]
@@ -147,25 +147,25 @@ def test_vision_upload(client, monkeypatch):
     assert send(b"").status_code == 400
     assert send(PNG + b"0" * config.MAX_IMAGE_BYTES).status_code == 413
 
-    ranked = [{"flower_id": "rose", "confidence": 0.9}, {"flower_id": "lily", "confidence": 0.1}]
+    ranked = [{"flower_id": "rose", "confidence": 0.9}, {"flower_id": "orchid", "confidence": 0.1}]
     model = {"ranked": ranked, "flowers": ["rose"]}
     monkeypatch.setattr("app.services.vision.model_available", lambda: True)
     monkeypatch.setattr("app.services.vision.classify", lambda _: model)
     r = send().json()
     assert r["predicted_flower_id"] == "rose"
     assert r["predicted_flower_ids"] == ["rose"]
-    assert [c["flower_id"] for c in r["candidates"]] == ["rose"]  # DB에 없는 lily는 제외
+    assert [c["flower_id"] for c in r["candidates"]] == ["rose"]  # DB에 없는 orchid는 제외
 
     # 1등이 DB에 없는 꽃이면 DB에 있는 2등이 있어도 predicted_flower_id는 비운다
-    model["ranked"] = [{"flower_id": "lily", "confidence": 0.65}, {"flower_id": "rose", "confidence": 0.3}]
-    model["flowers"] = ["lily"]
+    model["ranked"] = [{"flower_id": "orchid", "confidence": 0.65}, {"flower_id": "rose", "confidence": 0.3}]
+    model["flowers"] = ["orchid"]
     r = send().json()
     assert (r["predicted_flower_id"], r["predicted_flower_ids"]) == (None, [])
 
-    # 다중 라벨: 여러 송이를 한 번에. DB에 없는 꽃(lily)은 목록에서 빠지고, 후보에는 있다고 한 꽃이 모두 들어간다
+    # 다중 라벨: 여러 송이를 한 번에. DB에 없는 꽃(orchid)은 목록에서 빠지고, 후보에는 있다고 한 꽃이 모두 들어간다
     model["ranked"] = [{"flower_id": f, "confidence": c} for f, c in
-                       [("rose", 0.8), ("lily", 0.7), ("tulip", 0.5), ("daisy", 0.45), ("sunflower", 0.4)]]
-    model["flowers"] = ["rose", "lily", "tulip", "daisy", "sunflower"]
+                       [("rose", 0.8), ("orchid", 0.7), ("tulip", 0.5), ("daisy", 0.45), ("sunflower", 0.4)]]
+    model["flowers"] = ["rose", "orchid", "tulip", "daisy", "sunflower"]
     r = send().json()
     assert r["predicted_flower_id"] == "rose"
     assert r["predicted_flower_ids"] == ["rose", "tulip", "daisy", "sunflower"]
