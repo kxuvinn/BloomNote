@@ -4,7 +4,8 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { EXAMPLES, type ExampleBouquet } from './examples';
 
 // 시연용 꽃다발(서버 기록이 아님)을 수정 · 삭제한 내용. 이 폰에만 저장한다.
-const KEY = 'bloomnote.examples';
+// v2: 예전에 "모두 지우기"로 숨긴 상태를 버리고 시연용 4개를 다시 보이게 (키를 바꾸면 처음 상태로 돌아감)
+const KEY = 'bloomnote.examples.v2';
 
 /** 수정할 수 있는 칸 (기록 수정 폼과 같은 칸) */
 export type ExampleEdit = Pick<ExampleBouquet, 'title' | 'giver' | 'date' | 'reason' | 'memo'>;
