@@ -585,6 +585,8 @@ export interface components {
         PredictOut: {
             /** Predicted Flower Id */
             predicted_flower_id: string | null;
+            /** Predicted Flower Ids */
+            predicted_flower_ids: string[];
             /** Confidence */
             confidence: number;
             /** Candidates */

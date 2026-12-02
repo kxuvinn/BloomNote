@@ -24,8 +24,10 @@ def _load(path: str):
     return FlowerClassifier(path)
 
 
-def classify(data: bytes) -> list[dict]:
-    """모든 라벨의 [{flower_id, confidence}] (확률 높은 순)."""
+def classify(data: bytes) -> dict:
+    """{"ranked": 모든 라벨 [{flower_id, confidence}] (확률 높은 순), "flowers": 사진에 있다고 판단한 꽃의 flower_id 목록}.
+
+    "있다"의 기준은 model.pt가 정한다: 다중 라벨 모델은 꽃별 기준값, 단일 분류 모델은 1등이 0.6 이상일 때."""
     try:
         image = Image.open(io.BytesIO(data))
         image.load()
@@ -38,4 +40,7 @@ def classify(data: bytes) -> list[dict]:
     except Exception:
         logging.exception("이미지 분류 실패")
         raise ApiError(503, "AI_UNAVAILABLE", "사진을 분석할 수 없습니다. 잠시 후 다시 시도해주세요.")
-    return [{"flower_id": t["label"], "confidence": t["prob"]} for t in result["top"]]
+    return {
+        "ranked": [{"flower_id": t["label"], "confidence": t["prob"]} for t in result["top"]],
+        "flowers": [f["label"] for f in result["flowers"]],
+    }
