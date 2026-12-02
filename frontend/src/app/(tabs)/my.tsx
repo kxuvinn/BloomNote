@@ -12,7 +12,8 @@ import { Screen } from '@/components/ui/screen';
 import { useApi, useReloadOnFocus } from '@/hooks/use-api';
 import { countAiQuestions } from '@/lib/ai-history';
 import { archiveItems } from '@/lib/archive-items';
-import { getDisplayName } from '@/lib/profile';
+import { useExamples } from '@/lib/example-store';
+import { DISPLAY_NAME } from '@/lib/profile';
 
 /**
  * 피그마 E-01 마이페이지 (일반 회원) / E-02 마이페이지 (사장님)
@@ -26,17 +27,16 @@ export default function My() {
   useReloadOnFocus(shop.reload);
   useReloadOnFocus(bouquets.reload);
 
-  const [name, setName] = useState('');
+  const examples = useExamples();
   const [aiCount, setAiCount] = useState<number | null>(null);
   useFocusEffect(
     useCallback(() => {
-      getDisplayName().then(setName);
       countAiQuestions().then(setAiCount);
     }, []),
   );
 
   // 아카이브 화면과 같은 개수 (기록이 없으면 시연용 꽃다발 개수)
-  const recordCount = records.data ? String(archiveItems(records.data.items).length) : '-';
+  const recordCount = records.data ? String(archiveItems(records.data.items, examples).length) : '-';
   const issuedCount = bouquets.data?.items.filter((b) => b.access_token).length;
 
   return (
@@ -56,7 +56,7 @@ export default function My() {
             <FlowerArt flowerId="rose" size={46} />
           </View>
           <View className="flex-1">
-            <Text className="text-subtitle font-bold text-ink">{name}</Text>
+            <Text className="text-subtitle font-bold text-ink">{DISPLAY_NAME}</Text>
             {shop.data ? <Text className="text-caption text-muted">{shop.data.name}</Text> : null}
           </View>
           {/* 피그마처럼 글자만 둠 (프로필 수정 화면은 없음) */}

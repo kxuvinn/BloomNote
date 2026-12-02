@@ -13,6 +13,7 @@ import { Screen } from '@/components/ui/screen';
 import { Text } from '@/components/ui/text';
 import { useApi, useReloadOnFocus } from '@/hooks/use-api';
 import { archiveItems, type ArchiveItem } from '@/lib/archive-items';
+import { useExamples } from '@/lib/example-store';
 import { formatDate } from '@/lib/format';
 
 /** 카드 높이 (피그마 ArchiveCard 182) */
@@ -30,7 +31,8 @@ export default function Archive() {
   const { data, loading, error, reload } = useApi(() => getRecords({ sort: 'latest' }));
   useReloadOnFocus(reload);
 
-  const items = useMemo(() => archiveItems(data?.items), [data]);
+  const examples = useExamples();
+  const items = useMemo(() => archiveItems(data?.items, examples), [data, examples]);
   // 연도 칩은 보여주는 카드에 있는 연도로 만든다
   const years = useMemo(() => [...new Set(items.map((i) => i.date.slice(0, 4)))].sort().reverse(), [items]);
   const shown = year ? items.filter((i) => i.date.startsWith(year)) : items;
@@ -75,6 +77,12 @@ export default function Archive() {
           columnWrapperStyle={{ gap: 12 }}
           refreshControl={<RefreshControl refreshing={false} onRefresh={reload} />}
           renderItem={({ item }) => ('open' in item ? <ArchiveCard item={item} /> : <View style={{ flex: 1 }} />)}
+          ListEmptyComponent={
+            <View className="items-center gap-1.5 pt-16">
+              <Text className="text-body font-medium text-ink">아직 기록한 꽃다발이 없어요</Text>
+              <Text className="text-label text-muted">꽃다발 QR을 찍어 첫 기록을 남겨 보세요</Text>
+            </View>
+          }
         />
       )}
     </Screen>

@@ -38,10 +38,17 @@ export function NavBar({ title, hideBack, onBack = goBack, right }: Props) {
 }
 
 /** 탭 화면 제목 줄: 큰 제목 + 오른쪽 아이콘 (피그마 C-02 · E-01) */
-export function PageTitle({ title, right }: { title: string; right?: ReactNode }) {
+export function PageTitle({ title, right, onPressTitle }: { title: string; right?: ReactNode; onPressTitle?: () => void }) {
+  const text = <Text className="text-title font-bold text-ink">{title}</Text>;
   return (
     <View className="flex-row items-center justify-between px-6 pb-2 pt-3">
-      <Text className="text-title font-bold text-ink">{title}</Text>
+      {onPressTitle ? (
+        <Pressable hitSlop={8} onPress={onPressTitle}>
+          {text}
+        </Pressable>
+      ) : (
+        text
+      )}
       {right}
     </View>
   );

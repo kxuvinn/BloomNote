@@ -7,7 +7,6 @@ import { NavBar } from '@/components/ui/nav-bar';
 import { Screen } from '@/components/ui/screen';
 import { TextField } from '@/components/ui/text-field';
 import { enterHome } from '@/lib/go-home';
-import { setDisplayName } from '@/lib/profile';
 
 /**
  * 회원가입 (페이크)
@@ -50,8 +49,7 @@ export default function Signup() {
           <View className="min-h-8 flex-1" />
           <Button
             title="가입하기"
-            onPress={async () => {
-              await setDisplayName(name || id.split('@')[0]); // 마이페이지 표시용 (폰에만 저장)
+            onPress={() => {
               enterHome(); // 뒤로가기 · 쓸어 넘기기로 회원가입 화면에 못 돌아오게
             }}
             className="mb-4"

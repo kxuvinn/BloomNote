@@ -6,19 +6,22 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ApiError, deleteRecord } from '@/api';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
+import { deleteExample } from '@/lib/example-store';
 
 type Props = {
-  recordId: string;
   /** 삭제가 끝난 뒤 (화면 닫기, 다시 불러오기 등) */
   onDeleted: () => void;
-};
+} & (
+  | /** 서버에 저장된 내 기록 */ { recordId: string; exampleId?: undefined }
+  | /** 시연용 꽃다발 (수정 · 삭제는 이 폰에만 저장) */ { exampleId: string; recordId?: undefined }
+);
 
 /**
  * 오른쪽 위 ⋯ 메뉴: 누르면 바로 아래에 작은 메뉴(수정하기 · 삭제하기)가 펼쳐진다
  * 삭제는 가운데 확인 창을 한 번 더 띄운다. (내 기록이 있는 플라워 카드 · 꽃다발 상세)
  * 아이콘 파일은 피그마 원본만 두기로 해서, 점 세 개는 직접 그린다
  */
-export function RecordMenu({ recordId, onDeleted }: Props) {
+export function RecordMenu({ recordId, exampleId, onDeleted }: Props) {
   const { top } = useSafeAreaInsets();
   const [menu, setMenu] = useState(false);
   const [confirm, setConfirm] = useState(false);
@@ -26,13 +29,14 @@ export function RecordMenu({ recordId, onDeleted }: Props) {
 
   const edit = () => {
     setMenu(false);
-    router.push({ pathname: '/records/edit', params: { id: recordId } });
+    router.push({ pathname: '/records/edit', params: recordId ? { id: recordId } : { example: exampleId } });
   };
 
   const remove = async () => {
     setDeleting(true);
     try {
-      await deleteRecord(recordId);
+      if (recordId) await deleteRecord(recordId);
+      else await deleteExample(exampleId!);
       setConfirm(false);
       onDeleted();
     } catch (e) {
