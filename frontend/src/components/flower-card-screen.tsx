@@ -165,14 +165,17 @@ export function FlowerCardScreen({ card, loading, error, reload, token, onDelete
 function CardTab({ card }: { card: CardView }) {
   return (
     <ScrollView contentContainerClassName="gap-5 px-6 pb-7 pt-4">
-      <View className="items-center gap-2 rounded-card bg-primary-soft px-5 pb-7 pt-6">
-        <Pill label="디지털 플라워 카드" tone="primary-on-white" className="self-center" />
-        <PhotoPager photos={card.photos} />
-        <Text className="mt-1 text-center text-display font-bold text-ink">{card.title}</Text>
-        <Text className="text-center text-caption text-muted">
-          {[formatDateLong(card.date), card.sub].filter(Boolean).join(' · ')}
-        </Text>
-      </View>
+      {/* 디지털 플라워 카드 (이름 · 날짜): 내 기록이 있을 때만. QR을 찍고 아직 기록 전이면 이름 · 날짜가 없어서 숨김 */}
+      {card.record ? (
+        <View className="items-center gap-2 rounded-card bg-primary-soft px-5 pb-7 pt-6">
+          <Pill label="디지털 플라워 카드" tone="primary-on-white" className="self-center" />
+          <PhotoPager photos={card.photos} />
+          <Text className="mt-1 text-center text-display font-bold text-ink">{card.title}</Text>
+          <Text className="text-center text-caption text-muted">
+            {[formatDateLong(card.date), card.sub].filter(Boolean).join(' · ')}
+          </Text>
+        </View>
+      ) : null}
 
       {/* 이 꽃다발의 꽃 */}
       <View>
