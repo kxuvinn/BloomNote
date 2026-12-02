@@ -4,6 +4,7 @@ import { Fragment, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { toAbsoluteUrl, type Card, type Flower, type FlowerRecord } from '@/api';
+import { BouquetArt } from '@/components/flower-art';
 import { Divider, FlowerRow } from '@/components/flower-tile';
 import { RecordForm } from '@/components/record-form';
 import { RecordInfo } from '@/components/record-info';
@@ -141,7 +142,7 @@ export function FlowerCardScreen({ card, loading, error, reload, token, onDelete
           <Tabs value={tab} onChange={setTab} />
 
           {tab === '플라워 카드' ? (
-            <CardTab card={card} />
+            <CardTab card={card} onWrite={() => setTab('내 기록')} />
           ) : card.record ? (
             <RecordTab card={card} record={card.record} />
           ) : token ? (
@@ -162,9 +163,9 @@ export function FlowerCardScreen({ card, loading, error, reload, token, onDelete
 }
 
 /** [플라워 카드] 탭: 카드 + 이 꽃다발의 꽃 + 관리법 */
-function CardTab({ card }: { card: CardView }) {
+function CardTab({ card, onWrite }: { card: CardView; onWrite: () => void }) {
   return (
-    <ScrollView contentContainerClassName="gap-5 px-6 pb-7 pt-4">
+    <ScrollView contentContainerClassName="gap-6 px-6 pb-7 pt-5">
       {/* 디지털 플라워 카드 (이름 · 날짜): 내 기록이 있을 때만. QR을 찍고 아직 기록 전이면 이름 · 날짜가 없어서 숨김 */}
       {card.record ? (
         <View className="items-center gap-2 rounded-card bg-primary-soft px-5 pb-7 pt-6">
@@ -175,7 +176,18 @@ function CardTab({ card }: { card: CardView }) {
             {[formatDateLong(card.date), card.sub].filter(Boolean).join(' · ')}
           </Text>
         </View>
-      ) : null}
+      ) : (
+        // 아직 기록 전 (QR을 막 찍음): 이름 · 날짜 대신 꽃다발 그림 + 기록 안내
+        <View className="items-center gap-2 rounded-card bg-primary-soft px-5 pb-6 pt-6">
+          <Pill label="디지털 플라워 카드" tone="primary-on-white" className="self-center" />
+          <View className="my-2">
+            <BouquetArt width={96} />
+          </View>
+          <Text className="text-center text-title font-bold text-ink">꽃다발이 도착했어요</Text>
+          <Text className="text-center text-label text-muted">기록을 남기면 나만의 플라워 카드가 완성돼요</Text>
+          <Button title="기록 남기기" className="mt-3 self-stretch" onPress={onWrite} />
+        </View>
+      )}
 
       {/* 이 꽃다발의 꽃 */}
       <View>
