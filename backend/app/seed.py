@@ -1,6 +1,6 @@
-"""초기 꽃 5종(기능명세서 VIS-01의 분류 대상).
+"""꽃 11종 = 모델이 구분하는 10종 + 민들레(모델에는 없음, 팀 결정 전까지 유지).
 
-꽃말·관리법은 출처 확인 전 임시 문구다. 2번 팀원의 flower_catalog.json을 받으면 교체한다.
+꽃말·관리법은 출처 확인 전 임시 문구다. 2번 팀원의 꽃 설명(.md)을 받으면 교체한다.
 """
 from sqlalchemy.orm import Session
 
@@ -27,6 +27,30 @@ FLOWERS = [
          meaning_by_color={"yellow": "동경과 응원"},
          features="크고 밝은 두상화",
          care_info="물을 많이 먹으니 수위를 자주 확인하고, 화병 물은 매일 갈아주세요."),
+    dict(flower_id="carnation", name="카네이션", name_en="Carnation", meaning="사랑, 감사, 존경",
+         meaning_by_color={"red": "사랑과 존경", "pink": "감사", "white": "순결한 사랑"},
+         features="프릴처럼 주름진 꽃잎이 겹겹이 모인 꽃",
+         care_info="줄기 끝을 사선으로 자르고, 물은 이틀에 한 번 갈아주세요. 서늘한 곳에 두면 오래갑니다."),
+    dict(flower_id="chrysanthemum", name="국화", name_en="Chrysanthemum", meaning="진실, 고결",
+         meaning_by_color={"yellow": "진실", "white": "고결"},
+         features="가는 꽃잎이 둥글게 겹쳐 핀 두상화",
+         care_info="물에 잠기는 잎은 떼어내고, 화병 물은 이틀에 한 번 갈아주세요."),
+    dict(flower_id="freesia", name="프리지아", name_en="Freesia", meaning="천진난만, 새로운 시작",
+         meaning_by_color={"yellow": "천진난만"},
+         features="깔때기 모양의 작은 꽃이 한쪽 줄기에 줄지어 피고 향이 강함",
+         care_info="줄기 끝을 사선으로 자르고 물은 매일 갈아주세요. 직사광선은 피해주세요."),
+    dict(flower_id="gerbera", name="거베라", name_en="Gerbera", meaning="희망, 도전",
+         meaning_by_color={"red": "열정", "yellow": "희망", "pink": "친절"},
+         features="선명한 색의 큰 두상화가 가는 줄기 하나에 핌",
+         care_info="줄기가 무르기 쉬우니 물은 얕게(5cm 정도) 담고 자주 갈아주세요."),
+    dict(flower_id="hydrangea", name="수국", name_en="Hydrangea", meaning="진심, 변하기 쉬운 마음",
+         meaning_by_color={"blue": "진심", "pink": "강한 감정", "white": "정성"},
+         features="작은 꽃이 공 모양으로 모여 핌",
+         care_info="물을 많이 먹으니 화병 물을 넉넉히 채우고 매일 확인해 주세요."),
+    dict(flower_id="lily", name="백합", name_en="Lily", meaning="순결, 존엄",
+         meaning_by_color={"white": "순결", "pink": "애정"},
+         features="나팔 모양의 큰 꽃과 짙은 향",
+         care_info="꽃가루가 옷에 묻을 수 있으니 수술은 떼어내고, 화병 물은 이틀에 한 번 갈아주세요. 고양이에게는 독성이 있어 주의하세요."),
 ]
 
 
