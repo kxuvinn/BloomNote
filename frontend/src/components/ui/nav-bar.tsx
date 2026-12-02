@@ -43,7 +43,7 @@ export function PageTitle({ title, right, onPressTitle }: { title: string; right
   return (
     <View className="flex-row items-center justify-between px-6 pb-2 pt-3">
       {onPressTitle ? (
-        <Pressable hitSlop={8} onPress={onPressTitle} className="active:opacity-60">
+        <Pressable hitSlop={8} onPress={onPressTitle}>
           {text}
         </Pressable>
       ) : (

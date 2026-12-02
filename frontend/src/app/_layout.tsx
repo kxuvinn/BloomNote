@@ -9,6 +9,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 // A-01 스플래시는 app.json의 expo-splash-screen 설정(빨간 배경 + 꽃다발)으로 대신한다
 SplashScreen.preventAutoHideAsync();
@@ -24,7 +25,8 @@ export default function RootLayout() {
   if (!loaded && !error) return null;
 
   return (
-    <>
+    // 키보드 높이를 매 프레임 받아서 입력칸이 키보드와 같이 움직이게 (react-native-keyboard-controller)
+    <KeyboardProvider>
       <StatusBar style="dark" />
       <Stack
         screenOptions={{
@@ -36,6 +38,6 @@ export default function RootLayout() {
         {/* 탭(홈 등)은 맨 아래 화면: 쓸어도 아무 데도 안 간다 */}
         <Stack.Screen name="(tabs)" options={{ gestureEnabled: false }} />
       </Stack>
-    </>
+    </KeyboardProvider>
   );
 }

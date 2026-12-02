@@ -3,15 +3,15 @@ import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Keyboard,
-  KeyboardAvoidingView,
   LayoutAnimation,
-  Platform,
   Pressable,
   ScrollView,
   TextInput,
   View,
   type ScrollViewInstance,
 } from 'react-native';
+// RN 기본 KeyboardAvoidingView는 키보드가 다 올라온 뒤에 입력칸이 따라와서 어색함 → 매 프레임 같이 움직이는 버전
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 import { ApiError, chat, getFlower, getFlowers, getRecord } from '@/api';
 import { BouquetArt, FlowerArt } from '@/components/flower-art';
@@ -234,7 +234,7 @@ export function ChatView({ recordId, flowerId, bouquet, showBack, question, sess
       ) : (
         <NavBar title="AI에게 물어보기" hideBack={!showBack} />
       )}
-      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         {landing ? (
           // 빈 곳을 누르면 키보드를 내린다
           <Pressable onPress={Keyboard.dismiss} accessible={false} className="flex-1 items-center justify-center gap-6 px-6">
