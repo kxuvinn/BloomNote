@@ -16,8 +16,6 @@ import { Text } from '@/components/ui/text';
 import { useApi } from '@/hooks/use-api';
 import { blankPhoto } from '@/lib/blank-photo';
 
-/** 이 일치도 이상인 후보는 꽃다발에 들어 있다고 보고 자동 선택 (꽃다발은 여러 꽃이 섞여 있어서 1등만 고르지 않음) */
-const AUTO_PICK = 0.3;
 /** 사진 칸 비율(가로/세로) 범위: 이보다 긴 사진은 칸 안에 통째로 보이게(잘리지 않게) 줄인다 */
 const MIN_RATIO = 3 / 4;
 const MAX_RATIO = 16 / 9;
@@ -36,6 +34,7 @@ export default function NewBouquet() {
   const [photo, setPhoto] = useState<LocalPhoto | null>(null);
   const [ratio, setRatio] = useState(4 / 3); // 고른 사진의 가로/세로
   const [selected, setSelected] = useState<string[]>([]);
+  const [suggested, setSuggested] = useState<string[]>([]); // AI 후보 중 자동 선택하지 않은 꽃 ("AI 추천" 표시만)
   const [ai, setAi] = useState<Ai>({ state: 'idle' });
   const [issuing, setIssuing] = useState(false);
   const photoSeq = useRef(0); // 인식 중에 사진을 또 바꾸면 예전 결과는 버린다
@@ -49,13 +48,16 @@ export default function NewBouquet() {
   const recognize = async (next: LocalPhoto) => {
     const seq = ++photoSeq.current;
     setAi({ state: 'loading' });
+    setSuggested([]);
     try {
       const res = await predictFlower(next);
       if (seq !== photoSeq.current) return;
-      const ids = res.candidates
-        .filter((c) => c.flower_id === res.predicted_flower_id || c.confidence >= AUTO_PICK)
-        .map((c) => c.flower_id);
+      // 지금 모델은 꽃 하나만 고르는 단일 분류(확률 합 1)라 2·3등 확률이 높아도 "들어 있다"는 뜻이 아니다.
+      // 그래서 1등(predicted_flower_id)만 자동 선택하고 나머지 후보는 "AI 추천" 표시만 한다.
+      // TODO: 백엔드에 predicted_flower_ids(들어 있다고 판단한 꽃 전부)가 생기면 그 목록을 그대로 선택
+      const ids = res.predicted_flower_id ? [res.predicted_flower_id] : [];
       setSelected(ids);
+      setSuggested(res.candidates.map((c) => c.flower_id).filter((id) => !ids.includes(id)));
       setAi({ state: 'done', count: ids.length });
     } catch (e) {
       if (seq !== photoSeq.current) return;
@@ -160,6 +162,10 @@ export default function NewBouquet() {
                       <View className="absolute right-2 top-2 size-5 items-center justify-center rounded-full bg-primary">
                         <Icon name="check" size={12} color="#FFFFFF" />
                       </View>
+                    ) : suggested.includes(f.flower_id) ? (
+                      <View className="absolute left-1.5 top-1.5 rounded-full bg-sage-soft px-1.5 py-0.5">
+                        <Text className="text-tab font-medium text-sage">AI 추천</Text>
+                      </View>
                     ) : null}
                   </Pressable>
                 );
@@ -198,7 +204,7 @@ function AiNote({ ai }: { ai: Ai }) {
     ai.state === 'fail'
       ? 'AI가 사진을 분석하지 못했어요'
       : found
-        ? 'AI가 찾은 꽃을 골라 뒀어요'
+        ? 'AI가 찾은 꽃을 골라 뒀어요. 빠진 꽃은 직접 눌러 추가해 주세요'
         : 'AI가 꽃을 찾지 못했어요';
   return (
     <View className={`rounded-card px-4 py-3 ${found ? 'bg-sage-soft' : 'bg-surface-alt'}`}>
