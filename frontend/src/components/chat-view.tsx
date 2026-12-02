@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Keyboard,
   KeyboardAvoidingView,
   LayoutAnimation,
   Platform,
@@ -52,8 +53,8 @@ type Props = {
   /** 질문 내역에서 다시 연 대화: 그 대화 id와 지난 질문 · 답변 (이어서 물어보면 같은 대화에 쌓인다) */
   session?: { id: string; turns: AiTurn[] };
   /**
-   * 아래 탭 "AI 물어보기"로 쓸 때: 탭 제목 줄(오른쪽 ＋ 새 대화 · 말풍선 질문 내역),
-   * 대화가 비어 있으면 가운데에 그림 · 안내 · 입력칸. 보내면 그 자리에서 대화가 시작된다 (다른 화면으로 안 넘어감)
+   * 아래 탭 "AI 물어보기"로 쓸 때: 탭 제목 줄(제목 누르면 첫 화면, 오른쪽 ＋ 새 대화 · 말풍선 질문 내역),
+   * 대화가 비어 있으면 가운데에 그림 · 안내, 입력칸은 아래(탭 바로 위). 보내면 그 자리에서 대화가 시작된다 (다른 화면으로 안 넘어감)
    */
   tab?: boolean;
 };
@@ -137,7 +138,7 @@ export function ChatView({ recordId, flowerId, bouquet, showBack, question, sess
     const message = text.trim();
     if (!message || sending) return;
     setInput('');
-    // 탭 첫 화면에서 처음 보낼 때: 가운데 안내가 사라지고 입력칸이 아래로 내려가는 걸 부드럽게
+    // 탭 첫 화면에서 처음 보낼 때: 가운데 안내가 사라지고 대화로 바뀌는 걸 부드럽게
     if (tab && !messages.length) LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setSending(true);
     setMessages((prev) => [...prev, { id: nextId.current++, from: 'user', text: message }]);
@@ -194,8 +195,10 @@ export function ChatView({ recordId, flowerId, bouquet, showBack, question, sess
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [question, context]);
 
-  // 새 대화 (탭에서 ＋): 화면을 처음 상태로, 다음 질문부터 새 대화로 저장
+  // 새 대화 (탭에서 ＋ 또는 제목): 화면을 처음 상태로, 다음 질문부터 새 대화로 저장
   const restart = () => {
+    Keyboard.dismiss();
+    if (!messages.length && !input) return; // 이미 첫 화면
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setMessages([]);
     setInput('');
@@ -206,7 +209,7 @@ export function ChatView({ recordId, flowerId, bouquet, showBack, question, sess
     <InputBar value={input} onChange={setInput} onSend={() => send(input)} disabled={!input.trim() || sending} />
   );
 
-  // 탭 첫 화면: 대화가 비어 있으면 가운데에 그림 · 안내 · 입력칸
+  // 탭 첫 화면: 대화가 비어 있으면 가운데에 그림 · 안내 (입력칸은 대화 중과 같이 아래)
   const landing = tab && messages.length === 0 && !sending;
 
   return (
@@ -214,6 +217,7 @@ export function ChatView({ recordId, flowerId, bouquet, showBack, question, sess
       {tab ? (
         <PageTitle
           title="AI 물어보기"
+          onPressTitle={restart}
           right={
             <View className="flex-row items-center gap-4">
               {messages.length ? (
@@ -232,14 +236,14 @@ export function ChatView({ recordId, flowerId, bouquet, showBack, question, sess
       )}
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {landing ? (
-          <View className="flex-1 items-center justify-center gap-6 px-6 pb-16">
+          // 빈 곳을 누르면 키보드를 내린다
+          <Pressable onPress={Keyboard.dismiss} accessible={false} className="flex-1 items-center justify-center gap-6 px-6">
             <BouquetArt width={110} />
             <View className="items-center gap-1.5">
               <Text className="text-title font-bold text-ink">꽃이 궁금할 때 물어보세요</Text>
               <Text className="text-body text-muted">꽃말, 관리법, 선물 고르기까지 답해 드려요</Text>
             </View>
-            <View className="self-stretch">{inputBar}</View>
-          </View>
+          </Pressable>
         ) : (
           <>
             {context ? (
@@ -266,8 +270,10 @@ export function ChatView({ recordId, flowerId, bouquet, showBack, question, sess
               ref={scroll}
               className="flex-1"
               contentContainerClassName="gap-3.5 px-6 py-2"
+              // 대화 영역을 누르면(기본 동작 keyboardShouldPersistTaps="never") 또는 끌면 키보드를 내린다
+              keyboardDismissMode="on-drag"
               onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}>
-                  {messages.map((m) =>
+              {messages.map((m) =>
                 m.from === 'user' ? (
                   <View key={m.id} className="items-end pl-[60px]">
                     <View className="rounded-[18px] rounded-tr bg-primary px-3.5 py-3">
@@ -280,11 +286,10 @@ export function ChatView({ recordId, flowerId, bouquet, showBack, question, sess
               )}
               {sending ? <ActivityIndicator color="#D9475C" size="small" className="self-start pl-6" /> : null}
             </ScrollView>
-
-            {/* 입력줄 */}
-            <View className="border-t border-line bg-surface px-4 py-3">{inputBar}</View>
           </>
         )}
+        {/* 입력줄: 첫 화면 · 대화 중 모두 아래 (탭 화면이면 하단 탭 바로 위) */}
+        <View className="border-t border-line bg-surface px-4 py-3">{inputBar}</View>
       </KeyboardAvoidingView>
     </>
   );
