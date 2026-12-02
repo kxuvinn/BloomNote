@@ -66,7 +66,7 @@ class MultiLabelSet(Dataset):
     """한 송이 사진 + (train이면 매번 새로, val/test면 고정된) 합성 꽃다발."""
 
     def __init__(self, folder: Path, classes: list[str], tf, img: int, mosaic_ratio: float, n_mosaic: int,
-                 train: bool, seed: int, limit: int = 0):
+                 train: bool, seed: int, limit: int = 0, extra: list | None = None, extra_repeat: int = 1):
         base = datasets.ImageFolder(folder)
         assert base.classes == classes, "클래스 폴더가 다름"
         self.samples = base.samples
@@ -83,6 +83,9 @@ class MultiLabelSet(Dataset):
         self.rng = random.Random(seed)
         # val / test: 합성 꽃다발 목록을 미리 고정
         self.fixed = [] if train else [self._draw(random.Random(seed + i)) for i in range(n_mosaic)]
+        # 학습 전용: 실제 꽃다발 사진 [(경로, [꽃 번호, ...])]. 장수가 적어 extra_repeat번 반복해서 섞는다
+        self.extra = list(extra or []) if train else []
+        self.n_extra = len(self.extra) * extra_repeat
 
     def _draw(self, rng: random.Random):
         n_flowers = rng.choice([2, 2, 3, 4])
@@ -91,7 +94,9 @@ class MultiLabelSet(Dataset):
         return paths, ys, rng.randrange(1 << 30)
 
     def __len__(self):
-        return len(self.samples) + len(self.fixed) if not self.train else int(len(self.samples) / (1 - self.ratio))
+        if not self.train:
+            return len(self.samples) + len(self.fixed)
+        return int(len(self.samples) / (1 - self.ratio)) + self.n_extra
 
     def target(self, ys):
         t = torch.zeros(self.k)
@@ -103,6 +108,10 @@ class MultiLabelSet(Dataset):
             if i < len(self.samples):  # 앞부분은 한 송이 사진, 나머지(mosaic_ratio 만큼)는 합성 꽃다발
                 p, y = self.samples[i]
                 return self.tf(load_rgb(p)), self.target([y])
+            j = i - len(self.samples)
+            if j < self.n_extra:  # 실제 꽃다발 사진
+                p, ys = self.extra[j % len(self.extra)]
+                return self.tf(load_rgb(p)), self.target(ys)
             rng = random.Random(int(torch.randint(1 << 30, (1,))))  # DataLoader 작업자마다 다른 난수
             paths, ys, s = self._draw(rng)
             return self.tf(make_mosaic(paths, self.img, random.Random(s), True)), self.target(ys)
@@ -111,6 +120,20 @@ class MultiLabelSet(Dataset):
             return self.tf(load_rgb(p)), self.target([y])
         paths, ys, s = self.fixed[i - len(self.samples)]
         return self.tf(make_mosaic(paths, self.img, random.Random(s), False)), self.target(ys)
+
+
+def load_extra(csv_path, classes) -> list:
+    """학습용 실제 꽃다발 사진 목록 (file,labels). 10종에 없는 꽃만 있는 사진은 뺀다."""
+    csv_path = Path(csv_path)
+    if not csv_path.exists():
+        return []
+    out = []
+    for r in csv.DictReader(open(csv_path, encoding="utf-8")):
+        ys = [classes.index(x.strip()) for x in r["labels"].split(";") if x.strip() in classes]
+        if ys:
+            out.append((csv_path.parent / r["file"], ys))
+    print(f"[extra] 실제 꽃다발 학습 사진 {len(out)}장 ({csv_path})")
+    return out
 
 
 def build_tf(img: int):
@@ -274,6 +297,8 @@ def main():
     ap.add_argument("--limit", type=int, default=0, help="클래스당 최대 장수 (빠른 점검용)")
     ap.add_argument("--no-pretrained", action="store_true")
     ap.add_argument("--field-csv", help="실제 꽃다발 사진 목록 (file,labels)")
+    ap.add_argument("--extra-csv", help="학습에 더할 실제 꽃다발 사진 (file,labels). 없으면 <data>/extra_bouquets/labels.csv")
+    ap.add_argument("--extra-repeat", type=int, default=4, help="한 에폭에 실제 꽃다발 사진을 몇 번 반복할지")
     args = ap.parse_args()
 
     torch.manual_seed(args.seed)
@@ -287,7 +312,9 @@ def main():
     train_tf, eval_tf = build_tf(args.img)
     n_val = max(20, args.n_mosaic * args.limit // 140) if args.limit else args.n_mosaic
     ds = {
-        "train": MultiLabelSet(data / "train", classes, train_tf, args.img, args.mosaic_ratio, 0, True, args.seed, args.limit),
+        "train": MultiLabelSet(data / "train", classes, train_tf, args.img, args.mosaic_ratio, 0, True, args.seed, args.limit,
+                               extra=load_extra(args.extra_csv or data / "extra_bouquets" / "labels.csv", classes),
+                               extra_repeat=args.extra_repeat),
         "val": MultiLabelSet(data / "val", classes, eval_tf, args.img, 0, n_val, False, args.seed + 1000, args.limit),
         "test": MultiLabelSet(data / "test", classes, eval_tf, args.img, 0, n_val, False, args.seed + 2000, args.limit),
     }
