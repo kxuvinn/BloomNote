@@ -12,8 +12,12 @@ SEARCH_API_VERSION = "2024-07-01"
 class RagUnavailable(RuntimeError):
     """AI 호출 실패. 백엔드는 503 AI_UNAVAILABLE로 바꿔 응답합니다."""
 
-    def __init__(self, code: str, message: str):
+    def __init__(self, code: str, message: str, *, usage: dict | None = None,
+                 raw_answer: str | None = None):
         self.code = code
+        self.usage = usage or {}
+        self.raw_answer = raw_answer
+        self.chunk_ids: list[str] = []
         super().__init__(message)
 
 
@@ -81,9 +85,11 @@ def chat(messages: list[dict], settings: Settings, *, deployment: str | None = N
         choice = data["choices"][0]
         content = (choice["message"].get("content") or "").strip()
     except (KeyError, IndexError, TypeError):
-        raise RagUnavailable("BAD_RESPONSE", "GPT 응답 형식이 예상과 달라요.") from None
+        raise RagUnavailable("BAD_RESPONSE", "GPT 응답 형식이 예상과 달라요.",
+                             usage=data.get("usage")) from None
     if not content:
-        raise RagUnavailable("EMPTY", "GPT가 빈 답변을 돌려줬어요.")
+        raise RagUnavailable("EMPTY", "GPT가 빈 답변을 돌려줬어요.",
+                             usage=data.get("usage"), raw_answer=content)
     return content, data.get("usage", {})
 
 

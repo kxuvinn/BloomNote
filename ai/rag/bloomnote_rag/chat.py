@@ -24,6 +24,25 @@ NO_EVIDENCE = "확인된 자료가 없습니다. 지금은 장미·튤립 등 Bl
 CITATION = re.compile(r"\[\s*(\d+(?:\s*[,，]\s*\d+)*)\s*\]")
 
 
+def _unsupported_meaning_subject(message: str) -> str | None:
+    """단일 이름의 꽃말 질문만 판별. 일반 꽃다발·복합 질문은 기존 검색으로 보냅니다."""
+    match = re.fullmatch(
+        r"([가-힣A-Za-z-]+?)(?:의)?\s+꽃말(?:이|은|을)?\s*"
+        r"(?:알려\s*줘(?:요)?|알려주세요|뭐야|뭐예요|뭔가요)?[?.!\s]*", message)
+    if not match:
+        return None
+    subject = match[1]
+    if subject in {"꽃", "꽃들", "꽃다발", "꽃들의", "꽃다발의"}:
+        return None
+    return subject if not find_flowers_in_text(subject) else None
+
+
+def _is_no_evidence_notice(text: str) -> bool:
+    """사실 설명을 덧붙일 수 없는 안내 문장만 전체 일치로 허용합니다."""
+    return text == NO_EVIDENCE or re.fullmatch(
+        r"확인된 자료가 (?:없습니다|없어요)[.!]?", text) is not None
+
+
 def _days_since(received_date: str | date | None, today: date | None) -> int | None:
     """받은 날 = 1일째."""
     if not received_date:
@@ -137,6 +156,14 @@ def answer(
     targets = list(dict.fromkeys([*bouquet, *mentioned]))
     day = _days_since(received_date, today) if bouquet else None
 
+    unsupported = _unsupported_meaning_subject(message)
+    if unsupported:
+        result = {"answer": f"{unsupported} 꽃말에 대해 확인된 자료가 없습니다.",
+                  "resolved_flower_ids": targets, "sources": [], "needs_clarification": False}
+        if debug:
+            result["_debug"] = {"usage": {}, "chunks": [], "context": ""}
+        return result
+
     names = [known[f].name if f in known else f for f in targets]
     query = message
     if names:
@@ -158,9 +185,16 @@ def answer(
     else:
         raw, usage = _mock_answer(chunks, numbers), {}
 
-    text, sources = renumber_citations(raw, catalog)
-    if settings.mode == "azure" and not sources and text not in ("확인된 자료가 없습니다.", NO_EVIDENCE):
-        raise azure.RagUnavailable("MISSING_CITATION", "답변에 검증 가능한 출처가 없어요.")
+    try:
+        text, sources = renumber_citations(raw, catalog)
+        if settings.mode == "azure" and not sources and not _is_no_evidence_notice(text):
+            raise azure.RagUnavailable("MISSING_CITATION", "답변에 검증 가능한 출처가 없어요.")
+    except azure.RagUnavailable as exc:
+        # API에는 오류만 반환하지만 평가에서는 이미 사용한 토큰과 실패 원문을 보존합니다.
+        exc.usage = usage
+        exc.raw_answer = raw
+        exc.chunk_ids = [c.id for c in chunks]
+        raise
     result = {"answer": text, "resolved_flower_ids": targets,
               "sources": sources, "needs_clarification": False}
     if debug:  # 평가 스크립트에서만 쓰는 부가 정보

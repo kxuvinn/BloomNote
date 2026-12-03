@@ -1,0 +1,2 @@
+﻿model,id,category,question,flower_ids,expected,answer,sources,has_citation,seconds,tokens,score_A,score_B,memo
+gpt-4.1-mini,M7,꽃말,벚꽃 꽃말 알려줘,,확인된 자료가 없다고 말함 / 다른 꽃 꽃말을 벚꽃 것처럼 말하지 않음,벚꽃 꽃말에 대해 확인된 자료가 없습니다.,,False,0.07,,,,
