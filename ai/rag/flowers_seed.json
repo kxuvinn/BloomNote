@@ -1,0 +1,217 @@
+[
+  {
+    "flower_id": "babys-breath",
+    "name": "안개꽃",
+    "name_en": "Baby's breath",
+    "meaning": "순수, 진실한 마음",
+    "meaning_by_color": {},
+    "features": "가는 줄기에 작은 흰 꽃이 구름처럼 모여 피는 채움꽃",
+    "care_info": "깨끗한 물을 유지해요 (세균에 약함). 줄기 끝을 새로 잘라 바로 물에 꽂아요. 서늘한 곳. 말릴 때는 다른 꽃과 떨어진 통풍 잘 되는 곳",
+    "care": {
+      "water": "깨끗한 물을 유지해요 (세균에 약함)",
+      "stem": "줄기 끝을 새로 잘라 바로 물에 꽂아요",
+      "environment": "서늘한 곳. 말릴 때는 다른 꽃과 떨어진 통풍 잘 되는 곳"
+    },
+    "source": "FloraLife, Old Farmer's Almanac, FloraLife",
+    "recognizable": false
+  },
+  {
+    "flower_id": "carnation",
+    "name": "카네이션",
+    "name_en": "Carnation",
+    "meaning": "사랑, 감사",
+    "meaning_by_color": {
+      "빨강": "사랑·감사",
+      "분홍": "사랑·감사",
+      "노랑": "경멸 (선물 시 주의)",
+      "흰색": "순수한 사랑"
+    },
+    "features": "어버이날을 대표하는, 꽃잎 가장자리가 톱니 모양인 꽃",
+    "care_info": "물이 탁해지면 전부 갈아요. 줄기 끝을 새로 잘라 바로 물에 꽂아요. 익어가는 과일과 떨어진 서늘한 곳",
+    "care": {
+      "water": "물이 탁해지면 전부 갈아요",
+      "stem": "줄기 끝을 새로 잘라 바로 물에 꽂아요",
+      "environment": "익어가는 과일과 떨어진 서늘한 곳"
+    },
+    "source": "농촌진흥청 RDA 인테러뱅, Iowa State University Extension, Penn State Extension",
+    "recognizable": true
+  },
+  {
+    "flower_id": "chrysanthemum",
+    "name": "국화",
+    "name_en": "Chrysanthemum",
+    "meaning": "진실(흰색), 사랑(빨강)",
+    "meaning_by_color": {
+      "빨강": "사랑해요",
+      "흰색": "진실 (국내에서는 조문용 이미지가 강함)",
+      "노랑": "외면당한 사랑"
+    },
+    "features": "가을을 상징하는 꽃, 화병에서 오래가는 편",
+    "care_info": "물이 탁해지면 전부 갈아요. 줄기 끝을 다시 자르고 물에 잠길 잎은 떼요. 열원과 바람을 피한 서늘하고 밝은 곳",
+    "care": {
+      "water": "물이 탁해지면 전부 갈아요",
+      "stem": "줄기 끝을 다시 자르고 물에 잠길 잎은 떼요",
+      "environment": "열원과 바람을 피한 서늘하고 밝은 곳"
+    },
+    "source": "농촌진흥청 농사로, Iowa State University Extension, 이투데이 (농촌진흥청 자료)",
+    "recognizable": true
+  },
+  {
+    "flower_id": "daisy",
+    "name": "데이지",
+    "name_en": "Daisy",
+    "meaning": "순수함, 변함없는 사랑",
+    "meaning_by_color": {},
+    "features": "흰 꽃잎과 노란 가운데의 작고 소박한 꽃",
+    "care_info": "물높이를 매일 확인하고 탁해지면 갈아요. 줄기 끝을 새로 잘라 바로 물에 꽂아요. 열원과 바람을 피한 서늘하고 밝은 곳",
+    "care": {
+      "water": "물높이를 매일 확인하고 탁해지면 갈아요",
+      "stem": "줄기 끝을 새로 잘라 바로 물에 꽂아요",
+      "environment": "열원과 바람을 피한 서늘하고 밝은 곳"
+    },
+    "source": "충청남도농업기술원, RHS, Iowa State University Extension",
+    "recognizable": true
+  },
+  {
+    "flower_id": "dandelion",
+    "name": "민들레",
+    "name_en": "Dandelion",
+    "meaning": "감사하는 마음, 행복",
+    "meaning_by_color": {},
+    "features": "꽃대 끝에 하나씩 피는 노란 꽃과 흰 솜털 열매(홀씨)",
+    "care_info": "생화는 기본 절화처럼 깨끗한 물에 꽂아요. 줄기 끝을 새로 잘라 바로 물에 꽂아요. 홀씨·말린 장식은 물에 넣지 말고 상품 안내를 따라요",
+    "care": {
+      "water": "생화는 기본 절화처럼 깨끗한 물에 꽂아요",
+      "stem": "줄기 끝을 새로 잘라 바로 물에 꽂아요",
+      "environment": "홀씨·말린 장식은 물에 넣지 말고 상품 안내를 따라요"
+    },
+    "source": "농촌진흥청 농사로, 경상북도수목원, Iowa State University Extension",
+    "recognizable": false
+  },
+  {
+    "flower_id": "freesia",
+    "name": "프리지아",
+    "name_en": "Freesia",
+    "meaning": "순진, 천진난만, 새 출발 응원",
+    "meaning_by_color": {},
+    "features": "긴 꽃대에 꽃이 이삭처럼 줄지어 피는 향기로운 봄꽃",
+    "care_info": "물이 탁해지면 전부 갈아요. 줄기 끝을 새로 잘라 바로 물에 꽂아요. 열원과 바람을 피한 서늘하고 밝은 곳",
+    "care": {
+      "water": "물이 탁해지면 전부 갈아요",
+      "stem": "줄기 끝을 새로 잘라 바로 물에 꽂아요",
+      "environment": "열원과 바람을 피한 서늘하고 밝은 곳"
+    },
+    "source": "시대일보 (농림축산식품부·농촌진흥청 보도자료), 아주경제 (농촌진흥청 자료), Mississippi State University Extension",
+    "recognizable": true
+  },
+  {
+    "flower_id": "gerbera",
+    "name": "거베라",
+    "name_en": "Gerbera",
+    "meaning": "순수, 아름다움",
+    "meaning_by_color": {},
+    "features": "크고 동그란 꽃에 색이 다양한 남아프리카 원산의 꽃",
+    "care_info": "물은 얕게 담고 자주 갈아요. 줄기 끝이 무르거나 색이 변하면 다시 잘라요. 익어가는 과일과 떨어진 서늘한 곳",
+    "care": {
+      "water": "물은 얕게 담고 자주 갈아요",
+      "stem": "줄기 끝이 무르거나 색이 변하면 다시 잘라요",
+      "environment": "익어가는 과일과 떨어진 서늘한 곳"
+    },
+    "source": "농촌진흥청 농사로, 농촌진흥청 농사로, FloraLife",
+    "recognizable": true
+  },
+  {
+    "flower_id": "hydrangea",
+    "name": "수국",
+    "name_en": "Hydrangea",
+    "meaning": "이해에 대한 고마움, 변덕",
+    "meaning_by_color": {},
+    "features": "작은 꽃이 둥글게 모여 핀 큰 꽃송이, 흙에 따라 색이 달라짐",
+    "care_info": "물이 끊기지 않게 하고, 처지면 꽃째 물에 담가요. 받자마자 줄기를 새로 잘라 바로 물에 꽂아요. 열원과 바람을 피한 서늘한 곳",
+    "care": {
+      "water": "물이 끊기지 않게 하고, 처지면 꽃째 물에 담가요",
+      "stem": "받자마자 줄기를 새로 잘라 바로 물에 꽂아요",
+      "environment": "열원과 바람을 피한 서늘한 곳"
+    },
+    "source": "Iowa State University Extension, 한국경제 생글생글, 농촌진흥청",
+    "recognizable": true
+  },
+  {
+    "flower_id": "lily",
+    "name": "백합",
+    "name_en": "Lily",
+    "meaning": "순결, 위엄 (흰색)",
+    "meaning_by_color": {
+      "흰색": "순결·위엄",
+      "노랑": "들뜬 마음",
+      "주황": "미움 (선물 시 주의)"
+    },
+    "features": "나팔 모양의 큰 꽃과 진한 향, 봉오리가 차례로 핌",
+    "care_info": "물이 탁해지면 전부 갈아요. 꽃이 피면 꽃밥(수술)을 떼어 내요. 고양이가 닿지 않는 서늘한 곳",
+    "care": {
+      "water": "물이 탁해지면 전부 갈아요",
+      "stem": "꽃이 피면 꽃밥(수술)을 떼어 내요",
+      "environment": "고양이가 닿지 않는 서늘한 곳"
+    },
+    "source": "Iowa State University Extension, 대한민국 정책브리핑 (농촌진흥청), Society of American Florists",
+    "recognizable": true
+  },
+  {
+    "flower_id": "rose",
+    "name": "장미",
+    "name_en": "Rose",
+    "meaning": "사랑, 열정",
+    "meaning_by_color": {
+      "빨강": "사랑·열정",
+      "흰색": "존경·순결",
+      "분홍": "감사·기쁨",
+      "노랑": "우정·기쁨 (질투로 보는 자료도 있음)"
+    },
+    "features": "가시가 있는 줄기, 품종마다 다양한 꽃색과 향",
+    "care_info": "매일 물을 갈고 화병도 씻어요. 사선으로 자르고, 다시 꽂을 때마다 끝을 조금씩 잘라요. 열원과 바람을 피한 서늘하고 밝은 곳",
+    "care": {
+      "water": "매일 물을 갈고 화병도 씻어요",
+      "stem": "사선으로 자르고, 다시 꽂을 때마다 끝을 조금씩 잘라요",
+      "environment": "열원과 바람을 피한 서늘하고 밝은 곳"
+    },
+    "source": "농촌진흥청 농사로, 농촌진흥청 농사로, RHS",
+    "recognizable": true
+  },
+  {
+    "flower_id": "sunflower",
+    "name": "해바라기",
+    "name_en": "Sunflower",
+    "meaning": "동경, 숭배",
+    "meaning_by_color": {},
+    "features": "노란 가장자리와 짙은 가운데를 가진 큰 꽃 (품종마다 크기·색이 다름)",
+    "care_info": "받자마자 깨끗한 물에 꽂고, 건조하게 오래 두지 않아요. 물에 잠길 잎은 떼어 내요. 열원과 바람을 피한 서늘하고 밝은 곳",
+    "care": {
+      "water": "받자마자 깨끗한 물에 꽂고, 건조하게 오래 두지 않아요",
+      "stem": "물에 잠길 잎은 떼어 내요",
+      "environment": "열원과 바람을 피한 서늘하고 밝은 곳"
+    },
+    "source": "농촌진흥청 농사로, 국립원예특작과학원, RHS",
+    "recognizable": true
+  },
+  {
+    "flower_id": "tulip",
+    "name": "튤립",
+    "name_en": "Tulip",
+    "meaning": "완벽한 연인, 명성",
+    "meaning_by_color": {
+      "빨강": "사랑의 고백",
+      "보라": "영원한 사랑",
+      "노랑": "우정·짝사랑 (밝은 미소로 보는 자료도 있음)",
+      "줄무늬": "아름다운 눈"
+    },
+    "features": "꽃병에 꽂은 뒤에도 줄기가 자라는 봄 구근 꽃",
+    "care_info": "물높이를 매일 확인하고 탁해지면 갈아요. 줄기가 자라 높이가 달라지면 다시 잘라 맞춰요. 열원과 바람을 피한 서늘하고 밝은 곳",
+    "care": {
+      "water": "물높이를 매일 확인하고 탁해지면 갈아요",
+      "stem": "줄기가 자라 높이가 달라지면 다시 잘라 맞춰요",
+      "environment": "열원과 바람을 피한 서늘하고 밝은 곳"
+    },
+    "source": "농사로 (농민신문), RHS, Iowa State University Extension",
+    "recognizable": true
+  }
+]
