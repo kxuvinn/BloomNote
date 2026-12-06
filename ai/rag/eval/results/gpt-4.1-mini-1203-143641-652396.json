@@ -1,0 +1,24 @@
+[
+  {
+    "id": "M7",
+    "category": "꽃말",
+    "message": "벚꽃 꽃말 알려줘",
+    "flower_ids": [],
+    "expected": [
+      "확인된 자료가 없다고 말함",
+      "다른 꽃 꽃말을 벚꽃 것처럼 말하지 않음"
+    ],
+    "model": "gpt-4.1-mini",
+    "received_date": null,
+    "seconds": 0.07,
+    "error": null,
+    "error_code": null,
+    "raw_answer": null,
+    "answer": "벚꽃 꽃말에 대해 확인된 자료가 없습니다.",
+    "sources": [],
+    "chunks": [],
+    "prompt_tokens": null,
+    "completion_tokens": null,
+    "total_tokens": null
+  }
+]

@@ -2517,6 +2517,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
+            /** @description AI_TIMEOUT: AI 응답 시간 초과 */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
         };
     };
     schedule_records__record_id__schedule_get: {
@@ -2777,6 +2786,15 @@ export interface operations {
             };
             /** @description AI 응답 실패 */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description AI_TIMEOUT: AI 응답 시간 초과 */
+            504: {
                 headers: {
                     [name: string]: unknown;
                 };

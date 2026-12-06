@@ -8,6 +8,7 @@ import type {
   Bouquet,
   Card,
   ChatAnswer,
+  ChatInput,
   Flower,
   FlowerPrediction,
   FlowerRecord,
@@ -56,8 +57,8 @@ export const addRecordImage = (recordId: string, photo: LocalPhoto) => {
 };
 
 // ── AI ──
-export const chat = (body: { message: string; record_id?: string; flower_ids?: string[] }) =>
-  api<ChatAnswer>('/chat', { method: 'POST', body });
+export const chat = (body: ChatInput) =>
+  api<ChatAnswer>('/chat', { method: 'POST', body, timeoutMs: 35_000 });
 /**
  * 사진으로 꽃 인식 (서버 안의 ResNet50 모델). 사진은 서버에 저장되지 않는다.
  * - 후보에는 DB에 있는 꽃만 나온다. predicted_flower_ids: 사진에 있다고 판단한 꽃 전부(없으면 [])

@@ -2317,6 +2317,16 @@
               }
             }
           },
+          "504": {
+            "description": "AI_TIMEOUT: AI 응답 시간 초과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -2674,6 +2684,16 @@
           },
           "503": {
             "description": "AI 응답 실패",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "AI_TIMEOUT: AI 응답 시간 초과",
             "content": {
               "application/json": {
                 "schema": {

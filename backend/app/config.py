@@ -1,4 +1,5 @@
 import os
+import math
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -28,5 +29,8 @@ VISION_MODEL_PATH = _env("VISION_MODEL_PATH",
 CORS_ORIGINS = [o.strip() for o in _env("CORS_ORIGINS", "*").split(",")]
 
 AI_TIMEOUT_SECONDS = 20
+CHAT_TIMEOUT_SECONDS = float(_env("CHAT_TIMEOUT_SECONDS", "30"))
+if not math.isfinite(CHAT_TIMEOUT_SECONDS) or CHAT_TIMEOUT_SECONDS <= 0:
+    raise ValueError("CHAT_TIMEOUT_SECONDS must be finite and positive")
 CONFIDENCE_THRESHOLD = 0.6
 MAX_IMAGE_BYTES = 10 * 1024 * 1024

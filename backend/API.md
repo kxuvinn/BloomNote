@@ -155,7 +155,9 @@ const result = await api("/vision/predict/upload", userId, { method: "POST", bod
 - 모델은 10종을 구분하지만 후보에는 DB에 있는 5종만 나옵니다. 모델의 1등이 5종이 아니면 `predicted_flower_id`는 `null`입니다.
 - `predicted_flower_id`는 신뢰도 0.6 미만이면 `null`입니다 → 직접 선택하게 해주세요.
 - `occasion`: `생일`, `졸업`, `기념일`, `위로`, `감사`. 다른 값은 기본 추천이 나옵니다. `relationship`은 아직 결과에 반영되지 않습니다.
-- AI 응답은 최대 20초 걸릴 수 있고, 실패하면 503입니다. 로딩과 재시도 화면이 필요합니다.
+- 채팅 제한은 RAG 전체 25초, 백엔드 HTTP 전체 30초, 앱 채팅 35초입니다. 다른 API의 기본 제한은 그대로입니다.
+- 채팅 시간 초과는 `504 AI_TIMEOUT`, 다른 AI 실패는 `503 AI_UNAVAILABLE`이며 기존 `{ error_code, message }` 형식을 유지합니다.
+- `record_id`가 있으면 백엔드가 인증·소유권을 확인한 기록의 받은 날짜·제목을 RAG에 전달합니다. 클라이언트가 이 값을 지정하지 않습니다. history는 아직 전달하지 않습니다.
 
 ## 응답 모양
 
@@ -192,7 +194,8 @@ Record에는 꽃다발 사진과 선물 메시지가 없습니다. 아카이브 
 | 409 | `NO_FLOWERS` | 꽃 없이 승인 |
 | 409 | `NOT_APPROVED` | 승인 전 QR 발급 |
 | 413 | `FILE_TOO_LARGE` | 10MB 초과 |
-| 503 | `AI_UNAVAILABLE` | AI 응답 실패·시간 초과 |
+| 503 | `AI_UNAVAILABLE` | AI 응답 실패 |
+| 504 | `AI_TIMEOUT` | 채팅 AI 응답 시간 초과 |
 
 ## 정해야 할 것
 
