@@ -3,6 +3,7 @@
 // 여기서는 화면 코드가 쓰는 짧은 이름만 붙인다. 백엔드가 바뀌면 `npm run gen:api` 후 타입 오류가 나는 곳을 고친다.
 // schema.d.ts는 손으로 고치지 않는다.
 import type { components } from './schema';
+import type { ChatSource } from '@/lib/chat-sources';
 
 type S = components['schemas'];
 
@@ -29,10 +30,8 @@ export type Card = S['CardOut'];
 /** POST /bouquets/{id}/qr */
 export type QrIssue = S['QrOut'];
 
-/** POST /chat — sources: 지금은 "[1] 기관 · 제목 | URL" 문자열, RAG가 객체 { title, url, publisher? }로 바꿔도 받는다 */
-export type ChatAnswer = Omit<S['ChatOut'], 'sources'> & {
-  sources: (string | { title: string; url?: string; publisher?: string })[];
-};
+/** POST /chat — sources: 지금은 "[1] 기관 · 제목 | URL" 문자열, 이후 { title, publisher, url } 객체. 필드가 빠져도 src/lib/chat-sources.ts가 처리 */
+export type ChatAnswer = Omit<S['ChatOut'], 'sources'> & { sources: ChatSource[] };
 /** POST /vision/predict — predicted_flower_ids: 사진에 있다고 판단한 꽃 전부, predicted_flower_id: 1송이 (없으면 null) */
 export type FlowerPrediction = S['PredictOut'];
 
