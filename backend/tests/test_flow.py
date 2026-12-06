@@ -48,7 +48,7 @@ def seller_bouquet(client):
 
 def test_health_and_flowers(client):
     assert client.get("/health").json() == {"status": "ok", "use_mock": True}
-    assert client.get("/flowers").json()["total"] == 11
+    assert client.get("/flowers").json()["total"] == 12
     assert client.get("/flowers", params={"q": "장미"}).json()["items"][0]["flower_id"] == "rose"
     assert client.get("/flowers", params={"q": "%"}).json()["total"] == 0
     assert client.get("/flowers/rose").json()["meaning_by_color"]["red"]
