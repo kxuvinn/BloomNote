@@ -16,6 +16,7 @@ ai/rag/
 ├─ bloomnote_rag/             # RAG 실행 패키지
 │  ├─ __init__.py             # answer, RagUnavailable 공개
 │  ├─ __main__.py             # 터미널 질문 실행
+│  ├─ api.py                  # 기존 main 요청·문자열 출처 응답 호환 변환
 │  ├─ config.py               # 환경설정·Azure 필수 설정 검사
 │  ├─ documents.py            # Markdown 파싱·청크·꽃 이름 판별
 │  ├─ build_index.py          # 문서 검사·색인 계획·임베딩 및 업로드
@@ -39,7 +40,7 @@ ai/rag/
 │  ├─ test_rag.py            # 문서·카드·검색·답변·출처 테스트
 │  └─ test_safety.py         # 색인·벡터·업로드·인용·설정 검증
 ├─ dev_server.py             # DB 없는 RAG 단독 FastAPI 서버
-├─ backend_chat_example.py   # 백엔드 연결 예시, 자리 표시자 포함
+├─ backend_chat_example.py   # main 호환 입출력 예시, 실제 백엔드 라우터 아님
 ├─ flower_catalog.json       # 기존 5종의 출처·검토·섹션·버전 카탈로그
 ├─ flowers_seed.json         # 새 꽃 카드 데이터 12종
 ├─ requirements.txt
@@ -149,7 +150,45 @@ python -m uvicorn dev_server:app --host 127.0.0.1 --port 8001 --env-file .env
 }
 ```
 
-외부 호출 없는 서버 확인은 `RAG_MODE=mock`으로 실행합니다. 메인 백엔드와는 별개이며, `backend_chat_example.py`도 DB 의존성·기록 조회·대화 저장 함수가 자리 표시자인 연결 예시입니다.
+외부 호출 없는 서버 확인은 `RAG_MODE=mock`으로 실행합니다. 메인 백엔드와는 별개입니다. `backend_chat_example.py`는 현재 main 내부 호출과 동일한 최소 입력·문자열 출처 변환을 보여 주는 함수 예시이며, DB 조회·저장이나 별도 백엔드 라우터를 구현하지 않습니다.
+
+## 기존 main API와의 호환
+
+원칙은 main API를 유지하고 `ai/rag/`에서 맞추는 것입니다. 백엔드·프런트·공유 계약·CI 설정은 직접 수정하지 않습니다. 앞서 작성했던 범위 밖 변경은 이미 본인 diff만 역패치했습니다.
+
+현재 호출 경로는 다음과 같습니다.
+
+```text
+앱 POST /chat {message, record_id?, flower_ids?}
+  → 기존 backend/app/routers/ai.py (기록 소유권·꽃 ID 처리)
+  → 기존 backend/app/services/ai.py
+  → CHAT_API_URL + /api/chat {message, flower_ids}
+  → ai/rag/dev_server.py 호환 엔드포인트
+  → answer() → to_backend_response()
+```
+
+| 항목 | main의 기존 규격과 RAG의 대응 |
+|---|---|
+| 호출 경로 | 백엔드가 사용하는 `/api/chat`을 RAG 서버에 추가했습니다. main의 경로를 바꾸지 않습니다. |
+| 내부 요청 | message·flower_ids만 받습니다. message 공백 제거·1~1000자 제한, flower_ids 기본 빈 배열로 main과 맞췄습니다. |
+| 내부 응답 | answer, resolved_flower_ids, sources, needs_clarification을 반환합니다. 기존 ChatOut의 필드와 동일합니다. |
+| 앱 출처 | 기존 앱이 string[]을 기대하므로 `/api/chat`에서만 `"[1] 제목 | URL"` 형식으로 변환합니다. 인용 순서·URL은 보존하며 근거를 새로 만들지 않습니다. |
+| RAG 직접 검증 | 기존 `/chat`, `answer()`, 평가 결과는 `{title, url}` 객체 출처를 유지합니다. 직접 `/chat`은 날짜·제목·history도 받습니다. |
+| 오류·디버그 | RAG 오류는 기존 백엔드가 처리하는 HTTP 503으로 반환합니다. 호환 응답에는 `_debug`를 포함하지 않습니다. 변환 자체는 DB나 외부 통신을 사용하지 않습니다. |
+| 꽃 DB 형식 | `export_flowers --backend`는 현재 Flower 모델의 8개 필드만 출력합니다. 기본 출력·기존 시드·카탈로그는 보존합니다. DB 반영은 하지 않습니다. |
+
+RAG 서버 기본 주소를 `CHAT_API_URL`로 지정하면 기존 백엔드 코드가 `/api/chat`을 붙입니다. 주소에 `/chat`이나 `/api/chat`을 중복해서 붙이지 않습니다. 백엔드의 `USE_MOCK=true`는 기존 백엔드 템플릿으로 RAG를 호출하지 않습니다. `USE_MOCK=false`여도 RAG 서버의 `RAG_MODE=mock`이면 Azure/GPT 없이 RAG 로컬 검색·템플릿을 사용할 수 있습니다. 실제 설정·서버 실행·배포는 이번 작업에서 변경하지 않았습니다.
+
+`backend_chat_example.py`는 위와 같은 입출력을 함수로 보여 주는 예시입니다. 가짜 DB 함수와 중복 `/chat` 라우터를 제거했으며, 메인 백엔드를 대체하거나 DB 연결 완료를 뜻하지 않습니다.
+
+### 현재 API에서 해결할 수 없는 제한·담당자 전달 사항
+
+- main은 기록에서 `record.bouquet.flowers`의 ID를 조회하지만 받은 날짜·제목·대화 이력은 RAG에 전달하지 않습니다. RAG가 `record_id`로 DB를 조회하거나 누락 정보를 추측하지 않습니다. 따라서 메인 앱 경로에서는 받은 지 N일째 안내·기록 제목·이전 문답 반영을 보장할 수 없습니다. 직접 RAG `/chat`에서만 이 정보를 명시해 검증할 수 있습니다.
+- 이 정보를 실제 앱 경로에서도 쓰려면 담당자가 기존 내부 요청 확장 여부를 별도 결정해야 합니다. 이번 변경에는 포함하지 않습니다. 세션 ID가 없는 일반 대화의 이력 구분 정책도 별도입니다.
+- 기존 앱은 출처 문자열을 표시하므로 URL을 텍스트로 보존합니다. 객체 출처·클릭 가능한 링크나 대화 재열기 시 출처 복원은 이번 호환 범위를 넘습니다. 원래 폰의 ai-history는 질문·답변만 저장합니다.
+- 기존 백엔드는 성공 결과를 ChatHistory JSON에 저장합니다. 이번 테스트는 main 라우터의 add/commit 호출을 가짜 Session으로 검사했으며 실제 DB 쓰기·연결은 하지 않았습니다. RAG는 자체 DB 저장을 하지 않습니다.
+- `dev_server.py`는 인증·운영 보안이 없는 로컬 개발 서버입니다. 운영 내부 접근 제어·배포·실제 Azure 검증은 별도입니다.
+- 안개꽃 `babys-breath`는 RAG 12종에는 있지만 기존 DB 시드 11종에는 없습니다. 기존 11종 ID·DB 모델은 그대로이며, 꽃 DB 갱신과 새 종 반영은 담당자의 검토·승인이 필요합니다.
 
 ## 문서 검사와 Azure 색인
 
@@ -181,7 +220,15 @@ python -m bloomnote_rag.export_flowers
 
 `flower_records()`는 `card.feature`를 `features`로, 관리 3항목을 `care`와 합친 문자열 `care_info`로 변환합니다. `source`는 앞쪽 최대 3개 출처의 기관명·제목 요약으로, 챗봇의 URL 포함 출처 배열과 다릅니다. 카드 문구와 본문은 각각 작성한 내용이므로 의미의 일치도 검토해야 합니다.
 
-메인 백엔드의 `app/seed.py`는 자체 11종 데이터를 사용하고 없는 꽃만 추가합니다. 새 시드 12종을 읽어 DB에 반영하는 도구는 확인되지 않았습니다. 기존 `scripts/import_catalog.py`는 구형 카탈로그 형식용이라 새 시드 배열을 그대로 처리할 수 없습니다. DB 모델·응답의 `care`, `recognizable` 처리도 별도 조율이 필요합니다.
+메인 백엔드의 `app/seed.py`는 자체 11종 데이터를 사용하고 없는 꽃만 추가합니다. RAG의 12종과 비교하면 DB 시드에 없는 ID는 `babys-breath`(안개꽃)입니다. 공통 11종의 ID는 일치하지만 카드 문구와 관리 정보가 동일하다는 뜻은 아닙니다.
+
+```powershell
+python -m bloomnote_rag.export_flowers --backend
+```
+
+`--backend`는 현재 `Flower` 모델과 `FlowerOut`의 8개 필드만 출력합니다: `flower_id`, `name`, `name_en`, `meaning`, `meaning_by_color`, `features`, `care_info`, `source`. `care`, `recognizable`은 DB에 해당 컬럼이 없으므로 제외합니다. 모델 생성자·응답 모델·문자열 길이 제한과의 호환성을 통합 테스트로 검사했습니다. 기존 기본 출력, `flowers_seed.json`, `flower_catalog.json`은 유지합니다.
+
+이 내보내기는 DB 반영 도구가 아닙니다. 기존 `scripts/import_catalog.py`도 구형 카탈로그 형식용이므로 새 배열을 그대로 입력하면 안 됩니다. 기존 행을 덮어쓰지 않는 반영 정책과 꽃 정보 검토·승인은 별도 작업입니다.
 
 ## 테스트와 20문항 평가
 
@@ -190,6 +237,33 @@ python -m bloomnote_rag.export_flowers
 ```powershell
 python -m pytest -q
 ```
+
+추가 인터페이스·호환성 검사는 별도 최소 의존성으로 실행합니다. `pytest.ini`의 기본 대상은 기존 `tests/`입니다.
+
+```powershell
+python -m pip install -r requirements-integration.txt
+python -m pytest integration_tests -q
+```
+
+`test_rag_interface.py`는 RAG 서버의 `/chat`·`/api/chat`과 **수정하지 않은 main 서비스·라우터**를 사용합니다. HTTP는 ASGI 클라이언트로, 임베딩·검색·GPT는 가짜 응답으로 대체합니다. 기존 main의 경로·요청·문자열 출처·503 변환과 기록 꽃 ID 전달을 확인합니다. 새 main 호환 경로 검사는 가짜 Session만 사용해 실제 DB 쓰기 없이 수행합니다.
+
+기존 소유권·꽃 모델 호환성·Chat OpenAPI 검사는 테스트 전용 메모리 SQLite 또는 모델 생성자만 사용합니다. 실제 DB와 `.env`는 사용하지 않습니다. dotenv 자동 로딩·실제 HTTP 전송·외부 네트워크는 차단합니다. RAG의 Azure 모드에서 빠진 꽃을 로컬 문서로 보충하는 동작도 검사합니다.
+
+이전 작업에서 보존한 9개 skip 사례는 main의 날짜·제목·history 전달, 객체 출처 응답 등 **현재 main을 확장하는 별도 요구사항**입니다. 이번 호환의 성공 기준이 아니며 통과로 집계하지 않습니다. 현재 main 자체와의 호환은 별도의 활성 테스트로 확인합니다. 담당자가 API 확장을 결정할 때만 해당 사례를 재검토합니다.
+
+기존 선택 평가 JSON·CSV는 보존했으며 새 평가 실행은 하지 않았습니다. 테스트 통과는 답변 정확도나 실제 Azure 연결 검증을 대신하지 않습니다.
+
+### 기존 main의 OpenAPI 검사 문제
+
+PR의 실패 로그에서 CI는 FastAPI 0.165.2를 사용하며 `python -m scripts.export_openapi --check`가 실패합니다. 로컬 0.165.0에서는 기존 계약과 일치했고, CI 버전으로 맞추면 업로드 3개 필드에 `format: binary`가 추가되는 차이만 재현됩니다.
+
+- `Body_add_image_records__record_id__images_post.properties.image`
+- `Body_create_bouquet_bouquets_post.properties.photo`
+- `Body_predict_upload_vision_predict_upload_post.properties.image`
+
+이는 RAG와 무관한 기존 main의 생성 환경 차이입니다. 생성 명령의 출력은 임시 경로에서 확인했고, `shared/openapi.json`과 생성된 앱 API 타입은 수정하지 않았습니다. `/chat` 경로 및 `ChatIn`·`ChatOut` 계약이 기존 JSON과 동일한지도 통합 테스트로 확인합니다. FastAPI 생성 환경을 고정할지 업로드 스키마를 별도 갱신할지는 백엔드 담당자와 결정해야 합니다.
+
+직전 작업에서 확인한 프런트 검사 결과는 연결 변경을 되돌리기 전의 기록입니다. 이번에는 프런트를 수정·검사하지 않습니다. 호환은 RAG 서버에서 문자열로 변환하는 방식으로 구현합니다. 기존 저장소에는 ESLint 설정이 없어 `expo lint`가 자동 설치·설정을 시도했으며 래퍼 버전 감지에서 실패했습니다. 자동 생성된 설정으로 ESLint를 직접 실행하면 기존 `src/hooks/use-api.ts`의 `react-hooks/use-memo`, `react-hooks/set-state-in-effect` 오류 2개와 다른 파일의 미사용 import 경고 3개가 남습니다. 직전 작업에서 자동 생성한 패키지·잠금 파일·lint 설정 변경도 이미 복원했으며, 이 문제는 별도 정리가 필요합니다. 실제 모바일 화면에서의 시각·터치 검증은 수행하지 않았습니다.
 
 평가 문항은 꽃말 7개·관리 7개·상황 추천 6개입니다. 먼저 Mock으로 평가 파일 생성 흐름을 확인할 수 있습니다.
 

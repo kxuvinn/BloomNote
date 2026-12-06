@@ -1,46 +1,17 @@
-"""백엔드(FastAPI)의 POST /chat에 붙이는 예시. 이름은 백엔드 코드에 맞게 바꾸세요.
+"""RAG 쪽 main 호환 변환 예시. 메인 백엔드의 라우터가 아닙니다.
 
-- `def`(async 아님)로 두면 FastAPI가 스레드풀에서 돌려서, AI 호출 중에도 다른 요청이 막히지 않습니다.
-- 요청·응답 형식은 API 명세 H1과 같습니다. sources만 [{title, url}] 객체 배열로 바뀝니다 (명세 🔧 항목).
+기존 main: app.routers.ai → app.services.ai → CHAT_API_URL + /api/chat.
+이 예시는 해당 HTTP 경계와 같은 입출력을 로컬 함수로 보여 줍니다.
+DB 의존성·record_id 조회·대화 저장·새 API 라우터는 만들지 않습니다.
+실제 main은 꽃 ID만 전달하므로 받은 날짜·제목·history는 여기서 추측하지 않습니다.
 """
-from fastapi import APIRouter, Depends, Header
-from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
-
-from bloomnote_rag import RagUnavailable, answer
-
-router = APIRouter()
+from bloomnote_rag import answer
+from bloomnote_rag.api import BackendChatRequest, to_backend_response
+from bloomnote_rag.config import Settings
 
 
-class ChatRequest(BaseModel):
-    message: str = Field(min_length=1, max_length=1000)
-    record_id: str | None = None
-    flower_ids: list[str] = Field(default_factory=list)
-
-
-@router.post("/chat")
-def chat(body: ChatRequest, x_user_id: str = Header(...), db=Depends(lambda: None)):  # db 의존성은 백엔드 것 사용
-    flower_ids, received_date, title, history = body.flower_ids, None, None, []
-
-    if body.record_id:
-        record = get_record(db, body.record_id, x_user_id)        # 없으면 404, 남의 것이면 403 (기존 R3와 같게)
-        flower_ids = [f.flower_id for f in record.flowers]
-        received_date = record.received_date                        # date 또는 'YYYY-MM-DD'
-        title = record.title
-        history = recent_chat_turns(db, x_user_id, body.record_id)  # [{"role": "user"/"assistant", "content": ...}] 최근 2턴
-
-    try:
-        result = answer(body.message, flower_ids,
-                        received_date=received_date, bouquet_title=title, history=history)
-    except RagUnavailable as exc:
-        return JSONResponse(status_code=503, content={
-            "error_code": "AI_UNAVAILABLE", "message": "AI 답변을 가져오지 못했어요. 잠시 후 다시 시도해 주세요."})
-
-    save_chat_history(db, x_user_id, body.record_id, body.message, result["answer"], result["sources"])
-    return result
-
-
-# ↓ 백엔드에 이미 있는 함수/쿼리로 바꾸세요 (예시용 자리 표시)
-def get_record(db, record_id, user_id): ...
-def recent_chat_turns(db, user_id, record_id, limit=4): return []
-def save_chat_history(db, user_id, record_id, question, answer_text, sources): ...
+def chat_example(message: str, flower_ids: list[str] | None = None,
+                 *, settings: Settings | None = None) -> dict:
+    """현재 main과 동일한 최소 입력 → 문자열 출처 응답. 실제 호출 조건은 settings에 따름."""
+    body = BackendChatRequest(message=message, flower_ids=flower_ids or [])
+    return to_backend_response(answer(body.message, body.flower_ids, settings=settings))

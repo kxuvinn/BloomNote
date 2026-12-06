@@ -1,0 +1,5 @@
+# 외부 호출 없이 실제 백엔드 라우터·RAG 연동을 검사하는 최소 의존성
+-r requirements.txt
+sqlalchemy>=2.0,<3
+python-multipart>=0.0.9
+qrcode[pil]>=7.4

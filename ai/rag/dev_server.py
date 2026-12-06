@@ -4,8 +4,9 @@
     python -m uvicorn dev_server:app --port 8001
     → 브라우저에서 http://127.0.0.1:8001/docs 열기 → POST /chat → Try it out
 
-실제 앱이 쓰는 /chat은 백엔드 서버에 있습니다. 백엔드는 record_id로 꽃 구성·받은 날짜를 DB에서 찾지만,
-이 테스트 서버는 DB가 없으므로 flower_ids · received_date를 요청에 직접 넣습니다.
+실제 앱의 /chat은 메인 백엔드에 있습니다. 현재 백엔드는 flower_ids만 RAG로 전달합니다.
+/api/chat은 기존 백엔드 내부 호출 경로·문자열 출처 형식에 맞춘 호환 엔드포인트입니다.
+/chat은 RAG 직접 검증용이며 날짜·제목·history와 객체 출처를 유지합니다. DB 접근은 없습니다.
 RAG_MODE가 없으면 mock(Azure 호출 없음)으로 동작합니다.
 """
 from fastapi import FastAPI
@@ -14,9 +15,10 @@ from pydantic import BaseModel, Field
 
 from bloomnote_rag import RagUnavailable, answer
 from bloomnote_rag.config import Settings
+from bloomnote_rag.api import BackendChatRequest, BackendChatResponse, to_backend_response
 
 app = FastAPI(title="BloomNote RAG 테스트 서버",
-              description="RAG만 따로 확인하는 용도. 응답 형식은 백엔드 /chat과 같습니다.")
+              description="RAG 직접 검증 /chat과 기존 main 내부 호출 호환 /api/chat. DB·인증 없음.")
 
 
 class Turn(BaseModel):
@@ -55,10 +57,22 @@ def health():
 @app.post("/chat", response_model=None,
           responses={200: {"model": ChatResponse}, 503: {"description": "AI_UNAVAILABLE"}})
 def chat(body: ChatRequest):
+    return _chat_reply(body)
+
+
+@app.post("/api/chat", response_model=BackendChatResponse,
+          responses={503: {"description": "AI_UNAVAILABLE"}})
+def backend_chat(body: BackendChatRequest):
+    # main은 기록 조회를 맡는다. 이 경로에서 record_id로 DB에 접근하지 않는다.
+    return _chat_reply(ChatRequest(**body.model_dump()), backend_format=True)
+
+
+def _chat_reply(body: ChatRequest, *, backend_format: bool = False):
     try:
-        return answer(body.message, body.flower_ids, received_date=body.received_date,
-                      bouquet_title=body.bouquet_title,
-                      history=[t.model_dump() for t in body.history], debug=body.debug)
+        result = answer(body.message, body.flower_ids, received_date=body.received_date,
+                        bouquet_title=body.bouquet_title,
+                        history=[t.model_dump() for t in body.history], debug=body.debug)
+        return to_backend_response(result) if backend_format else result
     except RagUnavailable:
         return JSONResponse(status_code=503, content={
             "error_code": "AI_UNAVAILABLE", "message": "AI 답변을 가져오지 못했어요. 잠시 후 다시 시도해 주세요."})

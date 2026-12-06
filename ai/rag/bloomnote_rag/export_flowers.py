@@ -1,11 +1,13 @@
 """꽃 문서 머리말 → 백엔드 Flowers 시드 JSON (API 명세 1-2 Flower 객체 형식).
 
     python -m bloomnote_rag.export_flowers > flowers_seed.json
+    python -m bloomnote_rag.export_flowers --backend  # 현재 Flower 모델 필드만 출력
 
 카드의 꽃말·특징·관리 3항목과 챗봇 문서가 같은 파일에서 나오므로 서로 어긋나지 않습니다.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 
@@ -34,8 +36,19 @@ def flower_records() -> list[dict]:
     return records
 
 
+def backend_flower_records() -> list[dict]:
+    """현재 backend.app.models.Flower와 FlowerOut의 필드만 출력. DB 반영 없음."""
+    fields = ("flower_id", "name", "name_en", "meaning", "meaning_by_color",
+              "features", "care_info", "source")
+    return [{key: row[key] for key in fields} for row in flower_records()]
+
+
 def main() -> None:
-    json.dump(flower_records(), sys.stdout, ensure_ascii=False, indent=2)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--backend", action="store_true", help="현재 백엔드 Flower 필드만 출력 (DB 반영 없음)")
+    args = parser.parse_args()
+    rows = backend_flower_records() if args.backend else flower_records()
+    json.dump(rows, sys.stdout, ensure_ascii=False, indent=2)
     sys.stdout.write("\n")
 
 
