@@ -17,8 +17,8 @@ type TileProps = {
 export function FlowerTile({ flower, onPress, className = '' }: TileProps) {
   return (
     <Pressable onPress={onPress} className={`gap-0.5 active:opacity-70 ${className}`}>
-      <View className={`mb-2.5 h-[124px] items-center justify-center rounded-2xl ${flowerBg(flower.flower_id)}`}>
-        <FlowerArt flowerId={flower.flower_id} size={92} />
+      <View className={`mb-2.5 h-[124px] items-center justify-center overflow-hidden rounded-2xl border border-line ${flowerBg(flower.flower_id)}`}>
+        <FlowerArt flowerId={flower.flower_id} size={92} fill />
       </View>
       <Text className="text-body font-bold text-ink">{flower.name}</Text>
       <Text className="text-caption text-muted" numberOfLines={1}>
@@ -39,8 +39,8 @@ type RowProps = {
 export function FlowerRow({ flower, description, onPress }: RowProps) {
   return (
     <Pressable onPress={onPress} disabled={!onPress} className="flex-row items-center gap-3.5 active:opacity-70">
-      <View className={`size-14 items-center justify-center rounded-card ${flowerBg(flower.flower_id)}`}>
-        <FlowerArt flowerId={flower.flower_id} size={46} />
+      <View className={`size-14 items-center justify-center overflow-hidden rounded-card border border-line ${flowerBg(flower.flower_id)}`}>
+        <FlowerArt flowerId={flower.flower_id} size={46} fill zoom={1.7} />
       </View>
       <View className="flex-1 gap-0.5">
         <View className="flex-row items-center gap-2">

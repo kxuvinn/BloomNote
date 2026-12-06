@@ -4,6 +4,7 @@ import { Fragment, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { toAbsoluteUrl, type Card, type Flower, type FlowerRecord } from '@/api';
+import { BouquetArt } from '@/components/flower-art';
 import { Divider, FlowerRow } from '@/components/flower-tile';
 import { RecordForm } from '@/components/record-form';
 import { RecordInfo } from '@/components/record-info';
@@ -83,6 +84,8 @@ type Props = {
   token?: string;
   /** ⋯ 메뉴에서 기록을 삭제한 뒤 */
   onDeleted: () => void;
+  /** 처음 열 탭 (QR로 열면 "내 기록") */
+  initialTab?: Tab;
 };
 
 /**
@@ -91,8 +94,8 @@ type Props = {
  * - 내 기록: 기록했으면 기록 내용, 아직이면 기록하기 입력 폼(C-01)
  * - 기록이 있으면: 오른쪽 위 ⋯(수정 · 삭제), 아래 "AI에게 물어보기"
  */
-export function FlowerCardScreen({ card, loading, error, reload, token, onDeleted }: Props) {
-  const [tab, setTab] = useState<Tab>('플라워 카드');
+export function FlowerCardScreen({ card, loading, error, reload, token, onDeleted, initialTab = '플라워 카드' }: Props) {
+  const [tab, setTab] = useState<Tab>(initialTab);
 
   // AI 질문 기준: 내 기록이 있으면 그 기록, 시연용 카드는 이 꽃다발의 꽃들
   const askAi = () => {
@@ -139,7 +142,7 @@ export function FlowerCardScreen({ card, loading, error, reload, token, onDelete
           <Tabs value={tab} onChange={setTab} />
 
           {tab === '플라워 카드' ? (
-            <CardTab card={card} />
+            <CardTab card={card} onWrite={() => setTab('내 기록')} />
           ) : card.record ? (
             <RecordTab card={card} record={card.record} />
           ) : token ? (
@@ -160,17 +163,31 @@ export function FlowerCardScreen({ card, loading, error, reload, token, onDelete
 }
 
 /** [플라워 카드] 탭: 카드 + 이 꽃다발의 꽃 + 관리법 */
-function CardTab({ card }: { card: CardView }) {
+function CardTab({ card, onWrite }: { card: CardView; onWrite: () => void }) {
   return (
-    <ScrollView contentContainerClassName="gap-5 px-6 pb-7 pt-4">
-      <View className="items-center gap-2 rounded-card bg-primary-soft px-5 pb-7 pt-6">
-        <Pill label="디지털 플라워 카드" tone="primary-on-white" className="self-center" />
-        <PhotoPager photos={card.photos} />
-        <Text className="mt-1 text-center text-display font-bold text-ink">{card.title}</Text>
-        <Text className="text-center text-caption text-muted">
-          {[formatDateLong(card.date), card.sub].filter(Boolean).join(' · ')}
-        </Text>
-      </View>
+    <ScrollView contentContainerClassName="gap-6 px-6 pb-7 pt-5">
+      {/* 디지털 플라워 카드 (이름 · 날짜): 내 기록이 있을 때만. QR을 찍고 아직 기록 전이면 이름 · 날짜가 없어서 숨김 */}
+      {card.record ? (
+        <View className="items-center gap-2 rounded-card bg-primary-soft px-5 pb-7 pt-6">
+          <Pill label="디지털 플라워 카드" tone="primary-on-white" className="self-center" />
+          <PhotoPager photos={card.photos} />
+          <Text className="mt-1 text-center text-display font-bold text-ink">{card.title}</Text>
+          <Text className="text-center text-caption text-muted">
+            {[formatDateLong(card.date), card.sub].filter(Boolean).join(' · ')}
+          </Text>
+        </View>
+      ) : (
+        // 아직 기록 전 (QR을 막 찍음): 이름 · 날짜 대신 꽃다발 그림 + 기록 안내
+        <View className="items-center gap-2 rounded-card bg-primary-soft px-5 pb-6 pt-6">
+          <Pill label="디지털 플라워 카드" tone="primary-on-white" className="self-center" />
+          <View className="my-2">
+            <BouquetArt width={96} />
+          </View>
+          <Text className="text-center text-title font-bold text-ink">꽃다발이 도착했어요</Text>
+          <Text className="text-center text-label text-muted">기록을 남기면 나만의 플라워 카드가 완성돼요</Text>
+          <Button title="기록 남기기" className="mt-3 self-stretch" onPress={onWrite} />
+        </View>
+      )}
 
       {/* 이 꽃다발의 꽃 */}
       <View>

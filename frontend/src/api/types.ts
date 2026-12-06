@@ -31,7 +31,7 @@ export type QrIssue = S['QrOut'];
 
 /** POST /chat — sources 형식은 RAG 연동 때 확정 (지금 mock은 문자열 배열) */
 export type ChatAnswer = Omit<S['ChatOut'], 'sources'> & { sources: string[] };
-/** POST /vision/predict — 신뢰도 0.6 미만이면 predicted_flower_id가 null */
+/** POST /vision/predict — predicted_flower_ids: 사진에 있다고 판단한 꽃 전부, predicted_flower_id: 1송이 (없으면 null) */
 export type FlowerPrediction = S['PredictOut'];
 
 /** 모든 목록 응답: { items, total } */

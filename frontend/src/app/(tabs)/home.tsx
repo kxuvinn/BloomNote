@@ -44,7 +44,7 @@ export default function Home() {
       {/* 상단: 로고 + 알림 */}
       <View className="flex-row items-center justify-between">
         <View className="flex-row items-center gap-1">
-          <FlowerArt flowerId="rose" size={32} />
+          <FlowerArt flowerId="rose" size={32} icon />
           <Text className="text-display font-bold text-ink">BloomNote</Text>
         </View>
         <Pressable hitSlop={8} onPress={() => router.push('/notifications')}>
