@@ -55,6 +55,7 @@ def main():
     ap.add_argument("--epochs-head", type=int, default=8)
     ap.add_argument("--epochs-ft", type=int, default=12)
     ap.add_argument("--batch", type=int, default=32)
+    ap.add_argument("--train-args", default="", help="학습 스크립트에 그대로 넘길 옵션 (예: \"--img 384 --unfreeze-layer3\")")
     ap.add_argument("--note", default="", help="작업 이름에 붙일 메모 (예: 200장-5종)")
     ap.add_argument("--multilabel", action="store_true", help="다중 라벨 학습 (src/train_multilabel.py)")
     ap.add_argument("--stream", action="store_true", help="로그를 터미널로 따라보기")
@@ -89,7 +90,7 @@ def main():
         command=(
             ("python train_multilabel.py --data ${{inputs.data}} --out ./outputs " if args.multilabel else
              "python train.py --data ${{inputs.data}} --out ./outputs --export-onnx ")
-            + f"--epochs-head {args.epochs_head} --epochs-ft {args.epochs_ft} --batch {args.batch}"
+            + f"--epochs-head {args.epochs_head} --epochs-ft {args.epochs_ft} --batch {args.batch} {args.train_args}".rstrip()
         ),
         inputs={"data": Input(type=AssetTypes.URI_FOLDER, path=f"azureml:{args.data_name}:{args.data_version}")},
         environment=env,

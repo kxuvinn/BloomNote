@@ -301,6 +301,7 @@ def main():
     ap.add_argument("--no-pretrained", action="store_true")
     ap.add_argument("--field-csv", help="실제 꽃다발 사진 목록 (file,labels)")
     ap.add_argument("--extra-csv", help="학습에 더할 실제 꽃다발 사진 (file,labels). 없으면 <data>/extra_bouquets/labels.csv")
+    ap.add_argument("--unfreeze-layer3", action="store_true", help="미세조정 단계에서 layer3까지 풀기 (기본: layer4만)")
     ap.add_argument("--extra-repeat", type=int, default=4, help="한 에폭에 실제 꽃다발 사진을 몇 번 반복할지")
     args = ap.parse_args()
 
@@ -335,6 +336,9 @@ def main():
     if args.epochs_ft > 0:
         model.load_state_dict(torch.load(out_dir / "best_weights.pt", map_location=device))
         set_trainable(model, "finetune")
+        if args.unfreeze_layer3:
+            for prm in model.layer3.parameters():
+                prm.requires_grad = True
         run_stage("finetune", model, loaders, device, args.epochs_ft, args.lr_ft, args.patience, state, out_dir)
     train_minutes = (time.time() - t0) / 60
     model.load_state_dict(torch.load(out_dir / "best_weights.pt", map_location=device))
