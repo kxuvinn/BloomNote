@@ -34,11 +34,12 @@ async function loadCard(token: string): Promise<CardView> {
 /**
  * 피그마 B-05 디지털 플라워 카드 (GET /cards/{access_token}, 또는 /cards/example-… 시연용)
  * QR을 찍으면 여기로 온다. 화면은 components/flower-card-screen.tsx (아카이브의 내 기록과 같은 화면)
+ * 아직 기록 전이면 '기록 남기기' → cards/[token]/record (기록 입력 화면)
  */
 export default function FlowerCard() {
   const { token } = useLocalSearchParams<{ token: string }>();
   const { data, loading, error, reload } = useApi(() => loadCard(token), [token]);
-  // 기록 수정 화면에서 돌아오면 바뀐 내용으로 (다시 불러오는 동안 화면은 그대로 둔다)
+  // 기록 입력 · 수정 화면에서 돌아오면 바뀐 내용으로 (다시 불러오는 동안 화면은 그대로 둔다)
   useReloadOnFocus(reload);
 
   return (
@@ -48,8 +49,6 @@ export default function FlowerCard() {
       error={error}
       reload={reload}
       token={isExampleId(token) ? undefined : token}
-      // QR을 찍어서 열면 "내 기록" 탭부터 (기록 전이면 바로 입력 폼)
-      initialTab={isExampleId(token) ? '플라워 카드' : '내 기록'}
       // 내 기록 삭제: 이 카드는 다시 "기록 전" 상태로 / 시연용 카드 삭제: 카드가 없어지니 뒤로
       onDeleted={isExampleId(token) ? goBack : reload}
     />

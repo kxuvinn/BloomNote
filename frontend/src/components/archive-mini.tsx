@@ -11,13 +11,13 @@ export function ArchiveMini({ item }: { item: ArchiveItem }) {
   const bouquet = item.art === 'bouquet';
   return (
     <Pressable className="w-[160px] overflow-hidden rounded-2xl bg-surface-alt active:opacity-70" onPress={item.open}>
-      <View className={`h-[128px] items-center justify-center ${iconBg(bouquet ? undefined : item.art)}`}>
+      <View className={`h-[128px] items-center justify-center overflow-hidden ${iconBg(bouquet ? undefined : item.art)}`}>
         {item.photo ? (
           <Image source={item.photo} style={{ width: '100%', height: '100%' }} contentFit="cover" />
         ) : bouquet ? (
           <BouquetArt width={96} />
         ) : (
-          <FlowerArt flowerId={item.art} size={96} icon />
+          <FlowerArt flowerId={item.art} size={96} icon fill />
         )}
       </View>
       <View className="gap-0.5 px-3.5 pb-3.5 pt-3">
