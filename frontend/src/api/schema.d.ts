@@ -389,18 +389,12 @@ export interface components {
     schemas: {
         /** Body_add_image_records__record_id__images_post */
         Body_add_image_records__record_id__images_post: {
-            /**
-             * Image
-             * Format: binary
-             */
+            /** Image */
             image: string;
         };
         /** Body_create_bouquet_bouquets_post */
         Body_create_bouquet_bouquets_post: {
-            /**
-             * Photo
-             * Format: binary
-             */
+            /** Photo */
             photo: string;
             /**
              * Flower Ids
@@ -410,10 +404,7 @@ export interface components {
         };
         /** Body_predict_upload_vision_predict_upload_post */
         Body_predict_upload_vision_predict_upload_post: {
-            /**
-             * Image
-             * Format: binary
-             */
+            /** Image */
             image: string;
         };
         /** BouquetOut */

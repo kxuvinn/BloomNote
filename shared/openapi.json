@@ -3082,7 +3082,6 @@
         "properties": {
           "image": {
             "type": "string",
-            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Image"
           }
@@ -3097,7 +3096,6 @@
         "properties": {
           "photo": {
             "type": "string",
-            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Photo"
           },
@@ -3120,7 +3118,6 @@
         "properties": {
           "image": {
             "type": "string",
-            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Image"
           }
