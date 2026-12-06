@@ -49,6 +49,7 @@ def main():
     ap.add_argument("--per-query", type=int, default=40)
     ap.add_argument("--min-side", type=int, default=400)
     ap.add_argument("--sleep", type=float, default=2.0)
+    ap.add_argument("--queries", nargs="*", help="검색어 (없으면 기본 목록)")
     args = ap.parse_args()
     (args.out / "images").mkdir(parents=True, exist_ok=True)
     src = args.out / "sources.csv"
@@ -58,7 +59,7 @@ def main():
         w = csv.DictWriter(f, fieldnames=fields)
         if not seen:
             w.writeheader()
-        for q in QUERIES:
+        for q in (args.queries or QUERIES):
             got, page = 0, 1
             while got < args.per_query and page <= 2:
                 qs = urllib.parse.urlencode({"q": q, "license": LICENSES, "source": "flickr", "page_size": 20,

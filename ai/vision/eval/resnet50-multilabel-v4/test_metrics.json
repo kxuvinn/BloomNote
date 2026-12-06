@@ -1,0 +1,177 @@
+{
+  "single_top1_accuracy": 0.8996655518394648,
+  "single": {
+    "macro_f1": 0.8949178541571994,
+    "micro_f1": 0.8949152542372881,
+    "samples_f1": 0.870680044593088,
+    "exact_match": 0.8461538461538461,
+    "no_flower_predicted": 0.06688963210702341,
+    "n": 299,
+    "per_class": {
+      "carnation": {
+        "precision": 0.7575757575757576,
+        "recall": 0.8333333333333334,
+        "f1": 0.7936507936507936,
+        "support": 30,
+        "threshold": 0.2
+      },
+      "chrysanthemum": {
+        "precision": 0.9130434782608695,
+        "recall": 0.7,
+        "f1": 0.7924528301886793,
+        "support": 30,
+        "threshold": 0.7
+      },
+      "daisy": {
+        "precision": 0.8387096774193549,
+        "recall": 0.8666666666666667,
+        "f1": 0.8524590163934426,
+        "support": 30,
+        "threshold": 0.05
+      },
+      "freesia": {
+        "precision": 0.9354838709677419,
+        "recall": 0.9666666666666667,
+        "f1": 0.9508196721311475,
+        "support": 30,
+        "threshold": 0.3
+      },
+      "gerbera": {
+        "precision": 0.9354838709677419,
+        "recall": 0.9666666666666667,
+        "f1": 0.9508196721311475,
+        "support": 30,
+        "threshold": 0.65
+      },
+      "hydrangea": {
+        "precision": 1.0,
+        "recall": 0.8666666666666667,
+        "f1": 0.9285714285714286,
+        "support": 30,
+        "threshold": 0.1
+      },
+      "lily": {
+        "precision": 0.9642857142857143,
+        "recall": 0.9310344827586207,
+        "f1": 0.9473684210526315,
+        "support": 29,
+        "threshold": 0.55
+      },
+      "rose": {
+        "precision": 0.84375,
+        "recall": 0.9,
+        "f1": 0.8709677419354839,
+        "support": 30,
+        "threshold": 0.15
+      },
+      "sunflower": {
+        "precision": 1.0,
+        "recall": 0.9333333333333333,
+        "f1": 0.9655172413793104,
+        "support": 30,
+        "threshold": 0.45
+      },
+      "tulip": {
+        "precision": 0.9285714285714286,
+        "recall": 0.8666666666666667,
+        "f1": 0.896551724137931,
+        "support": 30,
+        "threshold": 0.35
+      }
+    }
+  },
+  "mosaic": {
+    "macro_f1": 0.8653340734099674,
+    "micro_f1": 0.8679706601466992,
+    "samples_f1": 0.871047619047619,
+    "exact_match": 0.56,
+    "no_flower_predicted": 0.0,
+    "n": 300,
+    "per_class": {
+      "carnation": {
+        "precision": 0.6777777777777778,
+        "recall": 0.8133333333333334,
+        "f1": 0.7393939393939394,
+        "support": 75,
+        "threshold": 0.2
+      },
+      "chrysanthemum": {
+        "precision": 0.8888888888888888,
+        "recall": 0.7272727272727273,
+        "f1": 0.8,
+        "support": 88,
+        "threshold": 0.7
+      },
+      "daisy": {
+        "precision": 0.8192771084337349,
+        "recall": 0.9315068493150684,
+        "f1": 0.8717948717948718,
+        "support": 73,
+        "threshold": 0.05
+      },
+      "freesia": {
+        "precision": 0.9605263157894737,
+        "recall": 0.9125,
+        "f1": 0.9358974358974359,
+        "support": 80,
+        "threshold": 0.3
+      },
+      "gerbera": {
+        "precision": 0.967032967032967,
+        "recall": 0.946236559139785,
+        "f1": 0.9565217391304348,
+        "support": 93,
+        "threshold": 0.65
+      },
+      "hydrangea": {
+        "precision": 0.8375,
+        "recall": 0.881578947368421,
+        "f1": 0.8589743589743589,
+        "support": 76,
+        "threshold": 0.1
+      },
+      "lily": {
+        "precision": 0.9310344827586207,
+        "recall": 0.8804347826086957,
+        "f1": 0.9050279329608939,
+        "support": 92,
+        "threshold": 0.55
+      },
+      "rose": {
+        "precision": 0.8333333333333334,
+        "recall": 0.8125,
+        "f1": 0.8227848101265823,
+        "support": 80,
+        "threshold": 0.15
+      },
+      "sunflower": {
+        "precision": 0.9882352941176471,
+        "recall": 0.9130434782608695,
+        "f1": 0.9491525423728814,
+        "support": 92,
+        "threshold": 0.45
+      },
+      "tulip": {
+        "precision": 0.8082191780821918,
+        "recall": 0.8194444444444444,
+        "f1": 0.8137931034482758,
+        "support": 72,
+        "threshold": 0.35
+      }
+    }
+  },
+  "thresholds": {
+    "carnation": 0.2,
+    "chrysanthemum": 0.7,
+    "daisy": 0.05,
+    "freesia": 0.3,
+    "gerbera": 0.65,
+    "hydrangea": 0.1,
+    "lily": 0.55,
+    "rose": 0.15,
+    "sunflower": 0.45,
+    "tulip": 0.35
+  },
+  "train_minutes": 11.019356723626455,
+  "best_val_macro_f1_at_0.5": 0.8865867876837678
+}

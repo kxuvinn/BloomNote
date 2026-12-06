@@ -123,16 +123,19 @@ class MultiLabelSet(Dataset):
 
 
 def load_extra(csv_path, classes) -> list:
-    """학습용 실제 꽃다발 사진 목록 (file,labels). 10종에 없는 꽃만 있는 사진은 뺀다."""
+    """학습용 실제 꽃다발 사진 목록 (file,labels).
+    labels가 비어 있으면 '10종이 하나도 없는 사진'(스톡, 델피니움 등)으로 쓴다: 모든 꽃이 '없다'가 정답."""
     csv_path = Path(csv_path)
     if not csv_path.exists():
         return []
     out = []
     for r in csv.DictReader(open(csv_path, encoding="utf-8")):
-        ys = [classes.index(x.strip()) for x in r["labels"].split(";") if x.strip() in classes]
-        if ys:
-            out.append((csv_path.parent / r["file"], ys))
-    print(f"[extra] 실제 꽃다발 학습 사진 {len(out)}장 ({csv_path})")
+        names = [x.strip() for x in r["labels"].split(";") if x.strip()]
+        if any(x not in classes for x in names):
+            continue  # 라벨 오타 등은 건너뜀
+        out.append((csv_path.parent / r["file"], [classes.index(x) for x in names]))
+    neg = sum(1 for _, ys in out if not ys)
+    print(f"[extra] 실제 꽃다발 학습 사진 {len(out)}장 (10종 없음 {neg}장) ({csv_path})")
     return out
 
 

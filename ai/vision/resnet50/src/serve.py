@@ -1,10 +1,10 @@
 """
 꽃 분류 API 테스트 서버 (FastAPI). 팀원이 같은 요청·응답으로 바로 시험해 볼 수 있게 한다.
-실제 백엔드에서는 같은 엔드포인트를 백엔드 FastAPI 앱 안에 넣으면 된다 (API.md).
+실제 백엔드에서는 같은 엔드포인트를 백엔드 FastAPI 앱 안에 넣으면 된다 (docs/classify_api.md).
 
 실행
   pip install fastapi "uvicorn[standard]" python-multipart
-  BLOOMNOTE_MODEL=runs/salmon_rainbow_373zwfzvm7/artifacts/outputs/model.pt uvicorn src.serve:app --port 8000
+  BLOOMNOTE_MODEL=runs/plucky_knot_8c03kk1k0m/artifacts/outputs/model.pt uvicorn src.serve:app --port 8000
   # 같은 와이파이의 휴대폰에서 시험하려면 --host 0.0.0.0 추가
 
 시험
@@ -28,7 +28,7 @@ from predict import FlowerClassifier  # noqa: E402
 _HERE = Path(__file__).resolve().parent
 # 모델 위치: 환경변수 BLOOMNOTE_MODEL > serve.py 옆의 model.pt (팀원에게 넘긴 폴더) > 학습 결과 폴더
 MODEL_PATH = os.environ.get("BLOOMNOTE_MODEL") or (
-    str(_HERE / "model.pt") if (_HERE / "model.pt").exists() else "runs/salmon_rainbow_373zwfzvm7/artifacts/outputs/model.pt")
+    str(_HERE / "model.pt") if (_HERE / "model.pt").exists() else "runs/plucky_knot_8c03kk1k0m/artifacts/outputs/model.pt")
 MAX_BYTES = 10 * 1024 * 1024  # 10MB
 
 app = FastAPI(title="BloomNote 꽃 분류 API", version="1.0")
