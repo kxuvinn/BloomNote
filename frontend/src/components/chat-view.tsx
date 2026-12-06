@@ -14,6 +14,7 @@ import {
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 import { ApiError, chat, getFlower, getFlowers, getRecord } from '@/api';
+import { ChatSources, type ChatSource } from '@/components/chat-sources';
 import { BouquetArt, FlowerArt } from '@/components/flower-art';
 import { Icon } from '@/components/ui/icon';
 import { NavBar, PageTitle } from '@/components/ui/nav-bar';
@@ -23,7 +24,7 @@ import { dayCount } from '@/lib/format';
 
 type Message =
   | { id: number; from: 'user'; text: string }
-  | { id: number; from: 'bot'; text: string; heading?: string; sources?: string[]; failed?: boolean };
+  | { id: number; from: 'bot'; text: string; heading?: string; sources?: ChatSource[]; failed?: boolean };
 
 /** 질문의 기준 (꽃다발 기록 또는 꽃 한 종류) */
 type Context = {
@@ -303,7 +304,7 @@ function BotBubble({
 }: {
   text: string;
   heading?: string;
-  sources?: string[];
+  sources?: ChatSource[];
   failed?: boolean;
 }) {
   return (
@@ -313,16 +314,7 @@ function BotBubble({
       <View className="shrink gap-2.5 rounded-[18px] rounded-tl bg-surface-alt px-3.5 py-3">
         {heading ? <Text className="text-body font-medium text-ink">{heading}</Text> : null}
         <Text className={`text-body ${failed ? 'text-muted' : 'text-ink'}`}>{text}</Text>
-        {sources?.length ? (
-          <View className="flex-row flex-wrap gap-1.5">
-            {sources.map((s) => (
-              <View key={s} className="flex-row items-center gap-1 rounded-[10px] bg-surface-alt py-1 pl-2 pr-2.5">
-                <Icon name="book" size={14} color="#8E8E8E" />
-                <Text className="text-caption text-muted">{s}</Text>
-              </View>
-            ))}
-          </View>
-        ) : null}
+        {sources?.length ? <ChatSources sources={sources} /> : null}
       </View>
     </View>
   );

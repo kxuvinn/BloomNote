@@ -42,3 +42,5 @@ jobs:
       - name: API 타입(schema.d.ts)이 openapi.json과 같은지
         run: npm run check:api
       - run: npm run typecheck
+      - name: 출처 파싱 검사
+        run: npm test
