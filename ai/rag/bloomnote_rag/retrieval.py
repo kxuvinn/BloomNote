@@ -2,6 +2,7 @@
 
 - 꽃다발/질문에 꽃이 있으면: 그 꽃 문서 + 공통 관리(care) + 상황 추천(occasion)
 - 꽃이 하나도 없으면: 전체 문서
+- 건조·압화 질문은 해당 목적이 제목·절에 명시된 청크만 사용하며 생화 관리로 보충하지 않음
 - 꽃다발의 꽃이 검색 결과에 하나도 없으면 그 꽃의 가장 관련 있는 절을 하나 보충
   (세 꽃 꽃다발을 물었는데 장미 얘기만 나오는 일을 막기 위함)
 """
@@ -24,6 +25,24 @@ def filter_expression(flower_ids: list[str]) -> str | None:
         return None
     values = ",".join([*flower_ids, *ALWAYS_INCLUDED])
     return f"search.in(flower_id, '{values}', ',')"
+
+
+# 꽃 이름·평가 문항이 아닌 보존 작업 표현으로 목적을 판별한다.
+# "말라요", "건조한 방" 같은 생화 상태·환경 표현만으로는 건조 작업으로 보지 않는다.
+PRESERVATION_QUERY = re.compile(
+    r"드라이\s*플라워|압화|말리|말려|말릴|말린|말렸|"
+    r"건조\s*(?:하|해|시|법|방법|보존)|\b(?:dry|drying|dried)\b|\bpress(?:ed|ing)?\b", re.I)
+PRESERVATION_SCOPE = re.compile(r"드라이\s*플라워|압화|말리|말린|건조|\b(?:dry|drying|dried)\b|\bpress(?:ed|ing)?\b", re.I)
+
+
+def _matches_purpose(query: str, chunk: Chunk) -> bool:
+    """건조 작업에는 목적이 명시된 절만 허용. 일반 방법의 꽃별 적합성을 뜻하지 않음.
+
+    본문에 건조를 잠깐 언급한 생화 관리·선물 절을 보존 근거로 확대하지 않는다.
+    새 문서는 관련 목적을 제목 또는 절에 명시해야 검색 대상에 포함된다.
+    """
+    return not PRESERVATION_QUERY.search(query) or bool(
+        PRESERVATION_SCOPE.search(f"{chunk.doc_title} {chunk.section}"))
 
 
 # ---------- 로컬(mock) 키워드 점수: 한국어 형태소 분석 없이 글자 2-gram 겹침 ----------
@@ -76,12 +95,14 @@ def _strip_flower_names(query: str) -> str:
 
 def score(query: str, chunk: Chunk) -> float:
     stripped = _strip_flower_names(query)
-    return _local_score(_grams(stripped), chunk) + _topic_bonus(stripped, chunk)
+    purpose_bonus = 12 if PRESERVATION_QUERY.search(query) and _matches_purpose(query, chunk) else 0
+    return _local_score(_grams(stripped), chunk) + _topic_bonus(stripped, chunk) + purpose_bonus
 
 
 def local_search(query: str, flower_ids: list[str], top: int) -> list[Chunk]:
     allowed = set(flower_ids) | set(ALWAYS_INCLUDED) if flower_ids else None
-    scored = [(score(query, c), c) for c in all_chunks() if allowed is None or c.flower_id in allowed]
+    scored = [(score(query, c), c) for c in all_chunks()
+              if (allowed is None or c.flower_id in allowed) and _matches_purpose(query, c)]
     scored = [pair for pair in scored if pair[0] > 0]
     scored.sort(key=lambda pair: pair[0], reverse=True)
     return [c for _, c in scored[:top]]
@@ -94,7 +115,7 @@ def _chunk_from_hit(hit: dict) -> Chunk:
                     for s in json.loads(hit.get("sources_json") or "[]"))
     return Chunk(id=hit["id"], doc_id=hit["doc_id"], doc_type=hit["doc_type"],
                  flower_id=hit["flower_id"], doc_title=hit["doc_title"],
-                 section=hit["section"], text=hit["content"], sources=sources)
+                 section=hit["section"], text=hit["content"], sources=sources, origin="azure")
 
 
 def azure_search(query: str, flower_ids: list[str], top: int, settings: Settings) -> list[Chunk]:
@@ -112,11 +133,16 @@ def retrieve(query: str, flower_ids: list[str], settings: Settings) -> list[Chun
     else:
         chunks = local_search(query, flower_ids, settings.top_k)
 
-    # 꽃다발의 꽃이 결과에 빠졌으면 그 꽃 문서에서 가장 관련 있는 절 하나를 보충
+    # Azure 결과에도 목적 기준을 적용한다. 부적합한 결과로 빈칸을 채우지 않는다.
+    chunks = [c for c in chunks if _matches_purpose(query, c)]
     known = flower_documents()
     present = {c.flower_id for c in chunks}
-    extra = [max(known[fid].chunks, key=lambda c: score(query, c))
-             for fid in flower_ids if fid not in present and fid in known]
+    extra = []
+    for fid in flower_ids:
+        if fid not in present and fid in known:
+            candidates = [c for c in known[fid].chunks if _matches_purpose(query, c)]
+            if candidates:
+                extra.append(max(candidates, key=lambda c: score(query, c)))
     primary = chunks[:max(MAX_CHUNKS - len(extra), 3)]
     seen, unique = set(), []
     for c in [*primary, *extra]:

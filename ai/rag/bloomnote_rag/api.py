@@ -34,7 +34,9 @@ class _RagResponse(BaseModel):
 
 
 def to_backend_response(result: dict) -> dict:
-    """출처 순서·번호·URL을 문자열에 보존하며 debug 자료는 노출하지 않는다.
+    """참고 자료를 기존 번호·제목·URL 문자열 형식으로 반환하며 debug는 노출하지 않는다.
+
+    목록 번호는 표시용이며, 본문 번호 사용이나 문장별 근거 검증을 뜻하지 않는다.
 
     answer() 및 직접 /chat의 객체 출처와 평가 결과 형식은 변경하지 않는다.
     """

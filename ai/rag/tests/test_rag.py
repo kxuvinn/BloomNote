@@ -114,15 +114,20 @@ def test_azure_flow_sends_context_and_returns_cited_sources(monkeypatch):
     monkeypatch.setattr(azure, "search", fake_search)
     monkeypatch.setattr(azure, "chat", fake_chat)
     result = answer("오래 보관하려면?", ["rose", "tulip"], received_date="2026-12-01",
-                    settings=AZURE, today=date(2026, 12, 3))
+                    settings=AZURE, today=date(2026, 12, 3), debug=True)
 
     assert seen["filter"] == "search.in(flower_id, 'rose,tulip,care,occasion', ',')"
     assert "받은 지 3일째" in seen["prompt"] and "장미, 튤립" in seen["prompt"]
     assert "[99]" not in result["answer"]
-    assert [s["url"] for s in result["sources"]] == [result["sources"][0]["url"], result["sources"][1]["url"]]
-    assert len(result["sources"]) == 2
+    urls = [s["url"] for s in result["sources"]]
+    assert len(urls) == len(set(urls))
+    assert len(urls) > 2  # 번호로 쓰지 않은 생성 문맥의 자료도 참고 목록에 남긴다.
     # 튤립은 검색 결과에 없었으므로 튤립 절이 보충되어야 함
     assert "튤립 - " in seen["prompt"]
+    trace = result["_debug"]["retrieval"]
+    assert trace["azure"] == ["cut-flower-basics-2", "rose-3"]
+    assert trace["local_supplement"] == ["tulip-3"]
+    assert result["_debug"]["chat_attempted"] is True
 
 
 def test_azure_mode_requires_settings():

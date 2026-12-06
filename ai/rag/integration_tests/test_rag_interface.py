@@ -84,7 +84,7 @@ def test_rag_rejects_invalid_request_shape(rag_interface, payload):
     assert client.post("/chat", json=payload).status_code == 422
 
 
-@pytest.mark.parametrize("raw", ["잘못된 번호 [999]", "출처 없는 사실 설명"])
+@pytest.mark.parametrize("raw", ["잘못된 번호 [999]", "잘못된 형식 [1-999]"])
 def test_rag_citation_validation_returns_503(rag_interface, monkeypatch, raw):
     from bloomnote_rag import azure
     client, _ = rag_interface
@@ -171,3 +171,48 @@ def test_existing_main_maps_rag_failure_to_existing_503(existing_main_service, m
     with pytest.raises(ApiError) as caught:
         service.chat("관리법", ["rose"])
     assert caught.value.status == 503 and caught.value.code == "AI_UNAVAILABLE"
+
+
+def test_both_routes_share_rag_answer_and_only_change_source_representation(rag_interface):
+    client, _ = rag_interface
+    payload = {"message": "관리법 알려줘", "flower_ids": ["rose", "tulip"]}
+    direct = client.post("/chat", json=payload)
+    compatible = client.post("/api/chat", json=payload)
+    assert direct.status_code == compatible.status_code == 200
+    a, b = direct.json(), compatible.json()
+    for key in ("answer", "resolved_flower_ids", "needs_clarification"):
+        assert a[key] == b[key]
+    assert b["sources"] == [f"[{i}] {source['title']} | {source['url']}"
+                             for i, source in enumerate(a["sources"], 1)]
+
+
+@pytest.mark.parametrize("path", ["/chat", "/api/chat"])
+def test_m7_is_a_successful_refusal_on_both_routes_without_azure(rag_interface, monkeypatch, path):
+    from bloomnote_rag import azure
+    client, _ = rag_interface
+    def forbidden(*args, **kwargs):
+        pytest.fail("미지원 질문에 Azure 호출 발생")
+    monkeypatch.setattr(azure, "embed", forbidden)
+    monkeypatch.setattr(azure, "search", forbidden)
+    monkeypatch.setattr(azure, "chat", forbidden)
+    response = client.post(path, json={"message": "벚꽃 꽃말 알려줘", "flower_ids": [], "debug": True})
+    assert response.status_code == 200
+    assert "확인된 자료가 없습니다" in response.json()["answer"]
+    assert response.json()["sources"] == []
+    if path == "/chat":
+        assert response.json()["_debug"]["chat_attempted"] is False
+    else:
+        assert "_debug" not in response.json()
+
+
+@pytest.mark.parametrize("route", ["/chat", "/api/chat"])
+def test_uncited_answer_returns_reference_list_without_api_shape_change(rag_interface, monkeypatch, route):
+    from bloomnote_rag import azure
+    client, _ = rag_interface
+    monkeypatch.setattr(azure, "chat", lambda *args, **kwargs: ("자료에 따른 안내예요.", {}))
+    response = client.post(route, json={"message": "관리법", "flower_ids": ["rose"]})
+    assert response.status_code == 200
+    body = response.json()
+    assert "[1]" not in body["answer"]
+    assert body["sources"]
+    assert all(isinstance(s, dict if route == "/chat" else str) for s in body["sources"])

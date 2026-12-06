@@ -63,10 +63,10 @@ def test_pure_refusal_can_have_empty_sources(monkeypatch, azure_settings, notice
 
 
 @pytest.mark.parametrize("raw,code", [
-    ("벚꽃은 사랑을 뜻해요.", "MISSING_CITATION"),
-    ("확인된 자료가 없어요. 하지만 꽃은 30일 보관돼요.", "MISSING_CITATION"),
-    ("확인된 자료가 없습니다. 장미는 사랑을 뜻해요.", "MISSING_CITATION"),
+    ("잘못된 번호 [99]", "INVALID_CITATION"),
+    ("잘못된 번호 [1-99]", "INVALID_CITATION"),
     ("확인된 자료가 없습니다. [99]", "INVALID_CITATION"),
+    ("   ", "EMPTY"),
 ])
 def test_validation_errors_preserve_usage_and_raw_answer(monkeypatch, azure_settings, raw, code):
     chunks = [next(c for c in all_chunks() if c.sources)]
@@ -93,7 +93,8 @@ def test_empty_gpt_response_preserves_reported_usage(monkeypatch, azure_settings
 
 
 @pytest.mark.parametrize("usage,expected", [
-    ({}, None), ({"total_tokens": 15}, 15),
+    ({}, None), ({"prompt_tokens": 10}, None), ({"completion_tokens": 5}, None),
+    ({"prompt_tokens": None, "completion_tokens": 5}, None), ({"total_tokens": 15}, 15),
     ({"prompt_tokens": 10, "completion_tokens": 5}, 15), ({"total_tokens": 0}, 0),
 ])
 def test_token_total_distinguishes_unknown_usage_from_zero(usage, expected):
@@ -108,9 +109,9 @@ def test_eval_records_failed_usage_without_overwriting_results(tmp_path, monkeyp
     (tmp_path / "questions.json").write_text(json.dumps({"questions": [question]}), encoding="utf-8")
 
     def fail(*args, **kwargs):
-        raise azure.RagUnavailable("MISSING_CITATION", "검증 실패",
+        raise azure.RagUnavailable("INVALID_CITATION", "검증 실패",
                                    usage={"prompt_tokens": 10, "completion_tokens": 5},
-                                   raw_answer="출처 없는 사실 답변")
+                                   raw_answer="잘못된 번호 [99]")
 
     monkeypatch.setattr(run_eval, "answer", fail)
     run_eval.main()
@@ -120,9 +121,70 @@ def test_eval_records_failed_usage_without_overwriting_results(tmp_path, monkeyp
     assert len(list((tmp_path / "results").iterdir())) == 4
     row = json.loads(next((tmp_path / "results").glob("mock-*.json")).read_text(encoding="utf-8"))[0]
     assert row["answer"] is None
-    assert row["raw_answer"] == "출처 없는 사실 답변"
-    assert row["error_code"] == "MISSING_CITATION"
+    assert row["raw_answer"] == "잘못된 번호 [99]"
+    assert row["error_code"] == "INVALID_CITATION"
+    assert row["has_inline_citation"] is True and row["has_reference_sources"] is False
     assert row["prompt_tokens"] == 10 and row["completion_tokens"] == 5
     with next((tmp_path / "results").glob("score_sheet-*.csv")).open(encoding="utf-8-sig", newline="") as f:
         assert next(csv.DictReader(f))["tokens"] == "15"
     assert "합계 토큰 15" in capsys.readouterr().out
+
+
+def test_manifest_records_comparison_inputs_without_credentials():
+    from datetime import date
+    settings = Settings(mode="azure", openai_api_key="fake-openai-key",
+                        search_api_key="fake-query-key", search_admin_api_key="fake-admin-key",
+                        openai_endpoint="https://private-endpoint.example.org")
+    manifest = run_eval.evaluation_manifest(settings, "chosen-deployment", date(2026, 12, 6))
+    serialized = json.dumps(manifest)
+    assert manifest["chat_deployment"] == "chosen-deployment"
+    assert manifest["today_kst"] == "2026-12-06"
+    for key in ("code_sha256", "documents_sha256", "questions_sha256", "prompt_sha256"):
+        assert len(manifest[key]) == 64
+    for secret in ("fake-openai-key", "fake-query-key", "fake-admin-key", "private-endpoint"):
+        assert secret not in serialized
+
+
+def test_eval_unknown_usage_is_not_reported_as_zero(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(run_eval, "HERE", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["run_eval.py"])
+    monkeypatch.setattr(Settings, "from_env", classmethod(lambda cls: Settings()))
+    question = {"id": "X", "category": "검증", "message": "질문", "flower_ids": [], "expected": ["근거"]}
+    (tmp_path / "questions.json").write_text(json.dumps({"questions": [question]}), encoding="utf-8")
+    monkeypatch.setattr(run_eval, "answer", lambda *args, **kwargs: {
+        "answer": "확인된 자료가 없습니다.", "sources": [],
+        "_debug": {"usage": {"prompt_tokens": 10}, "chat_attempted": False,
+                   "retrieval": {"azure": [], "local": [], "local_supplement": []}},
+    })
+    run_eval.main()
+    row = json.loads(next((tmp_path / "results").glob("mock-*.json")).read_text(encoding="utf-8"))[0]
+    assert row["prompt_tokens"] == 10 and row["total_tokens"] is None
+    assert row["chat_attempted"] is False and row["run_info"]["entrypoint"] == "answer (in-process)"
+    with next((tmp_path / "results").glob("score_sheet-*.csv")).open(encoding="utf-8-sig", newline="") as f:
+        scored = next(csv.DictReader(f))
+    assert scored["tokens"] == "" and scored["score_A"] == "" and scored["score_B"] == ""
+    assert "합계 토큰 미확인" in capsys.readouterr().out
+
+
+def test_eval_separates_numberless_references_from_accuracy_and_scoring(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(run_eval, "HERE", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["run_eval.py"])
+    monkeypatch.setattr(Settings, "from_env", classmethod(lambda cls: Settings()))
+    question = {"id": "X", "category": "검증", "message": "질문", "flower_ids": [], "expected": ["근거"]}
+    (tmp_path / "questions.json").write_text(json.dumps({"questions": [question]}), encoding="utf-8")
+    monkeypatch.setattr(run_eval, "answer", lambda *args, **kwargs: {
+        "answer": "번호 없는 답변이에요.",
+        "sources": [{"title": "참고 자료", "url": "https://example.org"}],
+        "_debug": {"usage": {}, "chunks": ["rose-3"], "chat_attempted": True},
+    })
+    run_eval.main()
+    row = json.loads(next((tmp_path / "results").glob("mock-*.json")).read_text(encoding="utf-8"))[0]
+    assert row["has_inline_citation"] is False and row["has_reference_sources"] is True
+    assert row["total_tokens"] is None and row["chunks"] == ["rose-3"]
+    assert row["run_info"]["citation_policy"] == "optional-inline-context-references-v1"
+    with next((tmp_path / "results").glob("score_sheet-*.csv")).open(encoding="utf-8-sig", newline="") as f:
+        scored = next(csv.DictReader(f))
+    assert "has_citation" not in scored
+    assert scored["has_inline_citation"] == "False" and scored["has_reference_sources"] == "True"
+    assert scored["score_A"] == scored["score_B"] == scored["memo"] == ""
+    assert "참고 자료 있음 1/1" in capsys.readouterr().out

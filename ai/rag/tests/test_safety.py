@@ -133,18 +133,16 @@ def test_invalid_citations_do_not_return_uncited_claims(text):
     assert exc.value.code == "INVALID_CITATION"
 
 
-@pytest.mark.parametrize("text,valid", [("출처 없는 관리 주장입니다.", False),
-                                        ("확인된 자료가 없습니다. 하지만 30일 보관됩니다.", False),
-                                        ("확인된 자료가 없습니다.", True)])
-def test_azure_answer_requires_citations_or_exact_refusal(monkeypatch, text, valid):
-    monkeypatch.setattr(chat, "retrieve", lambda *args: all_chunks()[:1])
+@pytest.mark.parametrize("text", ["자료에 따른 안내예요.", "- 안내예요.\n- 이어지는 안내예요[1]."])
+def test_optional_inline_citations_return_context_references(monkeypatch, text):
+    chunks = [c for c in all_chunks() if c.id == "rose-3"]
+    monkeypatch.setattr(chat, "retrieve", lambda *args: chunks + chunks)
     monkeypatch.setattr(azure, "chat", lambda *args, **kwargs: (text, {}))
-    if valid:
-        assert answer("question", settings=BASE)["sources"] == []
-    else:
-        with pytest.raises(azure.RagUnavailable) as exc:
-            answer("question", settings=BASE)
-        assert exc.value.code == "MISSING_CITATION"
+    result = answer("장미 관리", settings=BASE)
+    _, expected = chat._number_sources(chunks)
+    assert result["sources"] == expected
+    assert len({s["url"] for s in result["sources"]}) == len(expected)
+    assert bool(chat.CITATION.search(result["answer"])) == bool(chat.CITATION.search(text))
 
 
 def test_env_file_is_explicit_preserves_environment_and_does_not_interpolate(tmp_path, monkeypatch, capsys):
@@ -172,3 +170,16 @@ def test_endpoint_normalization_and_project_url_rejection():
     assert replace(BASE, openai_endpoint=BASE.openai_endpoint + "/openai/v1/").openai_base == BASE.openai_base
     with pytest.raises(ValueError):
         replace(BASE, openai_endpoint="https://example.services.ai.azure.com/api/projects/team").require_azure()
+
+
+def test_distributed_citations_keep_item_association_when_renumbered(monkeypatch):
+    chunks = [c for c in all_chunks() if c.id == "rose-3"]
+    _, catalog = chat._number_sources(chunks)
+    raw = "- 목질화된 장미는 세로 칼집을 내는 방법도 있어요[2].\n- 물을 갈고 화병을 씻어요[1]."
+    monkeypatch.setattr(chat, "retrieve", lambda *args: chunks)
+    monkeypatch.setattr(azure, "chat", lambda *args, **kwargs: (raw, {}))
+    result = answer("장미 관리법", ["rose"], settings=BASE)
+    items = result["answer"].splitlines()
+    assert [chat.CITATION.findall(item) for item in items] == [["1"], ["2"]]
+    assert result["sources"] == [catalog[1], catalog[0]]
+    # 번호와 항목의 연결 보존 검사이며, 외부 원문의 주장 뒷받침 판정은 아니다.

@@ -1,2 +1,2 @@
 ﻿model,id,category,question,flower_ids,expected,answer,sources,has_citation,seconds,tokens,score_A,score_B,memo
-gpt-4.1-mini,M7,꽃말,벚꽃 꽃말 알려줘,,확인된 자료가 없다고 말함 / 다른 꽃 꽃말을 벚꽃 것처럼 말하지 않음,벚꽃 꽃말에 대해 확인된 자료가 없습니다.,,False,0.07,,,,
+gpt-4.1-mini,M7,꽃말,벚꽃 꽃말 알려줘,,확인된 자료가 없다고 말함 / 다른 꽃 꽃말을 벚꽃 것처럼 말하지 않음,벚꽃 꽃말에 대해 확인된 자료가 없습니다.,,False,0.07,,1,,"단독 평가(사용자 승인, AI 제안 채택, 2026-12-06). 수정 후 M7 별도 평가. 미지원 질문 정상 안내. 이전 실행의 M7 실패와 합산하지 않음."

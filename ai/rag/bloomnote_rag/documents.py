@@ -58,6 +58,7 @@ class Chunk:
     section: str        # 꽃말
     text: str           # 본문 (출처 줄 제외)
     sources: tuple[Source, ...]
+    origin: str = "local"  # 평가용 추적. 검색 텍스트·색인 필드에는 넣지 않음
 
     @property
     def search_text(self) -> str:

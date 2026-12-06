@@ -2,9 +2,9 @@
 
 반환 형식은 API 명세 H1 /chat과 같습니다.
 {
-  "answer": "...[1] ...[2]",
+  "answer": "자연스러운 답변 (인용 번호는 선택)",
   "resolved_flower_ids": ["rose", "tulip"],
-  "sources": [{"title": "...", "url": "..."}],   # 순서 = 답변 속 [1], [2] 번호
+  "sources": [{"title": "...", "url": "..."}],   # 생성에 전달된 자료의 참고 목록; 문장별 검증을 뜻하지 않음
   "needs_clarification": false
 }
 """
@@ -114,6 +114,12 @@ def renumber_citations(text: str, catalog: list[dict]) -> tuple[str, list[dict]]
     return cleaned.strip(), used
 
 
+def _retrieval_trace(chunks: list[Chunk], mode: str) -> dict:
+    local = [c.id for c in chunks if c.origin == "local"]
+    return {"azure": [c.id for c in chunks if c.origin == "azure"], "local": local,
+            "local_supplement": local if mode == "azure" else []}
+
+
 def _mock_answer(chunks: list[Chunk], numbers: dict[str, int]) -> str:
     lines = ["[테스트 응답 · AI 호출 없음] 관련 자료를 찾았어요."]
     for chunk in chunks[:3]:
@@ -161,7 +167,8 @@ def answer(
         result = {"answer": f"{unsupported} 꽃말에 대해 확인된 자료가 없습니다.",
                   "resolved_flower_ids": targets, "sources": [], "needs_clarification": False}
         if debug:
-            result["_debug"] = {"usage": {}, "chunks": [], "context": ""}
+            result["_debug"] = {"usage": {}, "chunks": [], "context": "",
+                                "chat_attempted": False, "retrieval": _retrieval_trace([], settings.mode)}
         return result
 
     names = [known[f].name if f in known else f for f in targets]
@@ -173,30 +180,48 @@ def answer(
 
     chunks = retrieve(query, targets, settings)
     if not chunks:
-        return {"answer": NO_EVIDENCE, "resolved_flower_ids": targets,
-                "sources": [], "needs_clarification": False}
+        result = {"answer": NO_EVIDENCE, "resolved_flower_ids": targets,
+                  "sources": [], "needs_clarification": False}
+        if debug:
+            result["_debug"] = {"usage": {}, "chunks": [], "context": "",
+                                "chat_attempted": False, "retrieval": _retrieval_trace([], settings.mode)}
+        return result
 
     numbers, catalog = _number_sources(chunks)
     bouquet_names = [known[f].name if f in known else f for f in bouquet]
     context = _context_block(chunks, numbers, bouquet_names, day, bouquet_title)
 
     if settings.mode == "azure":
-        raw, usage = azure.chat(build_messages(message, context, history), settings, deployment=deployment)
+        try:
+            raw, usage = azure.chat(build_messages(message, context, history), settings, deployment=deployment)
+        except azure.RagUnavailable as exc:
+            exc.chat_attempted = True
+            exc.retrieval = _retrieval_trace(chunks, settings.mode)
+            exc.chunk_ids = [c.id for c in chunks]
+            raise
     else:
         raw, usage = _mock_answer(chunks, numbers), {}
 
     try:
-        text, sources = renumber_citations(raw, catalog)
-        if settings.mode == "azure" and not sources and not _is_no_evidence_notice(text):
-            raise azure.RagUnavailable("MISSING_CITATION", "답변에 검증 가능한 출처가 없어요.")
+        if not raw.strip():
+            raise azure.RagUnavailable("EMPTY", "모델이 빈 답변을 반환했어요.")
+        text, cited = renumber_citations(raw, catalog)
+        # 생성에 전달한 참고 자료이며, 번호 사용 시 기존 번호 대응을 먼저 보존한다.
+        cited_urls = {source["url"] for source in cited}
+        sources = [] if _is_no_evidence_notice(text) else [
+            *cited, *(source for source in catalog if source["url"] not in cited_urls)]
     except azure.RagUnavailable as exc:
         # API에는 오류만 반환하지만 평가에서는 이미 사용한 토큰과 실패 원문을 보존합니다.
         exc.usage = usage
         exc.raw_answer = raw
         exc.chunk_ids = [c.id for c in chunks]
+        exc.chat_attempted = settings.mode == "azure"
+        exc.retrieval = _retrieval_trace(chunks, settings.mode)
         raise
     result = {"answer": text, "resolved_flower_ids": targets,
               "sources": sources, "needs_clarification": False}
     if debug:  # 평가 스크립트에서만 쓰는 부가 정보
-        result["_debug"] = {"usage": usage, "chunks": [c.id for c in chunks], "context": context}
+        result["_debug"] = {"usage": usage, "chunks": [c.id for c in chunks], "context": context,
+                            "chat_attempted": settings.mode == "azure",
+                            "retrieval": _retrieval_trace(chunks, settings.mode)}
     return result
