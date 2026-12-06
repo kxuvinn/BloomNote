@@ -29,8 +29,10 @@ export type Card = S['CardOut'];
 /** POST /bouquets/{id}/qr */
 export type QrIssue = S['QrOut'];
 
-/** POST /chat — sources 형식은 RAG 연동 때 확정 (지금 mock은 문자열 배열) */
-export type ChatAnswer = Omit<S['ChatOut'], 'sources'> & { sources: string[] };
+/** POST /chat — sources: 지금은 "[1] 기관 · 제목 | URL" 문자열, RAG가 객체 { title, url, publisher? }로 바꿔도 받는다 */
+export type ChatAnswer = Omit<S['ChatOut'], 'sources'> & {
+  sources: (string | { title: string; url?: string; publisher?: string })[];
+};
 /** POST /vision/predict — predicted_flower_ids: 사진에 있다고 판단한 꽃 전부, predicted_flower_id: 1송이 (없으면 null) */
 export type FlowerPrediction = S['PredictOut'];
 
