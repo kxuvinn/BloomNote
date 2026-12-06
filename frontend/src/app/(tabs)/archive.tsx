@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, View } from 'react-native';
 
 import { getRecords } from '@/api';
-import { BouquetArt, FlowerArt, flowerBg } from '@/components/flower-art';
+import { BouquetArt, FlowerArt, iconBg } from '@/components/flower-art';
 import { ErrorBox, Loading } from '@/components/state-view';
 import { Chip } from '@/components/ui/chip';
 import { Icon } from '@/components/ui/icon';
@@ -97,13 +97,13 @@ function ArchiveCard({ item }: { item: ArchiveItem }) {
       style={{ flex: 1 }}
       className={`overflow-hidden rounded-card bg-surface-alt active:opacity-70 ${CARD_H}`}
       onPress={item.open}>
-      <View className={`h-[104px] items-center justify-center ${flowerBg(bouquet ? undefined : item.art)}`}>
+      <View className={`h-[104px] items-center justify-center ${iconBg(bouquet ? undefined : item.art)}`}>
         {item.photo ? (
           <Image source={item.photo} style={{ width: '100%', height: '100%' }} contentFit="cover" />
         ) : bouquet ? (
           <BouquetArt width={92} />
         ) : (
-          <FlowerArt flowerId={item.art} size={84} />
+          <FlowerArt flowerId={item.art} size={84} icon />
         )}
       </View>
       <View className="gap-0.5 px-3 pb-3 pt-2.5">

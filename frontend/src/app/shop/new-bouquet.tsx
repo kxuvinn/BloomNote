@@ -52,10 +52,12 @@ export default function NewBouquet() {
     try {
       const res = await predictFlower(next);
       if (seq !== photoSeq.current) return;
-      // 지금 모델은 꽃 하나만 고르는 단일 분류(확률 합 1)라 2·3등 확률이 높아도 "들어 있다"는 뜻이 아니다.
-      // 그래서 1등(predicted_flower_id)만 자동 선택하고 나머지 후보는 "AI 추천" 표시만 한다.
-      // TODO: 백엔드에 predicted_flower_ids(들어 있다고 판단한 꽃 전부)가 생기면 그 목록을 그대로 선택
-      const ids = res.predicted_flower_id ? [res.predicted_flower_id] : [];
+      // 다중 라벨 모델이 "사진에 있다"고 판단한 꽃 전부(predicted_flower_ids)를 그대로 선택하고,
+      // candidates의 나머지는 "AI 추천" 표시만 한다.
+      // 서버가 아직 예전 버전이라 predicted_flower_ids가 없으면 1등(predicted_flower_id)만
+      const ids =
+        (res.predicted_flower_ids as string[] | undefined) ??
+        (res.predicted_flower_id ? [res.predicted_flower_id] : []);
       setSelected(ids);
       setSuggested(res.candidates.map((c) => c.flower_id).filter((id) => !ids.includes(id)));
       setAi({ state: 'done', count: ids.length });

@@ -48,6 +48,8 @@ export default function FlowerCard() {
       error={error}
       reload={reload}
       token={isExampleId(token) ? undefined : token}
+      // QR을 찍어서 열면 "내 기록" 탭부터 (기록 전이면 바로 입력 폼)
+      initialTab={isExampleId(token) ? '플라워 카드' : '내 기록'}
       // 내 기록 삭제: 이 카드는 다시 "기록 전" 상태로 / 시연용 카드 삭제: 카드가 없어지니 뒤로
       onDeleted={isExampleId(token) ? goBack : reload}
     />

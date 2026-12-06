@@ -60,7 +60,8 @@ export const chat = (body: { message: string; record_id?: string; flower_ids?: s
   api<ChatAnswer>('/chat', { method: 'POST', body });
 /**
  * 사진으로 꽃 인식 (서버 안의 ResNet50 모델). 사진은 서버에 저장되지 않는다.
- * - 후보에는 DB에 있는 꽃만 나온다. 모델이 모르는 꽃이거나 신뢰도 0.6 미만이면 predicted_flower_id가 null
+ * - 후보에는 DB에 있는 꽃만 나온다. predicted_flower_ids: 사진에 있다고 판단한 꽃 전부(없으면 [])
+ * - predicted_flower_id: 가장 확실한 꽃 1송이 (없으면 null)
  */
 export const predictFlower = async (photo: LocalPhoto) => {
   const form = new FormData();

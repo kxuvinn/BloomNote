@@ -62,8 +62,8 @@ export default function FlowerDetail() {
         </View>
       ) : (
         <ScrollView contentContainerClassName="gap-5 px-6 pb-7 pt-3">
-          <View className={`h-60 items-center justify-center rounded-2xl ${flowerBg(flower.flower_id)}`}>
-            <FlowerArt flowerId={flower.flower_id} size={190} />
+          <View className={`h-72 items-center justify-center overflow-hidden rounded-2xl ${flowerBg(flower.flower_id)}`}>
+            <FlowerArt flowerId={flower.flower_id} size={190} fill />
           </View>
 
           <View className="gap-2">
