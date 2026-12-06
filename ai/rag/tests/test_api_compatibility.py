@@ -43,7 +43,8 @@ def test_invalid_internal_result_is_rejected(changes):
 
 def test_backend_request_matches_main_text_trimming_and_default_ids():
     body = BackendChatRequest(message="  질문  ")
-    assert body.model_dump() == {"message": "질문", "flower_ids": []}
+    assert body.model_dump() == {"message": "질문", "flower_ids": [],
+                                 "received_date": None, "bouquet_title": None}
     with pytest.raises(ValidationError):
         BackendChatRequest(message="   ")
 

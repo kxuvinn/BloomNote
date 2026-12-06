@@ -3,14 +3,16 @@ from __future__ import annotations
 
 import httpx
 import math
+import asyncio
 
 from .config import Settings
+from .budget import remaining
 
 SEARCH_API_VERSION = "2024-07-01"
 
 
 class RagUnavailable(RuntimeError):
-    """AI 호출 실패. 백엔드는 503 AI_UNAVAILABLE로 바꿔 응답합니다."""
+    """AI 호출 실패. 시간 초과는 504 AI_TIMEOUT, 나머지는 503 AI_UNAVAILABLE."""
 
     def __init__(self, code: str, message: str, *, usage: dict | None = None,
                  raw_answer: str | None = None):
@@ -21,11 +23,19 @@ class RagUnavailable(RuntimeError):
         super().__init__(message)
 
 
+async def _post_async(url: str, headers: dict, body: dict, timeout: float) -> httpx.Response:
+    # No retries. Both the per-call cap and request's remaining budget cover all I/O,
+    # including a slowly streaming body. Cancellation closes the active connection.
+    async with asyncio.timeout(timeout):
+        async with httpx.AsyncClient(timeout=timeout, follow_redirects=False) as client:
+            return await client.post(url, headers=headers, json=body)
+
+
 def _post(url: str, headers: dict, body: dict, timeout: float, what: str) -> dict:
     try:
-        with httpx.Client(timeout=timeout, follow_redirects=False) as client:
-            response = client.post(url, headers=headers, json=body)
-    except httpx.TimeoutException:
+        response = asyncio.run(_post_async(url, headers, body, remaining(timeout)))
+        remaining(timeout)
+    except (TimeoutError, httpx.TimeoutException):
         raise RagUnavailable("TIMEOUT", f"{what} 응답 시간이 초과됐어요.") from None
     except httpx.RequestError:
         raise RagUnavailable("UNREACHABLE", f"{what}에 연결할 수 없어요.") from None

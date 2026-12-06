@@ -1,4 +1,7 @@
 """1번(이미지 분류)·2번(RAG 챗봇) 호출부. USE_MOCK=true면 외부 호출이 전혀 없다."""
+import asyncio
+from datetime import date
+
 import httpx
 
 from .. import config
@@ -65,7 +68,28 @@ def summarize(candidates: list[dict]) -> dict:
     }
 
 
-def chat(message: str, flower_ids: list[str]) -> dict:
+def _chat_timeout() -> ApiError:
+    return ApiError(504, "AI_TIMEOUT", "AI 응답 시간이 초과되었습니다. 잠시 후 다시 시도해주세요.")
+
+
+async def _chat_post(url: str, payload: dict) -> dict:
+    # Bound the whole exchange, including body reads; cancellation closes HTTP I/O.
+    try:
+        async with asyncio.timeout(config.CHAT_TIMEOUT_SECONDS):
+            async with httpx.AsyncClient(timeout=config.CHAT_TIMEOUT_SECONDS, follow_redirects=False) as client:
+                response = await client.post(url, json=payload)
+                if response.status_code == 504:
+                    raise _chat_timeout()
+                response.raise_for_status()
+                return response.json()
+    except (TimeoutError, httpx.TimeoutException):
+        raise _chat_timeout() from None
+    except (httpx.HTTPError, ValueError):
+        raise _unavailable() from None
+
+
+def chat(message: str, flower_ids: list[str], *, received_date: date | None = None,
+         bouquet_title: str | None = None) -> dict:
     if config.USE_MOCK:
         return {
             "answer": "(테스트 응답) 줄기 끝을 사선으로 자르고, 물은 매일 갈아주세요.",
@@ -73,8 +97,13 @@ def chat(message: str, flower_ids: list[str]) -> dict:
             "sources": ["mock"],
             "needs_clarification": False,
         }
-    data = _post(f"{config.CHAT_API_URL}/api/chat" if config.CHAT_API_URL else "",
-                 {"message": message, "flower_ids": flower_ids})
+    if not config.CHAT_API_URL:
+        raise _unavailable()
+    data = asyncio.run(_chat_post(f"{config.CHAT_API_URL}/api/chat", {
+        "message": message, "flower_ids": flower_ids,
+        "received_date": received_date.isoformat() if received_date is not None else None,
+        "bouquet_title": bouquet_title,
+    }))
     if "answer" not in data:
         raise _unavailable()
     return {

@@ -18,6 +18,8 @@ from .config import Settings
 from .documents import Chunk, find_flowers_in_text, flower_documents
 from .prompt import build_messages
 from .retrieval import retrieve
+from .budget import within_budget
+from .dates import received_date_value
 
 KST = timezone(timedelta(hours=9))
 NO_EVIDENCE = "확인된 자료가 없습니다. 지금은 장미·튤립 등 BloomNote에 등록된 꽃의 꽃말과 관리법을 안내할 수 있어요."
@@ -45,13 +47,9 @@ def _is_no_evidence_notice(text: str) -> bool:
 
 def _days_since(received_date: str | date | None, today: date | None) -> int | None:
     """받은 날 = 1일째."""
-    if not received_date:
+    received_date = received_date_value(received_date)
+    if received_date is None:
         return None
-    if isinstance(received_date, str):
-        try:
-            received_date = date.fromisoformat(received_date[:10])
-        except ValueError:
-            return None
     today = today or datetime.now(KST).date()
     diff = (today - received_date).days
     return diff + 1 if diff >= 0 else None
@@ -129,6 +127,7 @@ def _mock_answer(chunks: list[Chunk], numbers: dict[str, int]) -> str:
     return "\n".join(lines)
 
 
+@within_budget
 def answer(
     message: str,
     flower_ids: list[str] | None = None,
@@ -160,7 +159,7 @@ def answer(
     bouquet = list(dict.fromkeys(flower_ids or []))
     mentioned = find_flowers_in_text(message)
     targets = list(dict.fromkeys([*bouquet, *mentioned]))
-    day = _days_since(received_date, today) if bouquet else None
+    day = _days_since(received_date, today)
 
     unsupported = _unsupported_meaning_subject(message)
     if unsupported:

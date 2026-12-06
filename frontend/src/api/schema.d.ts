@@ -389,12 +389,18 @@ export interface components {
     schemas: {
         /** Body_add_image_records__record_id__images_post */
         Body_add_image_records__record_id__images_post: {
-            /** Image */
+            /**
+             * Image
+             * Format: binary
+             */
             image: string;
         };
         /** Body_create_bouquet_bouquets_post */
         Body_create_bouquet_bouquets_post: {
-            /** Photo */
+            /**
+             * Photo
+             * Format: binary
+             */
             photo: string;
             /**
              * Flower Ids
@@ -404,7 +410,10 @@ export interface components {
         };
         /** Body_predict_upload_vision_predict_upload_post */
         Body_predict_upload_vision_predict_upload_post: {
-            /** Image */
+            /**
+             * Image
+             * Format: binary
+             */
             image: string;
         };
         /** BouquetOut */
@@ -2517,6 +2526,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
+            /** @description AI_TIMEOUT: AI 응답 시간 초과 */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
         };
     };
     schedule_records__record_id__schedule_get: {
@@ -2777,6 +2795,15 @@ export interface operations {
             };
             /** @description AI 응답 실패 */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description AI_TIMEOUT: AI 응답 시간 초과 */
+            504: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -26,6 +26,9 @@ def block_external_network(monkeypatch):
 
     monkeypatch.setattr(socket.socket, "connect", local_socketpair_only)
     monkeypatch.setattr(httpx.HTTPTransport, "handle_request", reject_http)
+    async def reject_async_http(*args, **kwargs):
+        pytest.fail("Async HTTP must use ASGI or a fake response")
+    monkeypatch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", reject_async_http)
 
 
 @pytest.fixture(scope="session")

@@ -69,11 +69,11 @@ def connected(backend_app, monkeypatch):
         return "자료에 따른 안내예요 [1].", {"prompt_tokens": 10, "completion_tokens": 5}
     monkeypatch.setattr(azure, "chat", fake_gpt)
     rag_client = TestClient(dev_server.app)
-    def fake_post(url, *, json, timeout):
-        assert url == "http://rag.test/chat"
+    async def fake_post(self, url, *, json):
+        assert url == "http://rag.test/api/chat"
         captured["payload"] = json
-        return rag_client.post("/chat", json=json)
-    monkeypatch.setattr(httpx, "post", fake_post)
+        return rag_client.post("/api/chat", json=json)
+    monkeypatch.setattr(httpx.AsyncClient, "post", fake_post)
     client = TestClient(backend_app)
     yield SimpleNamespace(client=client, db=db, user=user, other=other, record=record,
                           captured=captured, headers={"X-User-Id": user.user_id},
@@ -85,7 +85,7 @@ def connected(backend_app, monkeypatch):
     engine.dispose()
 
 
-@pytest.mark.skip(reason='백엔드·프런트 변경은 범위 밖이라 되돌렸습니다. README 전달 사항 구현 후 활성화하세요.')
+@pytest.mark.skip(reason='history 전달 및 객체형 출처를 전제로 함. 이번 범위는 날짜·제목이며 별도 테스트로 검증.')
 def test_record_chat_crosses_real_router_service_and_rag_with_fake_azure(connected):
     c = connected
     response = c.client.post("/chat", json={"message": "관리법 알려줘", "record_id": c.record.record_id}, headers=c.headers)
@@ -106,7 +106,6 @@ def test_record_chat_crosses_real_router_service_and_rag_with_fake_azure(connect
     assert len(stored) == 1 and stored[0].sources == body["sources"]
 
 
-@pytest.mark.skip(reason='백엔드·프런트 변경은 범위 밖이라 되돌렸습니다. README 전달 사항 구현 후 활성화하세요.')
 def test_explicit_flower_override_preserves_existing_backend_behavior(connected):
     c = connected
     response = c.client.post("/chat", json={"message": "관리법", "record_id": c.record.record_id,
@@ -115,7 +114,7 @@ def test_explicit_flower_override_preserves_existing_backend_behavior(connected)
     assert c.captured["payload"]["flower_ids"] == ["daisy"]
 
 
-@pytest.mark.skip(reason='백엔드·프런트 변경은 범위 밖이라 되돌렸습니다. README 전달 사항 구현 후 활성화하세요.')
+@pytest.mark.skip(reason='main에서 history=[] 전달을 전제로 함. history 연동은 대화 저장 정책 확정 후 진행.')
 def test_general_chat_does_not_leak_other_record_context(connected):
     c = connected
     response = c.client.post("/chat", json={"message": "일반 관리법", "flower_ids": ["rose"]}, headers=c.headers)
@@ -136,8 +135,11 @@ def test_authorization_stops_before_rag(connected, case, expected):
     assert "payload" not in c.captured
 
 
-@pytest.mark.parametrize("failure", ["rag_unavailable", "bad_source", "missing_answer", "bad_boolean", "timeout"])
-@pytest.mark.skip(reason='백엔드·프런트 변경은 범위 밖이라 되돌렸습니다. README 전달 사항 구현 후 활성화하세요.')
+@pytest.mark.parametrize("failure", ["rag_unavailable",
+    pytest.param("bad_source", marks=pytest.mark.skip(reason='객체형 출처 검증은 이번 범위 밖. 기존 string[] 유지.')),
+    "missing_answer",
+    pytest.param("bad_boolean", marks=pytest.mark.skip(reason='RAG 응답 전체 strict 검증은 이번 범위 밖.')),
+    "timeout"])
 def test_invalid_or_failed_rag_is_503_and_not_saved(connected, monkeypatch, failure):
     from bloomnote_rag import azure
     c = connected
@@ -147,21 +149,22 @@ def test_invalid_or_failed_rag_is_503_and_not_saved(connected, monkeypatch, fail
             raise azure.RagUnavailable("TIMEOUT", "fake timeout")
         monkeypatch.setattr(azure, "chat", fail)
     else:
-        def bad_reply(url, **kwargs):
+        async def bad_reply(self, url, **kwargs):
             if failure == "timeout": raise httpx.ReadTimeout("fake timeout")
             body = {"answer": "답변", "resolved_flower_ids": ["rose"], "sources": [], "needs_clarification": False}
             if failure == "bad_source": body["sources"] = ["mock"]
             if failure == "missing_answer": del body["answer"]
             if failure == "bad_boolean": body["needs_clarification"] = "false"
             return httpx.Response(200, json=body, request=httpx.Request("POST", url))
-        monkeypatch.setattr(httpx, "post", bad_reply)
+        monkeypatch.setattr(httpx.AsyncClient, "post", bad_reply)
     response = c.client.post("/chat", json={"message": "실패할 질문", "record_id": c.record.record_id}, headers=c.headers)
-    assert response.status_code == 503
-    assert response.json()["error_code"] == "AI_UNAVAILABLE"
+    timed_out = failure in ("rag_unavailable", "timeout")
+    assert response.status_code == (504 if timed_out else 503)
+    assert response.json()["error_code"] == ("AI_TIMEOUT" if timed_out else "AI_UNAVAILABLE")
     assert c.db.scalar(select(func.count()).select_from(c.ChatHistory)) == before
 
 
-@pytest.mark.skip(reason='백엔드·프런트 변경은 범위 밖이라 되돌렸습니다. README 전달 사항 구현 후 활성화하세요.')
+@pytest.mark.skip(reason='mock 출처를 빈 객체 배열로 바꾸는 전제. 이번에는 기존 문자열 출처를 유지.')
 def test_mock_sources_are_an_empty_object_array(connected, monkeypatch):
     from app import config
     c = connected
@@ -199,3 +202,49 @@ def test_chat_openapi_contract_is_unchanged(backend_app):
     for name in ("ChatIn", "ChatOut"):
         assert current["components"]["schemas"][name] == stored["components"]["schemas"][name]
     assert current["paths"]["/chat"] == stored["paths"]["/chat"]
+
+
+def test_record_context_reaches_answer_without_history_or_source_change(connected, monkeypatch):
+    import dev_server
+    original = dev_server.answer
+    seen = {}
+    def capture(*args, **kwargs):
+        seen.update(kwargs)
+        return original(*args, **kwargs)
+    monkeypatch.setattr(dev_server, "answer", capture)
+    c = connected
+    response = c.client.post("/chat", json={"message": "관리법 알려줘", "record_id": c.record.record_id,
+        "received_date": "1999-01-01", "bouquet_title": "untrusted"}, headers=c.headers)
+    assert response.status_code == 200, response.text
+    assert c.captured["payload"]["received_date"] == "2026-12-04"
+    assert c.captured["payload"]["bouquet_title"] == "졸업 선물"
+    assert "history" not in c.captured["payload"]
+    assert seen["received_date"] == date(2026, 12, 4)
+    assert seen["bouquet_title"] == "졸업 선물"
+    prompt = c.captured["messages"][-1]["content"]
+    assert "받은 지 3일째" in prompt and "졸업 선물" in prompt
+    assert all(isinstance(s, str) for s in response.json()["sources"])
+    assert c.record.received_date == date(2026, 12, 4) and c.record.title == "졸업 선물"
+
+
+def test_general_and_undated_record_have_no_invented_context(connected):
+    c = connected
+    c.record.received_date = None
+    c.record.title = ""
+    c.db.commit()
+    for extra in ({}, {"record_id": c.record.record_id}):
+        response = c.client.post("/chat", json={"message": "관리법", **extra}, headers=c.headers)
+        assert response.status_code == 200
+        payload = c.captured["payload"]
+        assert payload["received_date"] is None
+        assert payload["bouquet_title"] == ("" if extra else None)
+        assert "history" not in payload
+
+
+def test_record_care_uses_same_authorized_context(connected):
+    c = connected
+    response = c.client.get(f"/records/{c.record.record_id}/care", headers=c.headers)
+    assert response.status_code == 200
+    assert c.captured["payload"]["received_date"] == "2026-12-04"
+    assert c.captured["payload"]["bouquet_title"] == "졸업 선물"
+    assert "받은 지 3일째" in c.captured["messages"][-1]["content"]

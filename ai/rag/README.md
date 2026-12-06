@@ -79,7 +79,7 @@ ai/rag/
 
 ## 실행과 환경설정
 
-아래 명령은 저장소 루트에서 시작하며, 이후에는 `ai/rag/`에서 실행합니다. Python 3.10 이상을 사용합니다.
+아래 명령은 저장소 루트에서 시작하며, 이후에는 `ai/rag/`에서 실행합니다. Python 3.11 이상을 사용합니다.
 
 ```powershell
 cd ai/rag
@@ -103,7 +103,8 @@ python -m pip install -r requirements.txt
 | `AZURE_SEARCH_ANALYZER` | 기본 `ko.microsoft` |
 | `RAG_TOP_K` | 검색 개수, 기본 `6` |
 | `RAG_MAX_ANSWER_TOKENS` | 답변 최대 토큰, 기본 `700` |
-| `RAG_TIMEOUT_SECONDS` | 호출 제한 시간, 기본 `15`초 |
+| `RAG_TIMEOUT_SECONDS` | 호출별 전체 HTTP 제한, 기본 `15`초 (재시도 없음) |
+| `RAG_TOTAL_TIMEOUT_SECONDS` | `answer()` 전체 시간 예산, 기본 `25`초. 매 호출은 호출별 제한과 전체 남은 시간 중 작은 값을 사용 |
 | `RAG_DOCUMENTS_DIR` | 문서 경로, 기본 패키지 상위의 `documents/` |
 
 Azure 답변에는 OpenAI 설정·답변 배포·Search 검색용 인증이 필요합니다. 색인에는 OpenAI 임베딩 설정·Search 관리자 인증이 필요합니다.
@@ -162,7 +163,7 @@ python -m uvicorn dev_server:app --host 127.0.0.1 --port 8001 --env-file .env
 앱 POST /chat {message, record_id?, flower_ids?}
   → 기존 backend/app/routers/ai.py (기록 소유권·꽃 ID 처리)
   → 기존 backend/app/services/ai.py
-  → CHAT_API_URL + /api/chat {message, flower_ids}
+  → CHAT_API_URL + /api/chat {message, flower_ids, received_date?, bouquet_title?}
   → ai/rag/dev_server.py 호환 엔드포인트
   → answer() → to_backend_response()
 ```
@@ -170,7 +171,7 @@ python -m uvicorn dev_server:app --host 127.0.0.1 --port 8001 --env-file .env
 | 항목 | main의 기존 규격과 RAG의 대응 |
 |---|---|
 | 호출 경로 | 백엔드가 사용하는 `/api/chat`을 RAG 서버에 추가했습니다. main의 경로를 바꾸지 않습니다. |
-| 내부 요청 | message·flower_ids만 받습니다. message 공백 제거·1~1000자 제한, flower_ids 기본 빈 배열로 main과 맞췄습니다. |
+| 내부 요청 | message·flower_ids와 선택 received_date·bouquet_title을 받습니다. message 공백 제거·1~1000자 제한, flower_ids 기본 빈 배열로 main과 맞췄습니다. |
 | 내부 응답 | answer, resolved_flower_ids, sources, needs_clarification을 반환합니다. 기존 ChatOut의 필드와 동일합니다. |
 | 앱 출처 | 기존 앱이 string[]을 기대하므로 `/api/chat`에서만 `"[1] 제목 | URL"` 형식으로 변환합니다. 인용 순서·URL은 보존하며 근거를 새로 만들지 않습니다. |
 | RAG 직접 검증 | 기존 `/chat`, `answer()`, 평가 결과는 `{title, url}` 객체 출처를 유지합니다. 직접 `/chat`은 날짜·제목·history도 받습니다. |
@@ -183,10 +184,10 @@ RAG 서버 기본 주소를 `CHAT_API_URL`로 지정하면 기존 백엔드 코�
 
 ### 현재 API에서 해결할 수 없는 제한·담당자 전달 사항
 
-- main은 기록에서 `record.bouquet.flowers`의 ID를 조회하지만 받은 날짜·제목·대화 이력은 RAG에 전달하지 않습니다. RAG가 `record_id`로 DB를 조회하거나 누락 정보를 추측하지 않습니다. 따라서 메인 앱 경로에서는 받은 지 N일째 안내·기록 제목·이전 문답 반영을 보장할 수 없습니다. 직접 RAG `/chat`에서만 이 정보를 명시해 검증할 수 있습니다.
-- 이 정보를 실제 앱 경로에서도 쓰려면 담당자가 기존 내부 요청 확장 여부를 별도 결정해야 합니다. 이번 변경에는 포함하지 않습니다. 세션 ID가 없는 일반 대화의 이력 구분 정책도 별도입니다.
+- main은 `current_user`와 `owned_record()`로 인증·소유권을 확인한 기록에서 꽃 ID·받은 날짜·제목을 읽어 서비스 → HTTP `/api/chat` → `BackendChatRequest` → `answer()`로 전달합니다. 클라이언트가 지정한 날짜·제목은 사용하지 않습니다. DB/함수 내부는 `date`, HTTP JSON은 `YYYY-MM-DD`이며, 잘못된 날짜는 RAG HTTP에서 422, 직접 `answer()`에서 ValueError입니다. 없는 선택 필드는 None으로 동작합니다.
+- history는 main에서 아직 전달하지 않습니다. 기존 ChatHistory 저장 방식은 유지하며, 대화 저장·세션 구분 정책 확정 후 연동합니다. 직접 RAG `/chat`의 기존 history 지원은 유지합니다.
 - 기존 앱은 출처 문자열을 표시하므로 URL을 텍스트로 보존합니다. 객체 출처·클릭 가능한 링크나 대화 재열기 시 출처 복원은 이번 호환 범위를 넘습니다. 원래 폰의 ai-history는 질문·답변만 저장합니다.
-- 기존 백엔드는 성공 결과를 ChatHistory JSON에 저장합니다. 이번 테스트는 main 라우터의 add/commit 호출을 가짜 Session으로 검사했으며 실제 DB 쓰기·연결은 하지 않았습니다. RAG는 자체 DB 저장을 하지 않습니다.
+- 기존 백엔드는 성공 결과를 ChatHistory JSON에 저장합니다. 통합 검사는 임시 SQLite와 가짜 Session을 사용하며, 실제 서비스 DB에 연결하지 않습니다. 실패·시간 초과 결과는 저장하지 않습니다. RAG는 자체 DB 저장을 하지 않습니다.
 - `dev_server.py`는 인증·운영 보안이 없는 로컬 개발 서버입니다. 운영 내부 접근 제어·배포·실제 Azure 검증은 별도입니다.
 - 안개꽃 `babys-breath`는 RAG 12종에는 있지만 기존 DB 시드 11종에는 없습니다. 기존 11종 ID·DB 모델은 그대로이며, 꽃 DB 갱신과 새 종 반영은 담당자의 검토·승인이 필요합니다.
 
@@ -245,7 +246,17 @@ python -m pip install -r requirements-integration.txt
 python -m pytest integration_tests -q
 ```
 
-`test_rag_interface.py`는 RAG 서버의 `/chat`·`/api/chat`과 **수정하지 않은 main 서비스·라우터**를 사용합니다. HTTP는 ASGI 클라이언트로, 임베딩·검색·GPT는 가짜 응답으로 대체합니다. 기존 main의 경로·요청·문자열 출처·503 변환과 기록 꽃 ID 전달을 확인합니다. 새 main 호환 경로 검사는 가짜 Session만 사용해 실제 DB 쓰기 없이 수행합니다.
+`test_rag_interface.py`와 `test_backend_chat.py`는 main 라우터·서비스 → RAG `/api/chat` → `answer()`를 ASGI·가짜 Azure 응답으로 검사합니다. 문자열 출처, 날짜·제목, 선택 필드 호환성, 인증·소유권, 실패 시 저장 방지와 504/503 구분을 확인합니다. `test_chat_budget.py`는 느린 임베딩·검색·GPT와 응답 본문을 모사해 전체 예산·호출별 제한·HTTP 취소와 연결 닫힘을 검사합니다.
+
+기존 skip 9건 중 꽃 override, RAG 시간 초과, HTTP 시간 초과, answer 누락 4건을 활성화했습니다. 나머지 5건은 history·객체형 출처를 요구하는 기록 테스트, history를 요구하는 일반 채팅 테스트, 객체형 출처 검증, 전체 응답 strict 검증, mock 객체형 출처 테스트입니다. 해당 전제가 이번 범위 밖이므로 이유를 명시해 유지하고 날짜·제목·일반 요청은 별도로 검사합니다.
+
+### 채팅 시간 예산과 취소
+
+Python 3.11+를 사용합니다. 기본 제한은 RAG 전체 **25초** < 백엔드 채팅 HTTP 전체 **30초** < 프런트 채팅 **35초**입니다. 다른 백엔드 AI/프런트 API의 기본 20초는 유지합니다. 환경 설정을 바꿀 때도 이 순서와 응답 전달 여유를 유지해야 합니다.
+
+기존 동기 라우터·`answer()`는 유지하고 각 HTTP 호출을 `asyncio.run()` 안의 AsyncClient와 `asyncio.timeout()`으로 실행합니다. 별도 작업 스레드를 시간 초과로 방치하지 않으며, 단조 시계의 요청별 deadline에서 이미 쓴 시간을 빼 다음 호출을 제한합니다. 재시도는 없고 예산이 소진되면 다음 호출을 시작하지 않습니다. 시간 초과는 `504 {error_code: "AI_TIMEOUT", message: ...}`, 그 외 AI 실패는 기존 `503 AI_UNAVAILABLE`입니다. 앱의 자체 AbortController 만료는 기존 `TIMEOUT` 오류입니다.
+
+시간 초과 시 활성 HTTP 작업·응답 본문 읽기를 취소하고 연결을 닫습니다. 사용자가 중간에 화면을 닫거나 연결을 끊는 이벤트는 현재 동기 서버 경로에서 RAG까지 전파하지 않으므로, 해당 작업은 내부 예산까지 진행될 수 있습니다. 원격 Azure가 이미 시작한 연산의 중단까지 보장하지는 않습니다. 배포용 서버·접근 제어는 별도 작업입니다.
 
 기존 소유권·꽃 모델 호환성·Chat OpenAPI 검사는 테스트 전용 메모리 SQLite 또는 모델 생성자만 사용합니다. 실제 DB와 `.env`는 사용하지 않습니다. dotenv 자동 로딩·실제 HTTP 전송·외부 네트워크는 차단합니다. RAG의 Azure 모드에서 빠진 꽃을 로컬 문서로 보충하는 동작도 검사합니다.
 
@@ -261,9 +272,9 @@ PR의 실패 로그에서 CI는 FastAPI 0.165.2를 사용하며 `python -m scrip
 - `Body_create_bouquet_bouquets_post.properties.photo`
 - `Body_predict_upload_vision_predict_upload_post.properties.image`
 
-이는 RAG와 무관한 기존 main의 생성 환경 차이입니다. 생성 명령의 출력은 임시 경로에서 확인했고, `shared/openapi.json`과 생성된 앱 API 타입은 수정하지 않았습니다. `/chat` 경로 및 `ChatIn`·`ChatOut` 계약이 기존 JSON과 동일한지도 통합 테스트로 확인합니다. FastAPI 생성 환경을 고정할지 업로드 스키마를 별도 갱신할지는 백엔드 담당자와 결정해야 합니다.
+현재 변경에서는 `/chat`의 504 오류 명세를 추가하고 저장소 절차대로 OpenAPI와 앱 타입을 재생성합니다. 설치된 FastAPI 생성기의 업로드 3개 필드 `format: binary`도 결과에 포함되며, 업로드 실행 코드는 바꾸지 않습니다. `ChatIn`·`ChatOut`의 본문 형식은 유지하고 저장된 명세와 코드의 일치를 검사합니다.
 
-직전 작업에서 확인한 프런트 검사 결과는 연결 변경을 되돌리기 전의 기록입니다. 이번에는 프런트를 수정·검사하지 않습니다. 호환은 RAG 서버에서 문자열로 변환하는 방식으로 구현합니다. 기존 저장소에는 ESLint 설정이 없어 `expo lint`가 자동 설치·설정을 시도했으며 래퍼 버전 감지에서 실패했습니다. 자동 생성된 설정으로 ESLint를 직접 실행하면 기존 `src/hooks/use-api.ts`의 `react-hooks/use-memo`, `react-hooks/set-state-in-effect` 오류 2개와 다른 파일의 미사용 import 경고 3개가 남습니다. 직전 작업에서 자동 생성한 패키지·잠금 파일·lint 설정 변경도 이미 복원했으며, 이 문제는 별도 정리가 필요합니다. 실제 모바일 화면에서의 시각·터치 검증은 수행하지 않았습니다.
+프런트 타입 검사와 `node --test scripts/test-chat.cjs`로 채팅 35초·기본 20초·504 전달·fetch 취소를 검사합니다. 전체 lint는 기존 `src/hooks/use-api.ts`의 `react-hooks/use-memo`, `react-hooks/set-state-in-effect` 오류 2개와 다른 파일의 미사용 import 경고 3개가 남습니다. 자동 생성된 lint 설정은 결과물에서 제외합니다. 실제 모바일 화면에서의 시각·터치 검증은 수행하지 않았습니다.
 
 평가 문항은 꽃말 7개·관리 7개·상황 추천 6개입니다. 먼저 Mock으로 평가 파일 생성 흐름을 확인할 수 있습니다.
 

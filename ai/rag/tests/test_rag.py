@@ -74,7 +74,8 @@ def test_days_since_received():
     assert chat._days_since("2026-12-01", date(2026, 12, 3)) == 3
     assert chat._days_since("2026-12-03", date(2026, 12, 3)) == 1
     assert chat._days_since("2026-12-05", date(2026, 12, 3)) is None
-    assert chat._days_since("잘못된 날짜", date(2026, 12, 3)) is None
+    with pytest.raises(ValueError, match="received_date"):
+        chat._days_since("잘못된 날짜", date(2026, 12, 3))
 
 
 def test_filter_expression():

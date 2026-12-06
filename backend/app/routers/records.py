@@ -10,7 +10,7 @@ from ..db import get_db
 from ..deps import current_user
 from ..errors import forbidden, not_found
 from ..models import CareSchedule, FlowerRecord, FlowerStatus, RecordImage, User
-from ..schemas import (CareOut, Page, RecordImageOut, RecordIn, RecordOut, RecordPatch,
+from ..schemas import (CareOut, ErrorOut, Page, RecordImageOut, RecordIn, RecordOut, RecordPatch,
                        ScheduleOut, StatusIn, StatusOut, listing, record_out)
 from ..services import ai
 from ..services.storage import save_image
@@ -97,14 +97,16 @@ def add_image(record_id: str, image: UploadFile = File(...), user: User = Depend
     return {"image_id": row.image_id, "image_url": row.image_url}
 
 
-@router.get("/{record_id}/care", response_model=CareOut)
+@router.get("/{record_id}/care", response_model=CareOut,
+            responses={504: {"model": ErrorOut, "description": "AI_TIMEOUT: AI 응답 시간 초과"}})
 def care(record_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
     record = owned_record(db, record_id, user)
     flowers = record.bouquet.flowers
     names = ", ".join(f.name for f in flowers)
     last = record.statuses[-1].condition if record.statuses else "good"
     state = {"good": "싱싱한", "wilting": "시들기 시작한", "withered": "많이 시든"}[last]
-    result = ai.chat(f"{state} {names} 관리법을 알려줘", [f.flower_id for f in flowers])
+    result = ai.chat(f"{state} {names} 관리법을 알려줘", [f.flower_id for f in flowers],
+                     received_date=record.received_date, bouquet_title=record.title)
     return {"care": result["answer"], "sources": result["sources"]}
 
 

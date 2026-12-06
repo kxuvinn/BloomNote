@@ -7,7 +7,7 @@ from ..db import get_db
 from ..deps import current_user
 from ..errors import ApiError, bad_request
 from ..models import ChatHistory, Flower, User
-from ..schemas import (ChatIn, ChatOut, Page, PredictIn, PredictOut, RecommendationOut,
+from ..schemas import (ChatIn, ChatOut, ErrorOut, Page, PredictIn, PredictOut, RecommendationOut,
                        RecommendIn, flower_out, listing)
 from ..services import ai
 from .records import owned_record
@@ -15,13 +15,16 @@ from .records import owned_record
 router = APIRouter(tags=["AI 연동"])
 
 
-@router.post("/chat", response_model=ChatOut)
+@router.post("/chat", response_model=ChatOut,
+             responses={504: {"model": ErrorOut, "description": "AI_TIMEOUT: AI 응답 시간 초과"}})
 def chat(body: ChatIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
     flower_ids = body.flower_ids
+    received_date = bouquet_title = None
     if body.record_id:
         record = owned_record(db, body.record_id, user)
         flower_ids = flower_ids or [f.flower_id for f in record.bouquet.flowers]
-    result = ai.chat(body.message, flower_ids)
+        received_date, bouquet_title = record.received_date, record.title
+    result = ai.chat(body.message, flower_ids, received_date=received_date, bouquet_title=bouquet_title)
     db.add(ChatHistory(user_id=user.user_id, record_id=body.record_id, question=body.message,
                        answer=result["answer"], sources=result["sources"]))
     db.commit()

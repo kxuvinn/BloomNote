@@ -1,15 +1,21 @@
 """기존 main 백엔드·앱 계약에 맞추는 RAG 쪽 변환. DB·외부 통신 없음."""
 from typing import Annotated
+from datetime import date
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints, ValidationError
 
 from .azure import RagUnavailable
+from .dates import received_date_value
+
+ReceivedDate = Annotated[date | None, BeforeValidator(received_date_value)]
 
 
 class BackendChatRequest(BaseModel):
     # backend.app.schemas.ChatIn의 텍스트 규칙과 내부 HTTP 요청을 따른다.
     message: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
     flower_ids: list[str] = Field(default_factory=list)
+    received_date: ReceivedDate = None
+    bouquet_title: str | None = None
 
 
 class BackendChatResponse(BaseModel):

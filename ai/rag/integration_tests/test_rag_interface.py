@@ -102,8 +102,8 @@ def test_rag_external_failures_are_sanitized(rag_interface, monkeypatch, code):
         raise azure.RagUnavailable(code, "가짜 상세 오류")
     monkeypatch.setattr(azure, "chat", fail)
     response = client.post("/chat", json={"message": "관리법", "flower_ids": ["rose"]})
-    assert response.status_code == 503
-    assert response.json()["error_code"] == "AI_UNAVAILABLE"
+    assert response.status_code == (504 if code == "TIMEOUT" else 503)
+    assert response.json()["error_code"] == ("AI_TIMEOUT" if code == "TIMEOUT" else "AI_UNAVAILABLE")
     assert "가짜 상세 오류" not in response.text
 
 
@@ -115,12 +115,12 @@ def existing_main_service(backend_app, rag_interface, monkeypatch):
     client, seen = rag_interface
     monkeypatch.setattr(config, "USE_MOCK", False)
     monkeypatch.setattr(config, "CHAT_API_URL", "http://rag.test")
-    def fake_post(url, *, json, timeout):
+    async def fake_post(self, url, *, json):
         assert url == "http://rag.test/api/chat"
-        assert set(json) == {"message", "flower_ids"}
+        assert set(json) == {"message", "flower_ids", "received_date", "bouquet_title"}
         seen["main_payload"] = json
         return client.post("/api/chat", json=json)
-    monkeypatch.setattr(httpx, "post", fake_post)
+    monkeypatch.setattr(httpx.AsyncClient, "post", fake_post)
     return ai, seen
 
 
@@ -154,8 +154,10 @@ def test_existing_main_record_mapping_uses_fake_session_without_db(existing_main
     db = FakeSession()
     response = router.chat(ChatIn(message="관리법", record_id="record-test", flower_ids=override), user=user, db=db)
     assert seen["main_payload"]["flower_ids"] == (override or ["rose", "tulip"])
-    assert "received_date" not in seen["main_payload"] and "history" not in seen["main_payload"]
-    assert record.title not in seen["messages"][-1]["content"]
+    assert seen["main_payload"]["received_date"] == "2026-12-04"
+    assert seen["main_payload"]["bouquet_title"] == record.title
+    assert "history" not in seen["main_payload"]
+    assert record.title in seen["messages"][-1]["content"]
     assert len(db.rows) == 1 and db.rows[0].sources == response["sources"] and db.commits == 1
     # FakeSession 호출만 검사하며 실제 DB 연결·쓰기·commit은 하지 않는다.
 
@@ -170,7 +172,8 @@ def test_existing_main_maps_rag_failure_to_existing_503(existing_main_service, m
     monkeypatch.setattr(azure, "chat", fail)
     with pytest.raises(ApiError) as caught:
         service.chat("관리법", ["rose"])
-    assert caught.value.status == 503 and caught.value.code == "AI_UNAVAILABLE"
+    assert caught.value.status == (504 if code == "TIMEOUT" else 503)
+    assert caught.value.code == ("AI_TIMEOUT" if code == "TIMEOUT" else "AI_UNAVAILABLE")
 
 
 def test_both_routes_share_rag_answer_and_only_change_source_representation(rag_interface):

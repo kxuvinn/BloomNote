@@ -45,6 +45,7 @@ class Settings:
     top_k: int = 6
     max_answer_tokens: int = 700
     timeout_seconds: float = 15.0
+    total_timeout_seconds: float = 25.0
 
     def __post_init__(self) -> None:
         if self.mode not in ("mock", "azure"):
@@ -53,6 +54,8 @@ class Settings:
             raise ValueError("임베딩 차원, 검색 개수, 최대 답변 토큰은 양수여야 합니다.")
         if not math.isfinite(self.timeout_seconds) or self.timeout_seconds <= 0:
             raise ValueError("응답 제한 시간은 유한한 양수여야 합니다.")
+        if not math.isfinite(self.total_timeout_seconds) or self.total_timeout_seconds <= 0:
+            raise ValueError("전체 응답 제한 시간은 유한한 양수여야 합니다.")
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -74,6 +77,7 @@ class Settings:
             top_k=int(_env("RAG_TOP_K", "6")),
             max_answer_tokens=int(_env("RAG_MAX_ANSWER_TOKENS", "700")),
             timeout_seconds=float(_env("RAG_TIMEOUT_SECONDS", "15")),
+            total_timeout_seconds=float(_env("RAG_TOTAL_TIMEOUT_SECONDS", "25")),
         )
 
     def require_azure(self, *, indexing: bool = False) -> None:

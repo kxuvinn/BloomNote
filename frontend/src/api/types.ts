@@ -29,8 +29,9 @@ export type Card = S['CardOut'];
 /** POST /bouquets/{id}/qr */
 export type QrIssue = S['QrOut'];
 
-/** POST /chat — sources 형식은 RAG 연동 때 확정 (지금 mock은 문자열 배열) */
+/** POST /chat — 기존 문자열 출처 형식 유지 */
 export type ChatAnswer = Omit<S['ChatOut'], 'sources'> & { sources: string[] };
+export type ChatInput = S['ChatIn'];
 /** POST /vision/predict — predicted_flower_ids: 사진에 있다고 판단한 꽃 전부, predicted_flower_id: 1송이 (없으면 null) */
 export type FlowerPrediction = S['PredictOut'];
 
