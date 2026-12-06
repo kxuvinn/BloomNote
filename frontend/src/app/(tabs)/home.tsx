@@ -110,7 +110,7 @@ export default function Home() {
 
       {/* 나의 꽃 아카이브 */}
       <View>
-        <SectionHeader title="나의 꽃 아카이브" right="전체보기" onPressMore={() => router.push('/archive')} />
+        <SectionHeader title="나의 꽃 아카이브" right="전체보기" onPressMore={() => router.push('/my-archive')} />
         {records.loading && !records.data ? (
           <Loading />
         ) : records.error ? (
