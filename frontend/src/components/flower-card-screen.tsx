@@ -1,13 +1,11 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Fragment, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { toAbsoluteUrl, type Card, type Flower, type FlowerRecord } from '@/api';
 import { BouquetArt } from '@/components/flower-art';
 import { Divider, FlowerRow } from '@/components/flower-tile';
-import { RecordForm } from '@/components/record-form';
-import { RecordInfo } from '@/components/record-info';
 import { RecordMenu } from '@/components/record-menu';
 import { SectionHeader } from '@/components/section-header';
 import { ErrorBox, Loading } from '@/components/state-view';
@@ -20,7 +18,7 @@ import { Text } from '@/components/ui/text';
 import type { PhotoSrc } from '@/lib/examples';
 import { formatDateLong } from '@/lib/format';
 
-/** 내가 이 꽃다발을 기록한 내용 ("내 기록" 탭) */
+/** 내가 이 꽃다발을 기록한 내용 (카드 위쪽에 보임) */
 export type MyRecord = {
   giver: string | null;
   date: string | null;
@@ -72,30 +70,26 @@ export function toCardView({ card, record }: { card?: Card | null; record?: Flow
   };
 }
 
-const TABS = ['플라워 카드', '내 기록'] as const;
-type Tab = (typeof TABS)[number];
-
 type Props = {
   card: CardView | null;
   loading: boolean;
   error: string | null;
   reload: () => void;
-  /** QR access_token: 아직 기록 전이면 "내 기록" 탭에서 이 카드로 기록을 만든다 */
+  /** QR access_token: 아직 기록 전이면 '기록 남기기'로 이 카드의 기록 입력 화면을 연다 */
   token?: string;
   /** ⋯ 메뉴에서 기록을 삭제한 뒤 */
   onDeleted: () => void;
-  /** 처음 열 탭 (QR로 열면 "내 기록") */
-  initialTab?: Tab;
 };
 
 /**
  * 피그마 B-05 디지털 플라워 카드 화면 (QR 카드 · 아카이브에서 연 내 기록 · 시연용 카드)
- * 위 탭: [플라워 카드 | 내 기록]
- * - 내 기록: 기록했으면 기록 내용, 아직이면 기록하기 입력 폼(C-01)
- * - 기록이 있으면: 오른쪽 위 ⋯(수정 · 삭제), 아래 "AI에게 물어보기"
+ * 탭 없이 한 화면: 위 카드 + 이 꽃다발의 꽃 + 관리법
+ * - 기록 전 (QR을 막 찍음): "꽃다발이 도착했어요" + 기록 남기기 → 기록 입력 화면(C-01, cards/[token]/record)
+ * - 기록 후: 카드에 사진 · 받은 이유 · 이름 · 날짜 · 선물한 사람, 그 아래 메모
+ *   오른쪽 위 ⋯(수정 · 삭제), 아래 "AI에게 물어보기"
  */
-export function FlowerCardScreen({ card, loading, error, reload, token, onDeleted, initialTab = '플라워 카드' }: Props) {
-  const [tab, setTab] = useState<Tab>(initialTab);
+export function FlowerCardScreen({ card, loading, error, reload, token, onDeleted }: Props) {
+  const write = token ? () => router.push({ pathname: '/cards/[token]/record', params: { token } }) : undefined;
 
   // AI 질문 기준: 내 기록이 있으면 그 기록, 시연용 카드는 이 꽃다발의 꽃들
   const askAi = () => {
@@ -139,16 +133,7 @@ export function FlowerCardScreen({ card, loading, error, reload, token, onDelete
         </View>
       ) : (
         <>
-          <Tabs value={tab} onChange={setTab} />
-
-          {tab === '플라워 카드' ? (
-            <CardTab card={card} onWrite={() => setTab('내 기록')} />
-          ) : card.record ? (
-            <RecordTab card={card} record={card.record} />
-          ) : token ? (
-            // 아직 기록 안 한 꽃다발: 바로 입력 폼. 저장하면 아카이브 탭으로 (새 기록이 맨 앞에 보임)
-            <RecordForm token={token} onSaved={() => router.dismissTo('/archive')} />
-          ) : null}
+          <CardBody card={card} onWrite={write} />
 
           {/* 기록한 꽃다발만 AI 버튼 (QR을 찍고 아직 기록 전이면 없음) */}
           {card.record ? (
@@ -162,19 +147,30 @@ export function FlowerCardScreen({ card, loading, error, reload, token, onDelete
   );
 }
 
-/** [플라워 카드] 탭: 카드 + 이 꽃다발의 꽃 + 관리법 */
-function CardTab({ card, onWrite }: { card: CardView; onWrite: () => void }) {
+/** 화면 내용: 카드(+ 메모) + 이 꽃다발의 꽃 + 관리법 */
+function CardBody({ card, onWrite }: { card: CardView; onWrite?: () => void }) {
   return (
     <ScrollView contentContainerClassName="gap-6 px-6 pb-7 pt-5">
-      {/* 디지털 플라워 카드 (이름 · 날짜): 내 기록이 있을 때만. QR을 찍고 아직 기록 전이면 이름 · 날짜가 없어서 숨김 */}
+      {/* 디지털 플라워 카드: 기록했으면 사진 · 받은 이유 · 이름 · 날짜 · 선물한 사람 */}
       {card.record ? (
-        <View className="items-center gap-2 rounded-card bg-primary-soft px-5 pb-7 pt-6">
-          <Pill label="디지털 플라워 카드" tone="primary-on-white" className="self-center" />
-          <PhotoPager photos={card.photos} />
-          <Text className="mt-1 text-center text-display font-bold text-ink">{card.title}</Text>
-          <Text className="text-center text-caption text-muted">
-            {[formatDateLong(card.date), card.sub].filter(Boolean).join(' · ')}
-          </Text>
+        <View className="gap-3">
+          <View className="items-center gap-2 rounded-card bg-primary-soft px-5 pb-7 pt-6">
+            <Pill label="디지털 플라워 카드" tone="primary-on-white" className="self-center" />
+            <PhotoPager photos={card.photos} />
+            {card.record.reason ? (
+              <Pill label={card.record.reason} tone="sage" className="mt-1 self-center" />
+            ) : null}
+            <Text className="text-center text-display font-bold text-ink">{card.title}</Text>
+            <Text className="text-center text-caption text-muted">
+              {[formatDateLong(card.date), card.sub].filter(Boolean).join(' · ')}
+            </Text>
+          </View>
+          {card.record.memo ? (
+            <View className="gap-2 rounded-card bg-surface-alt px-5 py-4">
+              <Text className="text-label font-medium text-muted">메모</Text>
+              <Text className="text-body leading-6 text-ink">{card.record.memo}</Text>
+            </View>
+          ) : null}
         </View>
       ) : (
         // 아직 기록 전 (QR을 막 찍음): 이름 · 날짜 대신 꽃다발 그림 + 기록 안내
@@ -185,7 +181,7 @@ function CardTab({ card, onWrite }: { card: CardView; onWrite: () => void }) {
           </View>
           <Text className="text-center text-title font-bold text-ink">꽃다발이 도착했어요</Text>
           <Text className="text-center text-label text-muted">기록을 남기면 나만의 플라워 카드가 완성돼요</Text>
-          <Button title="기록 남기기" className="mt-3 self-stretch" onPress={onWrite} />
+          {onWrite ? <Button title="기록 남기기" className="mt-3 self-stretch" onPress={onWrite} /> : null}
         </View>
       )}
 
@@ -228,32 +224,6 @@ function CardTab({ card, onWrite }: { card: CardView; onWrite: () => void }) {
   );
 }
 
-/** [내 기록] 탭: 내가 올린 사진(있을 때만) + 기록 내용 */
-function RecordTab({ card, record }: { card: CardView; record: MyRecord }) {
-  return (
-    <ScrollView contentContainerClassName="gap-5 px-6 pb-7 pt-4">
-      {record.photos.length ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2.5">
-          {record.photos.map((src, i) => (
-            <Image key={i} source={src} style={{ width: 120, height: 120, borderRadius: 14 }} contentFit="cover" />
-          ))}
-        </ScrollView>
-      ) : null}
-      <View className="gap-1.5">
-        {record.reason ? <Pill label={record.reason} /> : null}
-        <Text className="text-display font-bold text-ink">{card.title}</Text>
-      </View>
-      <RecordInfo
-        giver={record.giver}
-        date={record.date}
-        reason={record.reason}
-        flowerNames={card.flowers.map((f) => f.name).join(' · ')}
-        memo={record.memo}
-      />
-    </ScrollView>
-  );
-}
-
 /**
  * 카드 사진: 여러 장이면 옆으로 넘긴다 (아래 제목 · 날짜는 그대로). 아래 점으로 몇 번째인지 표시.
  */
@@ -283,24 +253,6 @@ function PhotoPager({ photos }: { photos: PhotoSrc[] }) {
           ))}
         </View>
       ) : null}
-    </View>
-  );
-}
-
-/** 위쪽 탭 두 칸: 글자 + 선택된 칸 아래 굵은 밑줄 */
-function Tabs({ value, onChange }: { value: Tab; onChange: (t: Tab) => void }) {
-  return (
-    <View className="flex-row border-b border-line px-6">
-      {TABS.map((t) => {
-        const on = value === t;
-        return (
-          <Pressable key={t} onPress={() => onChange(t)} className="flex-1 items-center pt-2">
-            <Text className={`pb-3 text-subtitle ${on ? 'font-bold text-ink' : 'font-medium text-muted'}`}>{t}</Text>
-            {/* 선택 표시: 칸 전체 너비의 2px 줄 */}
-            <View className={`-mb-px h-[2px] self-stretch ${on ? 'bg-ink' : 'bg-transparent'}`} />
-          </Pressable>
-        );
-      })}
     </View>
   );
 }

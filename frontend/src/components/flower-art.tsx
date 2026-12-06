@@ -30,6 +30,7 @@ const BOUQUET = require('@/assets/images/bouquet.svg');
 const BOUQUET_RATIO = 240 / 220;
 
 const photoOf = (flowerId?: string) => (flowerId ? PHOTOS[flowerId as keyof typeof PHOTOS] : undefined);
+const iconOf = (flowerId?: string) => (flowerId ? ICONS[flowerId as keyof typeof ICONS] : undefined);
 
 /** 그림 칸 배경: 꽃 사진은 흰 배경 사진이라 흰색, 꽃다발 그림은 연분홍 */
 export function flowerBg(flowerId?: string) {
@@ -45,7 +46,9 @@ const ICON_BG: Record<string, string> = {
   dandelion: 'bg-surface-alt',
 };
 export function iconBg(flowerId?: string) {
-  return (flowerId && ICON_BG[flowerId]) || 'bg-primary-soft';
+  if (flowerId && ICON_BG[flowerId]) return ICON_BG[flowerId];
+  // 아이콘이 없는 꽃은 흰 배경 사진으로 대신하니 칸도 흰색
+  return photoOf(flowerId) && !iconOf(flowerId) ? 'bg-surface' : 'bg-primary-soft';
 }
 
 type ArtProps = {
@@ -56,15 +59,16 @@ type ArtProps = {
   fill?: boolean;
   /** fill일 때 꽃 쪽(사진 위쪽)을 확대 (작은 목록 칸에서 꽃이 너무 작아 보이지 않게). 예: 1.6 */
   zoom?: number;
-  /** 사진 대신 피그마 아이콘 (홈 로고 · 프로필) */
+  /** 사진 대신 피그마 아이콘 (홈 로고 · 프로필 · 사진 없는 꽃다발 썸네일). 아이콘이 없는 꽃은 사진으로 대신한다 */
   icon?: boolean;
 };
 
 /** 꽃 한 송이 사진. 모르는 꽃이면 꽃다발 그림으로 대신한다 */
 export function FlowerArt({ flowerId, size, fill, zoom = 1, icon }: ArtProps) {
-  const source = icon ? (flowerId ? ICONS[flowerId as keyof typeof ICONS] : undefined) : photoOf(flowerId);
+  const iconSource = icon ? iconOf(flowerId) : undefined;
+  if (iconSource) return <Image source={iconSource} style={{ width: size, height: size }} contentFit="contain" />;
+  const source = photoOf(flowerId);
   if (!source) return <BouquetArt width={size * 0.9} />;
-  if (icon) return <Image source={source} style={{ width: size, height: size }} contentFit="contain" />;
   if (fill) {
     // 확대: 가로는 가운데, 세로는 꽃(사진의 위 1/4쯤)이 칸 가운데 오도록
     const pct = (n: number) => `${n * 100}%` as const;
@@ -102,13 +106,13 @@ type BoxProps = {
   className?: string;
 };
 
-/** 사진을 안 올린 꽃다발 썸네일: 꽃이 한 종이면 그 꽃 아이콘, 여러 종이면 꽃다발 그림 */
+/** 사진을 안 올린 꽃다발 썸네일: 꽃이 한 종이면 그 꽃 아이콘(없으면 꽃 사진), 여러 종이면 꽃다발 그림 */
 export function FlowerBox({ flowerId, size, art, bouquet, className = '' }: BoxProps) {
   return (
     <View
       className={`items-center justify-center overflow-hidden rounded-card ${iconBg(bouquet ? undefined : flowerId)} ${className}`}
       style={{ width: size, height: size }}>
-      {bouquet ? <BouquetArt width={art} /> : <FlowerArt flowerId={flowerId} size={art} icon />}
+      {bouquet ? <BouquetArt width={art} /> : <FlowerArt flowerId={flowerId} size={art} icon fill />}
     </View>
   );
 }

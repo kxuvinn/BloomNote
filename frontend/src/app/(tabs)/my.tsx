@@ -67,7 +67,7 @@ export default function My() {
         </View>
 
         <Group title="나의 활동">
-          <ListRow icon="grid" title="나의 꽃 아카이브" value={recordCount} onPress={() => router.push('/archive')} />
+          <ListRow icon="grid" title="나의 꽃 아카이브" value={recordCount} onPress={() => router.push('/my-archive')} />
           <ListRow
             icon="chat"
             title="AI 질문 내역"
