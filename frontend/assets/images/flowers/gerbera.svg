@@ -1,0 +1,42 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Flower/Gerbera">
+<path d="M40 46V76" stroke-width="3" stroke-linecap="round" stroke="#5F8466"/>
+<path d="M40 64C31 63 26 57 26 52C33 52 39 57 40 64Z" fill="#8FB08F"/>
+<g>
+<ellipse cx="40" cy="18" rx="4" ry="9" fill="#F5AE82" transform="rotate(0 40 30)"/>
+<ellipse cx="40" cy="18" rx="4" ry="9" fill="#F5AE82" transform="rotate(22.5 40 30)"/>
+<ellipse cx="40" cy="18" rx="4" ry="9" fill="#F5AE82" transform="rotate(45 40 30)"/>
+<ellipse cx="40" cy="18" rx="4" ry="9" fill="#F5AE82" transform="rotate(67.5 40 30)"/>
+<ellipse cx="40" cy="18" rx="4" ry="9" fill="#F5AE82" transform="rotate(90 40 30)"/>
+<ellipse cx="40" cy="18" rx="4" ry="9" fill="#F5AE82" transform="rotate(112.5 40 30)"/>
+<ellipse cx="40" cy="18" rx="4" ry="9" fill="#F5AE82" transform="rotate(135 40 30)"/>
+<ellipse cx="40" cy="18" rx="4" ry="9" fill="#F5AE82" transform="rotate(157.5 40 30)"/>
+<ellipse cx="40" cy="18" rx="4" ry="9" fill="#F5AE82" transform="rotate(180 40 30)"/>
+<ellipse cx="40" cy="18" rx="4" ry="9" fill="#F5AE82" transform="rotate(202.5 40 30)"/>
+<ellipse cx="40" cy="18" rx="4" ry="9" fill="#F5AE82" transform="rotate(225 40 30)"/>
+<ellipse cx="40" cy="18" rx="4" ry="9" fill="#F5AE82" transform="rotate(247.5 40 30)"/>
+<ellipse cx="40" cy="18" rx="4" ry="9" fill="#F5AE82" transform="rotate(270 40 30)"/>
+<ellipse cx="40" cy="18" rx="4" ry="9" fill="#F5AE82" transform="rotate(292.5 40 30)"/>
+<ellipse cx="40" cy="18" rx="4" ry="9" fill="#F5AE82" transform="rotate(315 40 30)"/>
+<ellipse cx="40" cy="18" rx="4" ry="9" fill="#F5AE82" transform="rotate(337.5 40 30)"/>
+<ellipse cx="40" cy="22" rx="2.6" ry="5.5" fill="#EE8F5C" transform="rotate(11.25 40 30)"/>
+<ellipse cx="40" cy="22" rx="2.6" ry="5.5" fill="#EE8F5C" transform="rotate(33.75 40 30)"/>
+<ellipse cx="40" cy="22" rx="2.6" ry="5.5" fill="#EE8F5C" transform="rotate(56.25 40 30)"/>
+<ellipse cx="40" cy="22" rx="2.6" ry="5.5" fill="#EE8F5C" transform="rotate(78.75 40 30)"/>
+<ellipse cx="40" cy="22" rx="2.6" ry="5.5" fill="#EE8F5C" transform="rotate(101.25 40 30)"/>
+<ellipse cx="40" cy="22" rx="2.6" ry="5.5" fill="#EE8F5C" transform="rotate(123.75 40 30)"/>
+<ellipse cx="40" cy="22" rx="2.6" ry="5.5" fill="#EE8F5C" transform="rotate(146.25 40 30)"/>
+<ellipse cx="40" cy="22" rx="2.6" ry="5.5" fill="#EE8F5C" transform="rotate(168.75 40 30)"/>
+<ellipse cx="40" cy="22" rx="2.6" ry="5.5" fill="#EE8F5C" transform="rotate(191.25 40 30)"/>
+<ellipse cx="40" cy="22" rx="2.6" ry="5.5" fill="#EE8F5C" transform="rotate(213.75 40 30)"/>
+<ellipse cx="40" cy="22" rx="2.6" ry="5.5" fill="#EE8F5C" transform="rotate(236.25 40 30)"/>
+<ellipse cx="40" cy="22" rx="2.6" ry="5.5" fill="#EE8F5C" transform="rotate(258.75 40 30)"/>
+<ellipse cx="40" cy="22" rx="2.6" ry="5.5" fill="#EE8F5C" transform="rotate(281.25 40 30)"/>
+<ellipse cx="40" cy="22" rx="2.6" ry="5.5" fill="#EE8F5C" transform="rotate(303.75 40 30)"/>
+<ellipse cx="40" cy="22" rx="2.6" ry="5.5" fill="#EE8F5C" transform="rotate(326.25 40 30)"/>
+<ellipse cx="40" cy="22" rx="2.6" ry="5.5" fill="#EE8F5C" transform="rotate(348.75 40 30)"/>
+<circle cx="40" cy="30" r="6.5" fill="#8A5A2E"/>
+<circle cx="40" cy="30" r="3.5" fill="#5E3B1F"/>
+</g>
+</g>
+</svg>

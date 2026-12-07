@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 // 꽃 사진: 흰 배경에 한 송이 (Figma AI로 생성, 640px jpg). 꽃이 늘면 같은 조건으로 만들어 여기에 추가
 const PHOTOS = {
+  'babys-breath': require('@/assets/images/flowers/photos/babys-breath.jpg'),
   carnation: require('@/assets/images/flowers/photos/carnation.jpg'),
   chrysanthemum: require('@/assets/images/flowers/photos/chrysanthemum.jpg'),
   daisy: require('@/assets/images/flowers/photos/daisy.jpg'),
@@ -23,6 +24,14 @@ const ICONS = {
   daisy: require('@/assets/images/flowers/daisy.svg'),
   sunflower: require('@/assets/images/flowers/sunflower.svg'),
   dandelion: require('@/assets/images/flowers/dandelion.svg'),
+  // 아래는 피그마에 없어 같은 틀(80x80, 줄기·잎 공통)로 직접 그린 아이콘
+  'babys-breath': require('@/assets/images/flowers/babys-breath.svg'),
+  carnation: require('@/assets/images/flowers/carnation.svg'),
+  chrysanthemum: require('@/assets/images/flowers/chrysanthemum.svg'),
+  freesia: require('@/assets/images/flowers/freesia.svg'),
+  gerbera: require('@/assets/images/flowers/gerbera.svg'),
+  hydrangea: require('@/assets/images/flowers/hydrangea.svg'),
+  lily: require('@/assets/images/flowers/lily.svg'),
 } as const;
 
 const BOUQUET = require('@/assets/images/bouquet.svg');
@@ -44,6 +53,13 @@ const ICON_BG: Record<string, string> = {
   daisy: 'bg-gold-soft',
   sunflower: 'bg-gold-soft',
   dandelion: 'bg-surface-alt',
+  'babys-breath': 'bg-sage-soft',
+  carnation: 'bg-primary-soft',
+  chrysanthemum: 'bg-gold-soft',
+  freesia: 'bg-gold-soft',
+  gerbera: 'bg-primary-soft',
+  hydrangea: 'bg-sage-soft',
+  lily: 'bg-sage-soft',
 };
 export function iconBg(flowerId?: string) {
   if (flowerId && ICON_BG[flowerId]) return ICON_BG[flowerId];

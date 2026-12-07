@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Flower/Carnation">
+<path d="M40 46V76" stroke-width="3" stroke-linecap="round" stroke="#5F8466"/>
+<path d="M40 64C31 63 26 57 26 52C33 52 39 57 40 64Z" fill="#8FB08F"/>
+<g>
+<path d="M35 39C35 45 37 49 40 49C43 49 45 45 45 39Z" fill="#8FB08F"/>
+<path d="M24.41 39 L26.37 34.96 L22.27 33.13 L25.5 30 L22.27 26.87 L26.37 25.04 L24.41 21 L28.89 20.68 L28.43 16.21 L32.75 17.44 L33.84 13.09 L37.48 15.72 L40 12 L42.52 15.72 L46.16 13.09 L47.25 17.44 L51.57 16.21 L51.11 20.68 L55.59 21 L53.63 25.04 L57.73 26.87 L54.5 30 L57.73 33.13 L53.63 34.96 L55.59 39 L40 42Z" fill="#F4B3C2" stroke-linejoin="round"/>
+<path d="M27.78 33.45 L30.09 30.35 L27.04 27.99 L30.42 26.13 L28.62 22.72 L32.47 22.42 L32.24 18.57 L35.86 19.9 L37.25 16.29 L40 19 L42.75 16.29 L44.14 19.9 L47.76 18.57 L47.53 22.42 L51.38 22.72 L49.58 26.13 L52.96 27.99 L49.91 30.35 L52.22 33.45 L40 38Z" fill="#EA95A8" stroke-linejoin="round"/>
+<path d="M32.61 29.3 L34.54 27.36 L33.11 25.03 L35.79 24.46 L35.88 21.73 L38.42 22.73 L40 20.5 L41.58 22.73 L44.12 21.73 L44.21 24.46 L46.89 25.03 L45.46 27.36 L47.39 29.3 L40 33Z" fill="#DC7A90" stroke-linejoin="round"/>
+</g>
+</g>
+</svg>
