@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
-import { getFlowers, predictFlower } from '@/api';
+import { ApiError, getFlowers, predictFlower } from '@/api';
 import { ErrorBox, Loading } from '@/components/state-view';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
@@ -13,11 +13,20 @@ import { Screen } from '@/components/ui/screen';
 import { Text } from '@/components/ui/text';
 import { useApi } from '@/hooks/use-api';
 import { dots } from '@/lib/format';
+import { takePhoto } from '@/lib/photo-handoff';
 
 /** 피그마 B-04 AI 꽃 인식 결과 (POST /vision/predict/upload) */
 export default function RecognizeResult() {
-  const { uri } = useLocalSearchParams<{ uri: string }>();
-  const prediction = useApi(() => predictFlower({ uri }), [uri]);
+  const { photo } = useLocalSearchParams<{ photo?: string }>();
+  // 앱을 새로 불러오면 보관한 사진이 사라진다 → 서버로 보내지 않고 다시 찍기를 안내
+  const uri = takePhoto(photo);
+  const prediction = useApi(
+    () =>
+      uri
+        ? predictFlower({ uri })
+        : Promise.reject(new ApiError(0, 'NO_PHOTO', '사진을 찾을 수 없어요. 다시 찍어 주세요.')),
+    [uri],
+  );
   const flowers = useApi(() => getFlowers());
 
   // 사용자가 고른 꽃 (없으면 AI가 고른 꽃)
