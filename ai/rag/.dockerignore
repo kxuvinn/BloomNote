@@ -4,7 +4,31 @@
 !requirements-runtime.txt
 !production_server.py
 !bloomnote_rag/
+# Reopening a directory also reopens descendants; exclude them before allowing files.
+bloomnote_rag/**
 !bloomnote_rag/*.py
 !documents/
-!documents/**/
-!documents/**/*.md
+documents/**
+!documents/flowers/
+documents/flowers/**
+!documents/flowers/*.md
+!documents/care/
+documents/care/**
+!documents/care/*.md
+!documents/occasions/
+documents/occasions/**
+!documents/occasions/*.md
+# Keep these excluded even when a future allow rule is added above.
+**/.env*
+**/.venv
+**/venv
+**/__pycache__
+**/.pytest_cache
+**/logs
+**/*.log
+**/eval
+**/results
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx

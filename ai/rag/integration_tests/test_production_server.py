@@ -1,6 +1,7 @@
 """Production ASGI boundary, with no dotenv, sockets or cloud model calls."""
 from dataclasses import replace
 from datetime import date
+from fnmatch import fnmatchcase
 import json
 from pathlib import Path
 
@@ -221,8 +222,53 @@ def test_container_recipe_uses_runtime_dependencies_and_explicit_payload():
         assert f"COPY {item}" in recipe and (root / item).exists()
     ignore = (root / ".dockerignore").read_text(encoding="utf-8").splitlines()
     assert "**" in ignore
-    assert {line for line in ignore if line.startswith("!")} == {
-        "!Dockerfile", "!requirements-runtime.txt", "!production_server.py", "!bloomnote_rag/",
-        "!bloomnote_rag/*.py", "!documents/", "!documents/**/", "!documents/**/*.md"}
     runtime = (root / "requirements-runtime.txt").read_text(encoding="utf-8")
     assert "fastapi==0.165.0" in runtime and "pytest" not in runtime
+
+
+def _context_includes(path, rules):
+    """Static model of our */** patterns and parent matches, not a Docker build.
+
+    Moby matches parent directories too; trailing slashes are not directory-only.
+    Only the small syntax subset used in this repository is supported here.
+    """
+    def matches(pattern, parts):
+        if not pattern:
+            return not parts
+        if pattern[0] == "**":
+            return matches(pattern[1:], parts) or bool(parts and matches(pattern, parts[1:]))
+        return bool(parts and fnmatchcase(parts[0], pattern[0]) and matches(pattern[1:], parts[1:]))
+
+    parts, included = path.split("/"), True
+    for line in rules:
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        include = line.startswith("!")
+        pattern = line.removeprefix("!").strip("/").split("/")
+        assert not any(char in line for char in "?[]\\"), "extend static model for new syntax"
+        if any(matches(pattern, parts[:end]) for end in range(1, len(parts) + 1)):
+            included = include
+    return included
+
+
+@pytest.mark.parametrize("path", [".env", ".env.azure", ".venv/Lib/helper.py", "logs/service.log",
+    "eval/results/answer.json", "dev_server.py", "bloomnote_rag/.env", "bloomnote_rag/debug.log",
+    "bloomnote_rag/credentials.key", "bloomnote_rag/__pycache__/chat.pyc",
+    "bloomnote_rag/.venv/helper.py", "bloomnote_rag/temp.txt", "documents/care/.env",
+    "documents/care/debug.log", "documents/care/results/answer.md", "documents/unknown/answer.md"])
+def test_context_rules_exclude_synthetic_sensitive_and_development_paths(path):
+    root = Path(__file__).resolve().parents[1]
+    rules = (root / ".dockerignore").read_text(encoding="utf-8").splitlines()
+    assert not _context_includes(path, rules)
+
+
+def test_context_rules_keep_all_required_modules_and_twenty_one_documents():
+    root = Path(__file__).resolve().parents[1]
+    rules = (root / ".dockerignore").read_text(encoding="utf-8").splitlines()
+    modules = list((root / "bloomnote_rag").glob("*.py"))
+    documents = [p for group in ("flowers", "care", "occasions")
+                 for p in (root / "documents" / group).glob("*.md")]
+    assert len(documents) == 21
+    required = modules + documents + [root / "production_server.py", root / "requirements-runtime.txt"]
+    assert all(_context_includes(p.relative_to(root).as_posix(), rules) for p in required)
