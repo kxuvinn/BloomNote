@@ -29,8 +29,9 @@ export default function RecognizeResult() {
   );
   const flowers = useApi(() => getFlowers());
 
-  // 사용자가 고른 꽃 (없으면 AI가 고른 꽃)
-  const [picked, setPicked] = useState<string | null>(null);
+  // 꽃다발에는 여러 꽃이 섞여 있으니 여러 개를 고를 수 있다.
+  // 사용자가 아직 안 건드렸으면(null) AI가 "있다"고 판단한 꽃 전부를 고른 상태로 시작
+  const [picked, setPicked] = useState<string[] | null>(null);
   const [manualOpen, setManualOpen] = useState<boolean | null>(null);
 
   const all = flowers.data?.items ?? [];
@@ -38,11 +39,23 @@ export default function RecognizeResult() {
   // AI가 확신하지 못했거나(모르는 꽃이거나 일치도 60% 미만) 인식에 실패했으면 직접 선택을 처음부터 펼쳐 둔다
   const unsure = (!!prediction.data && prediction.data.predicted_flower_id === null) || !!prediction.error;
   const manual = manualOpen ?? unsure;
-  const selectedId = picked ?? prediction.data?.predicted_flower_id ?? null;
-  const selected = all.find((f) => f.flower_id === selectedId);
-  const confidence = candidates.find((c) => c.flower_id === selectedId)?.confidence;
+  const aiPicked = prediction.data
+    ? prediction.data.predicted_flower_ids.length
+      ? prediction.data.predicted_flower_ids
+      : prediction.data.predicted_flower_id
+        ? [prediction.data.predicted_flower_id]
+        : []
+    : [];
+  const selectedIds = picked ?? aiPicked;
+  const selected = selectedIds
+    .map((id) => all.find((f) => f.flower_id === id))
+    .filter((f): f is NonNullable<typeof f> => !!f);
+  const toggle = (id: string) =>
+    setPicked(selectedIds.includes(id) ? selectedIds.filter((x) => x !== id) : [...selectedIds, id]);
+  // 일치도 막대는 한 종류만 골랐을 때만
+  const confidenceOf = (id: string) => candidates.find((c) => c.flower_id === id)?.confidence;
+  const confidence = selectedIds.length === 1 ? confidenceOf(selectedIds[0]) : undefined;
   const nameOf = (id: string) => all.find((f) => f.flower_id === id)?.name ?? id;
-
 
   return (
     <Screen>
@@ -70,9 +83,11 @@ export default function RecognizeResult() {
           </View>
         ) : (
           <>
-            {/* 이름 + 일치도 */}
+            {/* 고른 꽃 이름 + 일치도 */}
             <View className="gap-2.5">
-              <Text className="text-display font-bold text-ink">{selected?.name ?? '꽃을 골라 주세요'}</Text>
+              <Text className="text-display font-bold text-ink">
+                {selected.length ? selected.map((f) => f.name).join(' · ') : '꽃을 골라 주세요'}
+              </Text>
               {confidence !== undefined ? (
                 <View className="flex-row items-center gap-2.5">
                   <Text className="text-caption text-muted">일치도</Text>
@@ -94,21 +109,20 @@ export default function RecognizeResult() {
                 <Text className="text-body text-muted">
                   AI가 어떤 꽃인지 확신하지 못했어요. 아래에서 비슷한 꽃을 골라 주세요.
                 </Text>
-              ) : null}
+              ) : (
+                <Text className="text-label text-muted">꽃다발에 있는 꽃을 모두 골라 주세요. 다시 누르면 빠져요.</Text>
+              )}
             </View>
 
-            {/* 후보 + 직접 선택 */}
+            {/* AI 후보 + 직접 선택 (여러 개 선택) */}
             <View className="gap-2">
               <View className="flex-row flex-wrap gap-2">
                 {candidates.map((c) => (
                   <Chip
                     key={c.flower_id}
                     label={nameOf(c.flower_id)}
-                    selected={!manual && selectedId === c.flower_id}
-                    onPress={() => {
-                      setManualOpen(false);
-                      setPicked(c.flower_id);
-                    }}
+                    selected={selectedIds.includes(c.flower_id)}
+                    onPress={() => toggle(c.flower_id)}
                   />
                 ))}
                 <Chip label="직접 선택" selected={manual} onPress={() => setManualOpen(!manual)} />
@@ -119,21 +133,23 @@ export default function RecognizeResult() {
                     <Chip
                       key={f.flower_id}
                       label={f.name}
-                      selected={selectedId === f.flower_id}
-                      onPress={() => setPicked(f.flower_id)}
+                      selected={selectedIds.includes(f.flower_id)}
+                      onPress={() => toggle(f.flower_id)}
                     />
                   ))}
                 </View>
               ) : null}
             </View>
 
-            {selected ? (
-              <View className="gap-3 rounded-card bg-surface-alt px-5 py-4">
-                <InfoLine label="꽃말" value={dots(selected.meaning)} />
-                <InfoLine label="특징" value={selected.features} />
-                <InfoLine label="관리" value={selected.care_info} />
+            {/* 고른 꽃마다 꽃말 · 특징 · 관리 */}
+            {selected.map((f) => (
+              <View key={f.flower_id} className="gap-3 rounded-card bg-surface-alt px-5 py-4">
+                {selected.length > 1 ? <Text className="text-subtitle font-bold text-ink">{f.name}</Text> : null}
+                <InfoLine label="꽃말" value={dots(f.meaning)} />
+                <InfoLine label="특징" value={f.features} />
+                <InfoLine label="관리" value={f.care_info} />
               </View>
-            ) : null}
+            ))}
 
             <Text className="text-caption text-muted">
               비슷하게 생긴 꽃이나 여러 꽃이 섞인 꽃다발은 결과가 다를 수 있어요.
@@ -142,11 +158,20 @@ export default function RecognizeResult() {
         )}
 
         <View className="gap-2.5">
-          {/* 지금 서버는 QR로 받은 꽃다발만 기록할 수 있다 (백엔드에 QR 없는 기록 요청 중) → 흐리게 + 이유 안내 */}
-          <Button title="이 꽃다발로 기록하기" disabled />
-          <Text className="text-center text-caption text-muted">
-            지금은 꽃다발 QR을 찍어야 기록할 수 있어요. QR 없이 기록하기는 준비 중이에요.
-          </Text>
+          {/* QR 없이 기록 (POST /records/direct): 고른 꽃 전부 + 이 사진으로 기록하기 화면 */}
+          <Button
+            title="이 꽃다발로 기록하기"
+            disabled={!selectedIds.length}
+            onPress={() =>
+              router.push({
+                pathname: '/recognize/record',
+                params: { flowers: selectedIds.join(','), photo: photo ?? '' },
+              })
+            }
+          />
+          {!selectedIds.length ? (
+            <Text className="text-center text-caption text-muted">꽃을 고르면 기록할 수 있어요.</Text>
+          ) : null}
           <Button title="다시 촬영하기" variant="outline" onPress={goBack} />
         </View>
       </ScrollView>

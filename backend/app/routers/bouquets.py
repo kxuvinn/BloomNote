@@ -11,7 +11,7 @@ from .. import config
 from ..db import get_db
 from ..deps import current_seller
 from ..errors import ApiError, bad_request, forbidden, not_found
-from ..models import Bouquet, Flower, GiftMessage, QRCode, User
+from ..models import PERSONAL_BOUQUET, Bouquet, Flower, GiftMessage, QRCode, User
 from ..schemas import (BouquetOut, BouquetPatch, CardOut, MessageIn, Page, QrOut,
                        bouquet_out, card_out, listing)
 from ..services.storage import save_image
@@ -19,7 +19,7 @@ from ..services.storage import save_image
 router = APIRouter(tags=["꽃다발 · QR · 카드"])
 
 
-def _flowers(db: Session, flower_ids: list[str]) -> list[Flower]:
+def find_flowers(db: Session, flower_ids: list[str]) -> list[Flower]:
     # 프론트가 "rose,tulip" 한 덩어리로 보내도 받아준다
     ids = list(dict.fromkeys(p.strip() for v in flower_ids for p in v.split(",") if p.strip()))
     if not ids:
@@ -38,7 +38,8 @@ def _care_guide(flowers: list[Flower]) -> str:
 
 def _owned(db: Session, bouquet_id: str, seller: User) -> Bouquet:
     bouquet = db.get(Bouquet, bouquet_id)
-    if not bouquet:
+    # 개인 기록용 꽃다발은 꽃집 기능(수정·승인·QR)의 대상이 아니다
+    if not bouquet or bouquet.status == PERSONAL_BOUQUET:
         raise not_found("꽃다발을 찾을 수 없습니다.")
     if bouquet.seller_id != seller.user_id:
         raise forbidden()
@@ -53,7 +54,7 @@ def create_bouquet(
     db: Session = Depends(get_db),
 ):
     # 사진 인식 전에 등록할 수 있도록 flower_ids는 비워둘 수 있다 (승인 때 필수)
-    flowers = _flowers(db, flower_ids) if flower_ids else []
+    flowers = find_flowers(db, flower_ids) if flower_ids else []
     bouquet = Bouquet(seller_id=seller.user_id, photo_url=save_image(photo), flowers=flowers)
     db.add(bouquet)
     db.commit()
@@ -62,7 +63,8 @@ def create_bouquet(
 
 @router.get("/bouquets", response_model=Page[BouquetOut])
 def my_bouquets(seller: User = Depends(current_seller), db: Session = Depends(get_db)):
-    query = (select(Bouquet).where(Bouquet.seller_id == seller.user_id)
+    query = (select(Bouquet)
+             .where(Bouquet.seller_id == seller.user_id, Bouquet.status != PERSONAL_BOUQUET)
              .order_by(Bouquet.created_at.desc()))
     return listing([bouquet_out(b) for b in db.scalars(query)])
 
@@ -79,7 +81,7 @@ def update_bouquet(bouquet_id: str, body: BouquetPatch, seller: User = Depends(c
     # 승인 후에도 수정 가능, QR은 유지 (합의 #5)
     bouquet = _owned(db, bouquet_id, seller)
     if body.flower_ids is not None:
-        bouquet.flowers = _flowers(db, body.flower_ids)
+        bouquet.flowers = find_flowers(db, body.flower_ids)
         if bouquet.status == "approved":
             bouquet.care_guide = _care_guide(bouquet.flowers)
     db.commit()

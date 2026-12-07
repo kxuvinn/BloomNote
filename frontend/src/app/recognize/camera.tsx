@@ -8,6 +8,7 @@ import { CameraChrome } from '@/components/camera-chrome';
 import { goBack } from '@/components/ui/nav-bar';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
+import { copyPhotoToApp } from '@/lib/copy-photo';
 import { keepPhoto } from '@/lib/photo-handoff';
 
 /**
@@ -23,15 +24,18 @@ export default function Recognize() {
   const granted = permission?.granted;
 
   // 사진 주소는 파라미터로 넘기지 않는다 (Expo Go 경로의 %가 깨짐 → src/lib/photo-handoff.ts)
-  const openResult = (uri: string) =>
-    router.push({ pathname: '/recognize/result', params: { photo: keepPhoto(uri) } });
+  // 임시 파일은 기록하기 화면까지 가는 사이에 사라질 수 있어 앱 폴더로 복사해서 쓴다 (src/lib/copy-photo.ts)
+  const openResult = async (uri: string) => {
+    const photo = keepPhoto(await copyPhotoToApp(uri));
+    router.push({ pathname: '/recognize/result', params: { photo } });
+  };
 
   const shoot = async () => {
     if (!camera.current || busy) return;
     setBusy(true);
     try {
       const photo = await camera.current.takePictureAsync({ quality: 0.8 });
-      openResult(photo.uri);
+      await openResult(photo.uri);
     } catch {
       Alert.alert('사진을 찍지 못했어요', '다시 시도해 주세요.');
     } finally {
@@ -41,7 +45,7 @@ export default function Recognize() {
 
   const pickFromGallery = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: 'images', quality: 0.8 });
-    if (!result.canceled) openResult(result.assets[0].uri);
+    if (!result.canceled) await openResult(result.assets[0].uri);
   };
 
   return (

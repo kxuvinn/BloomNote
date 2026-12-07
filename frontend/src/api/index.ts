@@ -16,6 +16,7 @@ import type {
   QrIssue,
   RecordImage,
   RecordInput,
+  DirectRecordInput,
   RecordPatch,
   Shop,
   ShopInput,
@@ -47,6 +48,9 @@ export const getRecords = (opts: { q?: string; sort?: 'latest' | 'oldest' } = {}
   api<ListResponse<FlowerRecord>>('/records', { query: opts });
 export const getRecord = (recordId: string) => api<FlowerRecord>(`/records/${recordId}`);
 export const createRecord = (body: RecordInput) => api<FlowerRecord>('/records', { method: 'POST', body });
+/** QR 없이 기록 (AI 인식 결과 · 직접 고른 꽃). 서버가 이 기록 전용 개인 꽃다발을 만든다 */
+export const createDirectRecord = (body: DirectRecordInput) =>
+  api<FlowerRecord>('/records/direct', { method: 'POST', body });
 export const deleteRecord = (recordId: string) => api<null>(`/records/${recordId}`, { method: 'DELETE' });
 export const updateRecord = (recordId: string, body: RecordPatch) =>
   api<FlowerRecord>(`/records/${recordId}`, { method: 'PATCH', body });

@@ -1,4 +1,8 @@
-"""수령자 개인 기록. QR로 받은 꽃다발만 등록할 수 있다 (합의 #9)."""
+"""수령자 개인 기록.
+
+- POST /records: QR로 받은 꽃다발을 기록 (꽃집이 등록한 꽃다발에 연결)
+- POST /records/direct: QR 없이 꽃 종류를 골라 기록 (받은 사람만 보는 개인 꽃다발을 만들어 연결)
+"""
 from datetime import date, timedelta
 from typing import Literal
 
@@ -9,12 +13,13 @@ from sqlalchemy.orm import Session
 from ..db import get_db
 from ..deps import current_user
 from ..errors import forbidden, not_found
-from ..models import CareSchedule, FlowerRecord, FlowerStatus, RecordImage, User
-from ..schemas import (CareOut, ErrorOut, Page, RecordImageOut, RecordIn, RecordOut, RecordPatch,
-                       ScheduleOut, StatusIn, StatusOut, listing, record_out)
+from ..models import (PERSONAL_BOUQUET, Bouquet, CareSchedule, FlowerRecord, FlowerStatus,
+                      RecordImage, User)
+from ..schemas import (CareOut, DirectRecordIn, ErrorOut, Page, RecordImageOut, RecordIn, RecordOut,
+                       RecordPatch, ScheduleOut, StatusIn, StatusOut, listing, record_out)
 from ..services import ai
 from ..services.storage import save_image
-from .bouquets import card_bouquet
+from .bouquets import card_bouquet, find_flowers
 
 router = APIRouter(prefix="/records", tags=["개인 꽃다발 기록"])
 
@@ -43,6 +48,23 @@ def create_record(body: RecordIn, user: User = Depends(current_user),
         bouquet=bouquet,
         schedules=_default_schedule(body.received_date or date.today()),
         **body.model_dump(exclude={"access_token"}),
+    )
+    db.add(record)
+    db.commit()
+    return record_out(record)
+
+
+@router.post("/direct", status_code=201, response_model=RecordOut)
+def create_direct_record(body: DirectRecordIn, user: User = Depends(current_user),
+                         db: Session = Depends(get_db)):
+    # 꽃집 목록·QR과 섞이지 않는 개인 꽃다발. 사진은 POST /records/{id}/images로 따로 올린다
+    bouquet = Bouquet(seller_id=user.user_id, status=PERSONAL_BOUQUET,
+                      flowers=find_flowers(db, body.flower_ids))
+    record = FlowerRecord(
+        user_id=user.user_id,
+        bouquet=bouquet,
+        schedules=_default_schedule(body.received_date or date.today()),
+        **body.model_dump(exclude={"flower_ids"}),
     )
     db.add(record)
     db.commit()
@@ -82,7 +104,11 @@ def update_record(record_id: str, body: RecordPatch, user: User = Depends(curren
 @router.delete("/{record_id}", status_code=204)
 def delete_record(record_id: str, user: User = Depends(current_user),
                   db: Session = Depends(get_db)):
-    db.delete(owned_record(db, record_id, user))
+    record = owned_record(db, record_id, user)
+    bouquet = record.bouquet
+    db.delete(record)
+    if bouquet.status == PERSONAL_BOUQUET:
+        db.delete(bouquet)  # 이 기록 전용이라 같이 지운다 (꽃집 꽃다발은 남긴다)
     db.commit()
     return Response(status_code=204)
 
