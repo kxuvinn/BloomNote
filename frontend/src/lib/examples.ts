@@ -33,7 +33,6 @@ export const EXAMPLES: ExampleBouquet[] = [
     photos: [
       require('../../assets/images/examples/graduation-1.jpg'),
       require('../../assets/images/examples/graduation-2.jpg'),
-      require('../../assets/images/examples/graduation-3.jpg'),
     ],
   },
   {
