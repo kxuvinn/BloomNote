@@ -20,10 +20,16 @@ def test_azure_supported_schema_subset_is_strict():
     assert "minItems" not in json.dumps(schema) and "maxItems" not in json.dumps(schema)
 
 
-@pytest.mark.parametrize("count", [3, 4])
-def test_list_items_generate_exact_lines_without_rewriting_citations(count):
-    items = [f"주제 {i} [3]" for i in range(count)]
+@pytest.mark.parametrize("count", [1, 2, 3, 4, 5])
+def test_list_items_generate_exact_lines_without_rewriting_citations(count, caplog):
+    items = [f"비공개 테스트 문구 {i} [3]" for i in range(count)]
     assert render_answer(encoded(items=items)) == "\n".join(f"- {item}" for item in items)
+    warnings = [r for r in caplog.records if r.name == "bloomnote_rag.answer_format"]
+    assert len(warnings) == (0 if count in (3, 4) else 1)
+    if warnings:
+        assert f"count={count}" in warnings[0].getMessage()
+        assert "format=care_list" in warnings[0].getMessage()
+        assert "비공개" not in warnings[0].getMessage()
 
 
 def test_natural_text_and_no_evidence_remain_plain_strings():
@@ -44,7 +50,10 @@ def test_long_conditional_content_is_not_cut_or_dropped():
     '{"format":"text","items":["a","b"]}', '{"format":"text","items":[null]}',
     '{"format":"text","items":[" "]}', '{"format":"text","items":[1]}',
     '{"format":"text","items":["a"],"extra":true}',
-    encoded(items=["one"]), encoded(items=["a"] * 5),
+    '{"format":"care_list","items":"a"}',
+    '{"format":"care_list","items":[null]}',
+    '{"format":"care_list","items":[42]}',
+    encoded(items=[]), encoded(items=["a", " ", "c"]),
     encoded(items=["- already prefixed", "b", "c"]),
     encoded(items=["one\ntwo", "b", "c"]),
 ])
@@ -72,7 +81,7 @@ def test_rest_chat_requests_schema_and_returns_rendered_string(monkeypatch):
     ({"finish_reason": "content_filter", "message": {"content": ""}}, "MODEL_REFUSAL"),
     ({"finish_reason": "tool_calls", "message": {"content": encoded()}}, "BAD_RESPONSE"),
     ({"finish_reason": "stop", "message": {"content": "plain text"}}, "STRUCTURED_OUTPUT_ERROR"),
-    ({"finish_reason": "stop", "message": {"content": encoded(items=["one"])}}, "STRUCTURED_OUTPUT_ERROR"),
+    ({"finish_reason": "stop", "message": {"content": encoded(items=[])}}, "STRUCTURED_OUTPUT_ERROR"),
     ({"finish_reason": "stop", "message": {"content": ""}}, "EMPTY"),
 ])
 def test_failure_is_explicit_preserves_usage_and_never_retries(monkeypatch, choice, code):

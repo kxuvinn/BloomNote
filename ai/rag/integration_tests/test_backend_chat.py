@@ -126,12 +126,13 @@ def test_general_chat_does_not_leak_other_record_context(connected):
 
 
 @pytest.mark.parametrize("case,expected", [("other_user", 403), ("absent_record", 404), ("invalid_user", 400)])
-def test_authorization_stops_before_rag(connected, case, expected):
+@pytest.mark.parametrize("message", ["질문", "받은 지 며칠째야?"])
+def test_authorization_stops_before_rag(connected, case, expected, message):
     c = connected
     headers = {"X-User-Id": c.other.user_id} if case == "other_user" else c.headers
     record_id = "absent" if case == "absent_record" else c.record.record_id
     if case == "invalid_user": headers = {}
-    response = c.client.post("/chat", json={"message": "질문", "record_id": record_id}, headers=headers)
+    response = c.client.post("/chat", json={"message": message, "record_id": record_id}, headers=headers)
     assert response.status_code == expected
     assert "payload" not in c.captured
 
@@ -274,3 +275,25 @@ def test_legacy_strings_mock_and_mixed_sources_remain_compatible_without_rewriti
     assert CareOut(care=body["answer"], sources=body["sources"]).model_dump()["sources"] == body["sources"]
     c.db.refresh(old_row)
     assert old_row.sources == before
+
+
+def test_old_record_age_uses_authorized_db_date_and_skips_search_and_gpt(connected, monkeypatch):
+    from bloomnote_rag import azure, chat
+    c = connected
+    c.record.received_date = date(2026, 11, 1)
+    c.db.commit()
+    def forbidden(*args, **kwargs):
+        pytest.fail("record-date answer must not use documents or GPT")
+    monkeypatch.setattr(chat, "retrieve", forbidden)
+    monkeypatch.setattr(chat, "flower_documents", forbidden)
+    monkeypatch.setattr(azure, "embed", forbidden)
+    monkeypatch.setattr(azure, "chat", forbidden)
+    response = c.client.post("/chat", json={"message": "받은 지 얼마나 됐어?", "record_id": c.record.record_id,
+        "received_date": "2026-12-06"}, headers=c.headers)
+    assert response.status_code == 200, response.text
+    assert "36일째" in response.json()["answer"]
+    assert response.json()["sources"] == []
+    assert c.captured["payload"]["received_date"] == "2026-11-01"
+    assert c.record.received_date == date(2026, 11, 1)
+    stored = c.db.scalars(select(c.ChatHistory).where(c.ChatHistory.question == "받은 지 얼마나 됐어?")).one()
+    assert stored.sources == []

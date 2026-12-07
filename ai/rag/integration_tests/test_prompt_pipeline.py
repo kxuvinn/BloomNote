@@ -139,7 +139,7 @@ def test_structured_items_are_joined_before_citation_renumbering(pipeline):
     assert facts["calls"].count("gpt") == 1
 
 
-@pytest.mark.parametrize("output", [{"format": "care_list", "items": ["한 문단뿐"]},
+@pytest.mark.parametrize("output", [{"format": "care_list", "items": []},
                                    {"format": "text", "items": []}])
 def test_bad_structure_is_503_not_success_or_retry(pipeline, output):
     client, facts, _ = pipeline
@@ -157,3 +157,48 @@ def test_structured_no_evidence_keeps_empty_public_sources(pipeline):
     assert response.status_code == 200
     assert response.json()["answer"] == "확인된 자료가 없습니다."
     assert response.json()["sources"] == []
+
+
+@pytest.mark.parametrize("count", [1, 2, 3, 4, 5])
+def test_valid_care_item_counts_are_200_without_extra_gpt_calls(pipeline, count, caplog):
+    client, facts, _ = pipeline
+    facts["output"] = {"format": "care_list", "items": [f"주제 {i} [1]." for i in range(count)]}
+    response = client.post("/api/chat", json={"message": "관리법", "flower_ids": ["rose"]})
+    assert response.status_code == 200
+    assert response.json()["answer"] == "\n".join(f"- 주제 {i} [1]." for i in range(count))
+    assert facts["calls"].count("gpt") == 1
+    warnings = [r for r in caplog.records if r.name == "bloomnote_rag.answer_format"]
+    assert len(warnings) == (0 if count in (3, 4) else 1)
+
+
+@pytest.mark.parametrize("path", ["/chat", "/api/chat"])
+@pytest.mark.parametrize("received,expected", [
+    ("2026-12-07", "1일째"), ("2026-12-04", "4일째"), ("2026-11-01", "37일째"),
+    (None, "받은 날짜를 입력"), ("2026-12-08", "미래"),
+])
+def test_record_only_http_responses_have_no_sources_or_external_calls(pipeline, monkeypatch, path, received, expected):
+    from datetime import datetime, timezone
+    from bloomnote_rag import chat
+
+    class Clock:
+        @classmethod
+        def now(cls, tz):
+            return datetime(2026, 12, 6, 15, 30, tzinfo=timezone.utc).astimezone(tz)
+
+    monkeypatch.setattr(chat, "datetime", Clock)
+    client, facts, _ = pipeline
+    response = client.post(path, json={"message": "받은 지 며칠째야?", "received_date": received})
+    assert response.status_code == 200
+    assert expected in response.json()["answer"]
+    assert response.json()["sources"] == []
+    assert response.json()["needs_clarification"] is False
+    assert facts["calls"] == []
+
+
+@pytest.mark.parametrize("path", ["/chat", "/api/chat"])
+@pytest.mark.parametrize("received", ["not-a-date", "2026-02-30", "2026-12-01T00:00:00", 123])
+def test_invalid_record_date_is_422_before_external_calls(pipeline, path, received):
+    client, facts, _ = pipeline
+    response = client.post(path, json={"message": "받은 지 며칠째야?", "received_date": received})
+    assert response.status_code == 422
+    assert facts["calls"] == []

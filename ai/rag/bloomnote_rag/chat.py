@@ -28,6 +28,16 @@ CITATION = re.compile(r"\[\s*(\d+(?:\s*[,，]\s*\d+)*)\s*\]")
 logger = logging.getLogger(__name__)
 CITATION_TARGET = 5
 
+# Full-match only: mixed care/lifespan questions must keep the RAG path.
+RECORD_AGE_QUESTION = re.compile(
+    r"(?:(?:내|이|그|우리)\s*)?(?:(?:꽃다발|꽃|선물|기록)(?:을|를|은|는|이|가)?\s*)?"
+    r"(?:받은|수령한)\s*지\s*"
+    r"(?:얼마나\s*(?:됐|되었|지났)(?:어|어요|나요|는지|니|습니까)?"
+    r"|(?:며칠|몇\s*일)(?:째)?(?:가|이)?\s*"
+    r"(?:(?:됐|되었|지났)(?:어|어요|나요|는지|습니까)?|야|예요|인가요|인지|일까요))"
+    r"(?:\s*(?:알려\s*줘(?:요)?|알려\s*주세요))?[?.!\s]*"
+)
+
 
 def _bare_flower_id(message: str) -> str | None:
     """Only a complete document alias, not a short question with an explicit intent."""
@@ -84,9 +94,13 @@ def _number_sources(chunks: list[Chunk]) -> tuple[dict[str, int], list[dict]]:
 def _context_block(chunks: list[Chunk], numbers: dict[str, int],
                    flower_names: list[str], day: int | None, bouquet_title: str | None) -> str:
     lines = []
-    if flower_names:
+    if flower_names or bouquet_title or day is not None:
         title = f"{bouquet_title} · " if bouquet_title else ""
-        lines.append(f"<꽃다발>\n{title}구성: {', '.join(flower_names)}")
+        lines.append("<꽃다발>")
+        if flower_names:
+            lines.append(f"{title}구성: {', '.join(flower_names)}")
+        elif bouquet_title:
+            lines.append(f"기록 제목: {bouquet_title}")
         if day:
             lines.append(f"받은 지 {day}일째")
         lines.append("</꽃다발>\n")
@@ -166,17 +180,32 @@ def answer(
     deployment     모델 비교 평가용으로 답변 모델 배포 이름을 바꿀 때만
     """
     settings = settings or Settings.from_env()
-    if settings.mode == "azure":
-        settings.require_azure()
     message = (message or "").strip()
     if not message:
         raise ValueError("질문이 비어 있습니다.")
 
-    known = flower_documents()
     bouquet = list(dict.fromkeys(flower_ids or []))
+    day = _days_since(received_date, today)
+    if RECORD_AGE_QUESTION.fullmatch(message):
+        if received_date is None:
+            text = "기록에 받은 날짜가 없어요. 꽃다발 기록에 받은 날짜를 입력해 주세요."
+        elif day is None:
+            # _days_since() already treats future dates as unavailable, not day 0.
+            text = "기록의 받은 날짜가 미래로 되어 있어 경과 일수를 계산할 수 없어요. 받은 날짜를 확인해 주세요."
+        else:
+            text = f"기록의 받은 날짜 기준으로 오늘은 받은 지 {day}일째예요. 받은 날을 1일째로 계산했어요."
+        result = {"answer": text, "resolved_flower_ids": bouquet,
+                  "sources": [], "needs_clarification": False}
+        if debug:
+            result["_debug"] = {"usage": {}, "chunks": [], "context": "", "chat_attempted": False,
+                                "answer_origin": "record_date", "retrieval": _retrieval_trace([], settings.mode)}
+        return result
+
+    if settings.mode == "azure":
+        settings.require_azure()
+    known = flower_documents()
     mentioned = find_flowers_in_text(message)
     targets = list(dict.fromkeys([*bouquet, *mentioned]))
-    day = _days_since(received_date, today)
 
     unsupported = _unsupported_meaning_subject(message)
     if unsupported:
