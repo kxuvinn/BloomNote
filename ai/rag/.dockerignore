@@ -1,0 +1,10 @@
+# Allowlist: do not send secrets, virtualenvs, evaluation or test data to Docker.
+**
+!Dockerfile
+!requirements-runtime.txt
+!production_server.py
+!bloomnote_rag/
+!bloomnote_rag/*.py
+!documents/
+!documents/**/
+!documents/**/*.md

@@ -49,7 +49,7 @@ def connected(backend_app, monkeypatch):
         yield db
     backend_app.dependency_overrides[get_db] = override_db
     monkeypatch.setattr(config, "USE_MOCK", False)
-    monkeypatch.setattr(config, "CHAT_API_URL", "http://rag.test")
+    monkeypatch.setattr(config, "CHAT_API_URL", "http://127.0.0.1:8001")
     settings = Settings(mode="azure", openai_endpoint="https://example.openai.azure.com",
                         openai_api_key="fake", chat_deployment="fake",
                         search_endpoint="https://example.search.windows.net", search_api_key="fake")
@@ -71,7 +71,7 @@ def connected(backend_app, monkeypatch):
     monkeypatch.setattr(azure, "chat", fake_gpt)
     rag_client = TestClient(dev_server.app)
     async def fake_post(self, url, *, json):
-        assert url == "http://rag.test/api/chat"
+        assert url == "http://127.0.0.1:8001/api/chat"
         captured["payload"] = json
         return rag_client.post("/api/chat", json=json)
     monkeypatch.setattr(httpx.AsyncClient, "post", fake_post)

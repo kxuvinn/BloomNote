@@ -1,5 +1,6 @@
 import os
 import math
+from urllib.parse import urlsplit
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -23,6 +24,24 @@ STORAGE_CONNECTION_STRING = _env("AZURE_STORAGE_CONNECTION_STRING")
 STORAGE_CONTAINER = _env("AZURE_STORAGE_CONTAINER", "photos")
 VISION_API_URL = _env("VISION_API_URL")
 CHAT_API_URL = _env("CHAT_API_URL").rstrip("/")
+RAG_SERVICE_API_KEY = _env("RAG_SERVICE_API_KEY").strip()
+
+
+def validate_chat_settings(url: str, key: str) -> None:
+    if not url:
+        return
+    endpoint = urlsplit(url)
+    local_http = endpoint.scheme == "http" and endpoint.hostname in {"localhost", "127.0.0.1", "::1"}
+    if (endpoint.scheme != "https" and not local_http) or not endpoint.hostname or endpoint.username or endpoint.password or endpoint.query or endpoint.fragment:
+        raise ValueError("CHAT_API_URL requires HTTPS (HTTP is only allowed on loopback)")
+    if endpoint.scheme == "https" and not key:
+        raise ValueError("RAG_SERVICE_API_KEY is required for HTTPS RAG")
+    if key and (not key.isascii() or any(not 33 <= ord(c) <= 126 for c in key)):
+        raise ValueError("RAG_SERVICE_API_KEY must be an ASCII token")
+
+
+if not USE_MOCK:
+    validate_chat_settings(CHAT_API_URL, RAG_SERVICE_API_KEY)
 # 이 파일이 있으면 /vision/predict/upload가 실제 모델을 쓴다 (USE_MOCK과 무관)
 VISION_MODEL_PATH = _env("VISION_MODEL_PATH",
                          str(Path(__file__).resolve().parent.parent / "model" / "model.pt"))

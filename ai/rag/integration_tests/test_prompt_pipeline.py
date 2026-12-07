@@ -43,7 +43,7 @@ def pipeline(monkeypatch):
     client = TestClient(dev_server.app)
 
     async def fake_post(self, url, *, json, headers=None):
-        if url == "http://rag.test/api/chat":
+        if url == "http://127.0.0.1:8001/api/chat":
             facts["backend_history_absent"] = "history" not in json
             facts["record_fields_present"] = json.get("received_date") == "2026-12-01" and json.get("bouquet_title") == "test record"
             return client.post("/api/chat", json=json)
@@ -108,7 +108,7 @@ def test_main_service_does_not_replace_prompt_or_flatten_lines(pipeline, backend
     _, facts, _ = pipeline
     facts["output"] = {"format": "care_list", "items": ["첫 주제 [1].", "둘째 주제.", "셋째 주제."]}
     monkeypatch.setattr(config, "USE_MOCK", False)
-    monkeypatch.setattr(config, "CHAT_API_URL", "http://rag.test")
+    monkeypatch.setattr(config, "CHAT_API_URL", "http://127.0.0.1:8001")
     response = ai.chat("장미 관리법", ["rose"], received_date=date(2026, 12, 1), bouquet_title="test record")
     assert digest(response["answer"]) == digest("- 첫 주제 [1].\n- 둘째 주제.\n- 셋째 주제.")
     assert facts["backend_history_absent"] is True and facts["record_fields_present"] is True

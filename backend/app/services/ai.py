@@ -77,9 +77,13 @@ def _chat_timeout() -> ApiError:
 async def _chat_post(url: str, payload: dict) -> dict:
     # Bound the whole exchange, including body reads; cancellation closes HTTP I/O.
     try:
+        config.validate_chat_settings(url, config.RAG_SERVICE_API_KEY)
+        options = {"json": payload}
+        if config.RAG_SERVICE_API_KEY:
+            options["headers"] = {"X-RAG-API-Key": config.RAG_SERVICE_API_KEY}
         async with asyncio.timeout(config.CHAT_TIMEOUT_SECONDS):
             async with httpx.AsyncClient(timeout=config.CHAT_TIMEOUT_SECONDS, follow_redirects=False) as client:
-                response = await client.post(url, json=payload)
+                response = await client.post(url, **options)
                 if response.status_code == 504:
                     raise _chat_timeout()
                 response.raise_for_status()

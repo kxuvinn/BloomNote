@@ -115,9 +115,9 @@ def existing_main_service(backend_app, rag_interface, monkeypatch):
     from app.services import ai
     client, seen = rag_interface
     monkeypatch.setattr(config, "USE_MOCK", False)
-    monkeypatch.setattr(config, "CHAT_API_URL", "http://rag.test")
+    monkeypatch.setattr(config, "CHAT_API_URL", "http://127.0.0.1:8001")
     async def fake_post(self, url, *, json):
-        assert url == "http://rag.test/api/chat"
+        assert url == "http://127.0.0.1:8001/api/chat"
         assert set(json) == {"message", "flower_ids", "received_date", "bouquet_title"}
         seen["main_payload"] = json
         return client.post("/api/chat", json=json)
