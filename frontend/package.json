@@ -54,7 +54,7 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test --experimental-strip-types --no-warnings src/lib/*.test.mjs",
+    "test": "node --test --experimental-strip-types --no-warnings src/lib/*.test.mjs scripts/test-chat.cjs",
     "gen:api": "npx -y -p typescript@5 -p openapi-typescript@7 openapi-typescript ../shared/openapi.json -o src/api/schema.d.ts",
     "check:api": "npm run gen:api && git diff --exit-code -- src/api/schema.d.ts"
   },

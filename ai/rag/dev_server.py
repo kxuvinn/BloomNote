@@ -5,7 +5,7 @@
     → 브라우저에서 http://127.0.0.1:8001/docs 열기 → POST /chat → Try it out
 
 실제 앱의 /chat은 메인 백엔드에 있습니다. 백엔드는 소유권 확인 후 꽃 ID·날짜·제목을 전달합니다.
-/api/chat은 기존 백엔드 내부 호출 경로·문자열 출처 형식에 맞춘 호환 엔드포인트입니다.
+/api/chat은 백엔드 내부 호출 경로이며 /chat과 같은 객체 출처를 반환합니다.
 /chat은 RAG 직접 검증용이며 날짜·제목·history와 객체 출처를 유지합니다. DB 접근은 없습니다.
 RAG_MODE가 없으면 mock(Azure 호출 없음)으로 동작합니다.
 """
@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 
 from bloomnote_rag import RagUnavailable, answer
 from bloomnote_rag.config import Settings
+from bloomnote_rag.http_errors import unavailable_response
 from bloomnote_rag.api import BackendChatRequest, BackendChatResponse, ReceivedDate, to_backend_response
 
 app = FastAPI(title="BloomNote RAG 테스트 서버",
@@ -37,16 +38,8 @@ class ChatRequest(BaseModel):
     debug: bool = Field(default=False, description="true면 검색된 절과 GPT에 보낸 자료도 응답에 포함")
 
 
-class Source(BaseModel):
-    title: str
-    url: str
-
-
-class ChatResponse(BaseModel):
-    answer: str
-    resolved_flower_ids: list[str]
-    sources: list[Source]
-    needs_clarification: bool
+class ChatResponse(BackendChatResponse):
+    pass
 
 
 @app.get("/health")
@@ -75,10 +68,6 @@ def _chat_reply(body: ChatRequest, *, backend_format: bool = False):
                         history=[t.model_dump() for t in body.history], debug=body.debug)
         return to_backend_response(result) if backend_format else result
     except RagUnavailable as exc:
-        if exc.code == "TIMEOUT":
-            return JSONResponse(status_code=504, content={
-                "error_code": "AI_TIMEOUT", "message": "AI 응답 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요."})
-        return JSONResponse(status_code=503, content={
-            "error_code": "AI_UNAVAILABLE", "message": "AI 답변을 가져오지 못했어요. 잠시 후 다시 시도해 주세요."})
+        return unavailable_response(exc)
     except ValueError as exc:
         return JSONResponse(status_code=400, content={"error_code": "INVALID_REQUEST", "message": str(exc)})

@@ -1,0 +1,6 @@
+httpx>=0.27
+PyYAML>=6.0
+python-dotenv>=1.0
+# Match the repository's OpenAPI generator version.
+fastapi==0.165.0
+uvicorn>=0.29

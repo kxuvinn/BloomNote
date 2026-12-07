@@ -485,7 +485,7 @@ export interface components {
             /** Care */
             care: string;
             /** Sources */
-            sources: unknown[];
+            sources: (string | components["schemas"]["ChatSourceOut"])[];
         };
         /** ChatIn */
         ChatIn: {
@@ -506,9 +506,24 @@ export interface components {
             /** Resolved Flower Ids */
             resolved_flower_ids: string[];
             /** Sources */
-            sources: unknown[];
+            sources: (string | components["schemas"]["ChatSourceOut"])[];
             /** Needs Clarification */
             needs_clarification: boolean;
+        };
+        /**
+         * ChatSourceOut
+         * @description 새 RAG 출처. publisher가 없는 기존 객체는 빈 기관명으로 호환한다.
+         */
+        ChatSourceOut: {
+            /** Title */
+            title: string;
+            /**
+             * Publisher
+             * @default
+             */
+            publisher: string;
+            /** Url */
+            url: string;
         };
         /**
          * DirectRecordIn

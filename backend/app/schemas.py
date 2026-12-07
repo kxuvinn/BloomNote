@@ -1,7 +1,7 @@
 from datetime import date
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, StringConstraints, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 from .models import Bouquet, Flower, FlowerRecord, Shop
 
@@ -161,7 +161,7 @@ def listing(items: list) -> dict:
 # 프론트 타입(frontend/src/api/schema.d.ts)은 여기서 만들어진 OpenAPI로 자동 생성된다.
 # 응답 필드를 바꾸면 반드시 `python -m scripts.export_openapi`를 다시 실행해 커밋한다.
 # ---------------------------------------------------------------------------
-from typing import Any, Generic, TypeVar  # noqa: E402
+from typing import Generic, TypeVar  # noqa: E402
 
 from pydantic import ConfigDict  # noqa: E402
 
@@ -265,15 +265,23 @@ class ScheduleOut(BaseModel):
     care_item: str
 
 
+class ChatSourceOut(BaseModel):
+    """새 RAG 출처. publisher가 없는 기존 객체는 빈 기관명으로 호환한다."""
+    model_config = ConfigDict(strict=True)
+    title: str = Field(min_length=1)
+    publisher: str = ""
+    url: str = Field(min_length=1)
+
+
 class CareOut(BaseModel):
     care: str
-    sources: list[Any]
+    sources: list[str | ChatSourceOut]  # 기존 문자열·mock·저장 JSON 호환
 
 
 class ChatOut(BaseModel):
     answer: str
     resolved_flower_ids: list[str]
-    sources: list[Any]  # 2번(RAG) 포맷 확정 전: 문자열 또는 {source_name, source_url}
+    sources: list[str | ChatSourceOut]  # 기존 문자열 또는 {title, publisher, url}; 문장별 검증을 뜻하지 않음
     needs_clarification: bool
 
 
