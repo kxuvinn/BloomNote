@@ -66,13 +66,18 @@ bouquet_flowers = Table(
 )
 
 
+PERSONAL_BOUQUET = "personal"
+
+
 class Bouquet(Base):
     __tablename__ = "Bouquets"
     bouquet_id: Mapped[str] = pk()
     seller_id: Mapped[str] = fk("Users.user_id", index=True)
     photo_url: Mapped[str | None] = mapped_column(Unicode(500))
     created_at: Mapped[datetime] = mapped_column(default=now)
-    status: Mapped[str] = mapped_column(String(10), default="draft")  # draft | approved
+    # draft | approved: 꽃집이 등록한 꽃다발 (승인하면 QR 발급)
+    # personal: QR 없이 받은 사람이 직접 기록한 꽃다발 (seller_id = 기록한 사람, 꽃집 목록·QR과 무관)
+    status: Mapped[str] = mapped_column(String(10), default="draft")
     care_guide: Mapped[str | None] = mapped_column(UnicodeText)
 
     flowers: Mapped[list[Flower]] = relationship(secondary=bouquet_flowers)

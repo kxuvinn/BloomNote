@@ -297,3 +297,23 @@ def test_old_record_age_uses_authorized_db_date_and_skips_search_and_gpt(connect
     assert c.record.received_date == date(2026, 11, 1)
     stored = c.db.scalars(select(c.ChatHistory).where(c.ChatHistory.question == "받은 지 얼마나 됐어?")).one()
     assert stored.sources == []
+
+
+def test_direct_record_keeps_rag_context_and_owner_checks_after_main_merge(connected):
+    c = connected
+    created = c.client.post("/records/direct", headers=c.headers, json={
+        "flower_ids": ["rose"], "title": "개인 꽃다발 기록", "received_date": "2026-12-04"})
+    assert created.status_code == 201
+    record_id = created.json()["record_id"]
+    response = c.client.post("/chat", headers=c.headers, json={"message": "관리법", "record_id": record_id})
+    assert response.status_code == 200
+    assert c.captured["payload"] == {
+        "message": "관리법", "flower_ids": ["rose"],
+        "received_date": "2026-12-04", "bouquet_title": "개인 꽃다발 기록"}
+    context = c.captured["messages"][-1]["content"]
+    assert "개인 꽃다발 기록" in context and "받은 지 3일째" in context
+    assert response.json()["sources"] and isinstance(response.json()["sources"][0], dict)
+    c.captured.clear()
+    denied = c.client.post("/chat", headers={"X-User-Id": c.other.user_id},
+                           json={"message": "관리법", "record_id": record_id})
+    assert denied.status_code == 403 and not c.captured

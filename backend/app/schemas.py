@@ -42,6 +42,16 @@ class RecordIn(BaseModel):
     memo: str | None = None
 
 
+class DirectRecordIn(BaseModel):
+    """QR 없이 기록: 꽃다발 대신 꽃 종류를 직접 고른다 (AI 인식 결과 또는 직접 선택)."""
+    flower_ids: list[str] = Field(min_length=1, max_length=20)
+    title: _text(100)
+    giver_name: _text(50) | None = None
+    received_date: date | None = None
+    reason: _text(200) | None = None
+    memo: str | None = None
+
+
 class RecordPatch(BaseModel):
     title: _text(100) | None = None
     giver_name: _text(50) | None = None
