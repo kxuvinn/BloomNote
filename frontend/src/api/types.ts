@@ -15,6 +15,8 @@ export type FlowerRecord = S['RecordOut'];
 export type RecordImage = S['RecordImageOut'];
 /** POST /records 보낼 값 */
 export type RecordInput = S['RecordIn'];
+/** POST /records/direct — QR 없이 꽃 종류를 골라 기록 */
+export type DirectRecordInput = S['DirectRecordIn'];
 /** PATCH /records/{id} 보낼 값 */
 export type RecordPatch = S['RecordPatch'];
 

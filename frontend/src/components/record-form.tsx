@@ -8,6 +8,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import {
   addRecordImage,
   ApiError,
+  createDirectRecord,
   createRecord,
   toAbsoluteUrl,
   updateRecord,
@@ -28,6 +29,8 @@ const REASONS = ['생일', '졸업', '기념일', '감사', '위로', '축하', 
 const ETC = '기타';
 const MAX_PHOTOS = 5;
 const MAX_MEMO = 300;
+/** 사진 칸 한 변 (px). '사진 추가' 버튼과 미리보기 사진을 같은 크기로 맞춘다 */
+const THUMB = 96;
 
 /** Date → "YYYY-MM-DD" (폰 시간대 기준 날짜) */
 function ymd(d: Date) {
@@ -39,23 +42,26 @@ type Props = {
   /** 저장이 끝나면 (기록 id) */
   onSaved: (recordId: string) => void;
 } & (
-  | /** 새 기록: QR 카드의 access_token (기록이 이 꽃다발에 연결됨) */ { token: string; record?: undefined; example?: undefined }
-  | /** 기록 수정: 이미 있는 기록 */ { record: FlowerRecord; token?: undefined; example?: undefined }
-  | /** 시연용 꽃다발 수정: 이 폰에만 저장 (사진은 바꿀 수 없음) */ { example: ExampleBouquet; token?: undefined; record?: undefined }
+  | /** 새 기록: QR 카드의 access_token (기록이 이 꽃다발에 연결됨) */ { token: string; record?: undefined; example?: undefined; flowerIds?: undefined }
+  | /** 새 기록 (QR 없이): 고른 꽃 종류 + AI 인식에 쓴 사진(처음부터 사진 칸에 들어감) */ { flowerIds: string[]; photo?: LocalPhoto; token?: undefined; record?: undefined; example?: undefined }
+  | /** 기록 수정: 이미 있는 기록 */ { record: FlowerRecord; token?: undefined; example?: undefined; flowerIds?: undefined }
+  | /** 시연용 꽃다발 수정: 이 폰에만 저장 (사진은 바꿀 수 없음) */ { example: ExampleBouquet; token?: undefined; record?: undefined; flowerIds?: undefined }
 );
 
 /**
  * 피그마 C-01 꽃다발 기록하기 입력 폼
  * - 새 기록: POST /records (QR 플라워 카드 → 기록 남기기 화면) / 수정: PATCH /records/{id} (기록 수정 화면)
+ * - QR 없이 새 기록: POST /records/direct (AI 인식 결과 → 이 꽃다발로 기록하기). 인식에 쓴 사진이 미리 들어간다
  * - 새로 고른 사진은 저장 뒤 POST /records/{id}/images로 한 장씩 올린다
  * - 시연용 꽃다발 수정: 서버가 아니라 이 폰에 저장 (lib/example-store)
  * 필수(*): 날짜 · 선물한 사람 · 받은 이유. 다 채우면 아래 고정 버튼이 켜진다 (꽃다발 이름 · 메모 · 사진은 선택)
  * 꽃다발 이름을 비우면 받은 이유로 "생일 꽃다발"처럼 붙인다
  */
-export function RecordForm({ token, record, example, onSaved }: Props) {
+export function RecordForm(props: Props) {
+  const { token, record, example, flowerIds, onSaved } = props;
   const saved = record?.images ?? []; // 이미 올린 사진 (수정 때)
   const examplePhotos = example?.photos ?? []; // 시연용 사진 (보기만)
-  const [photos, setPhotos] = useState<LocalPhoto[]>([]);
+  const [photos, setPhotos] = useState<LocalPhoto[]>(flowerIds && props.photo ? [props.photo] : []);
   const [date, setDate] = useState(record?.received_date ?? example?.date ?? today());
   const [giver, setGiver] = useState(record?.giver_name ?? example?.giver ?? '');
   // 목록에 없는 이유로 저장된 기록은 "기타" + 직접 쓴 글로 불러온다
@@ -115,7 +121,9 @@ export function RecordForm({ token, record, example, onSaved }: Props) {
       };
       const result = record
         ? await updateRecord(record.record_id, body)
-        : await createRecord({ access_token: token!, ...body });
+        : flowerIds
+          ? await createDirectRecord({ flower_ids: flowerIds, ...body })
+          : await createRecord({ access_token: token!, ...body });
       // 사진은 기록을 저장한 뒤 한 장씩 올린다. 실패해도 기록은 남김
       const failed = (await Promise.allSettled(photos.map((p) => addRecordImage(result.record_id, p)))).filter(
         (r) => r.status === 'rejected',
@@ -147,19 +155,20 @@ export function RecordForm({ token, record, example, onSaved }: Props) {
             {room > 0 && (
               <Pressable
                 onPress={addPhoto}
-                className="size-24 items-center justify-center gap-1 rounded-card border-[1.5px] border-dashed border-primary bg-surface active:opacity-70">
+                style={{ width: THUMB, height: THUMB, borderRadius: 14 }}
+                className="items-center justify-center gap-1 border-[1.5px] border-dashed border-primary bg-surface active:opacity-70">
                 <Icon name="camera" size={24} color="#D9475C" />
                 <Text className="text-caption text-primary">사진 추가</Text>
               </Pressable>
             )}
             {examplePhotos.map((src, i) => (
-              <Image key={i} source={src} style={{ width: 96, height: 96, borderRadius: 14 }} contentFit="cover" />
+              <Image key={i} source={src} style={{ width: THUMB, height: THUMB, borderRadius: 14 }} contentFit="cover" />
             ))}
             {saved.map((img) => (
               <Image
                 key={img.image_id}
                 source={{ uri: toAbsoluteUrl(img.image_url) }}
-                style={{ width: 96, height: 96, borderRadius: 14 }}
+                style={{ width: THUMB, height: THUMB, borderRadius: 14 }}
                 contentFit="cover"
               />
             ))}
@@ -167,7 +176,7 @@ export function RecordForm({ token, record, example, onSaved }: Props) {
               <Pressable key={p.uri} onLongPress={() => setPhotos((prev) => prev.filter((_, j) => j !== i))}>
                 <Image
                   source={{ uri: p.uri }}
-                  style={{ width: 96, height: 96, borderRadius: 14 }}
+                  style={{ width: THUMB, height: THUMB, borderRadius: 14 }}
                   contentFit="cover"
                 />
               </Pressable>

@@ -121,6 +121,7 @@ const card = await api(`/cards/${token}`, await getUserId());
 | 요청 | 보내는 값 | 응답 |
 |---|---|---|
 | `POST /records` | `access_token`, `title`(필수), `giver_name`, `received_date`(`YYYY-MM-DD`), `reason`, `memo` | Record (201) |
+| `POST /records/direct` | QR 없이 기록: `flower_ids`(1~20개, 필수), `title`(필수), `giver_name`, `received_date`, `reason`, `memo`. 받은 사람만 보는 개인 꽃다발을 만들어 연결하며, 꽃집 목록·QR과 섞이지 않는다. 사진은 `POST /records/{id}/images`로 | Record (201) |
 | `GET /records` | `?q=`, `?sort=latest\|oldest` | 목록 of Record |
 | `GET /records/{record_id}` | | Record |
 | `PATCH /records/{record_id}` | 바꿀 항목만 | Record |

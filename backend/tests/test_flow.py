@@ -107,6 +107,41 @@ def test_full_flow(client):
     assert client.get(f"/records/{rid}", headers=me).status_code == 404
 
 
+def test_direct_record_without_qr(client):
+    # QR 없이 꽃 종류만 골라 기록 → 받은 사람만 보는 개인 꽃다발에 연결
+    me = user()
+    r = client.post("/records/direct", headers=me, json={
+        "flower_ids": ["rose", "daisy", "rose"], "title": "생일 꽃다발", "received_date": "2026-12-01"})
+    assert r.status_code == 201, r.text
+    record = r.json()
+    rid, bid = record["record_id"], record["bouquet_id"]
+    assert sorted(f["flower_id"] for f in record["flowers"]) == ["daisy", "rose"]  # 중복은 한 번만
+    assert client.get("/records", headers=me).json()["total"] == 1
+    assert client.get(f"/records/{rid}", headers=user()).status_code == 403
+    assert client.post(f"/records/{rid}/images", headers=me,
+                       files={"image": ("a.png", PNG, "image/png")}).status_code == 201
+    assert client.get(f"/records/{rid}", headers=me).json()["images"]
+    assert client.get(f"/records/{rid}/schedule", headers=me).json()["total"] == 5
+    assert sorted(client.post("/chat", json={"message": "물은?", "record_id": rid},
+                              headers=me).json()["resolved_flower_ids"]) == ["daisy", "rose"]
+
+    # 기록한 사람이 꽃집 주인이어도 개인 꽃다발은 꽃집 목록·수정·QR 대상이 아니다
+    assert client.post("/shops", json=SHOP, headers=me).status_code == 201
+    assert client.get("/bouquets", headers=me).json()["total"] == 0
+    assert client.get(f"/bouquets/{bid}", headers=me).status_code == 404
+    assert client.post(f"/bouquets/{bid}/qr", headers=me).status_code == 404
+
+    # 꽃은 1개 이상, 등록된 꽃만, 제목은 필수
+    assert client.post("/records/direct", headers=me, json={"flower_ids": [], "title": "x"}).status_code == 400
+    r = client.post("/records/direct", headers=me, json={"flower_ids": ["orchid"], "title": "x"})
+    assert (r.status_code, r.json()["error_code"]) == (400, "INVALID_REQUEST")
+    assert client.post("/records/direct", headers=me, json={"flower_ids": ["rose"]}).status_code == 400
+
+    # 기록을 지우면 그 기록 전용 개인 꽃다발도 지운다
+    assert client.delete(f"/records/{rid}", headers=me).status_code == 204
+    assert client.get(f"/records/{rid}", headers=me).status_code == 404
+
+
 def test_upload_limits(client):
     seller, _ = seller_bouquet(client)
     assert client.post("/bouquets", files=photo(b"GIF89a"), headers=seller).status_code == 400
