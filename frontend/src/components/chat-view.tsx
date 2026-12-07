@@ -1,7 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Keyboard,
   LayoutAnimation,
   Pressable,
@@ -273,7 +272,9 @@ export function ChatView({ recordId, flowerId, bouquet, showBack, question, sess
               contentContainerClassName="gap-3.5 px-6 py-2"
               // 대화 영역을 누르면(기본 동작 keyboardShouldPersistTaps="never") 또는 끌면 키보드를 내린다
               keyboardDismissMode="on-drag"
-              onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}>
+              onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}
+              // 키보드가 올라와 대화 영역이 줄면 마지막 메시지가 가려지지 않게 맨 아래로 (매 프레임 줄어드니 애니메이션 없이 따라감)
+              onLayout={() => scroll.current?.scrollToEnd({ animated: false })}>
               {messages.map((m) =>
                 m.from === 'user' ? (
                   <View key={m.id} className="items-end pl-[60px]">
@@ -285,7 +286,6 @@ export function ChatView({ recordId, flowerId, bouquet, showBack, question, sess
                   <BotBubble key={m.id} {...m} />
                 ),
               )}
-              {sending ? <ActivityIndicator color="#D9475C" size="small" className="self-start pl-6" /> : null}
             </ScrollView>
           </>
         )}
