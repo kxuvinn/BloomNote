@@ -114,31 +114,53 @@ export default function RecognizeResult() {
               )}
             </View>
 
-            {/* AI 후보 + 직접 선택 (여러 개 선택) */}
-            <View className="gap-2">
-              <View className="flex-row flex-wrap gap-2">
-                {candidates.map((c) => (
-                  <Chip
-                    key={c.flower_id}
-                    label={nameOf(c.flower_id)}
-                    selected={selectedIds.includes(c.flower_id)}
-                    onPress={() => toggle(c.flower_id)}
-                  />
-                ))}
-                <Chip label="직접 선택" selected={manual} onPress={() => setManualOpen(!manual)} />
-              </View>
-              {manual ? (
-                <View className="flex-row flex-wrap gap-2">
-                  {all.map((f) => (
-                    <Chip
-                      key={f.flower_id}
-                      label={f.name}
-                      selected={selectedIds.includes(f.flower_id)}
-                      onPress={() => toggle(f.flower_id)}
-                    />
-                  ))}
+            {/* AI 추천과 직접 고르기를 나눠 보여 준다 (둘 다 여러 개 선택, 다시 누르면 빠짐) */}
+            <View className="gap-3">
+              {candidates.length ? (
+                <View className="gap-2">
+                  <Text className="text-label font-medium text-muted">AI 추천</Text>
+                  <View className="flex-row flex-wrap gap-2">
+                    {candidates.map((c) => (
+                      <Chip
+                        key={c.flower_id}
+                        label={nameOf(c.flower_id)}
+                        selected={selectedIds.includes(c.flower_id)}
+                        onPress={() => toggle(c.flower_id)}
+                      />
+                    ))}
+                  </View>
                 </View>
               ) : null}
+
+              <View className="gap-2 border-t border-line pt-3">
+                <Pressable
+                  hitSlop={6}
+                  onPress={() => setManualOpen(!manual)}
+                  className="flex-row items-center gap-1 self-start active:opacity-60"
+                  accessibilityRole="button">
+                  <Text className="text-label font-medium text-ink">
+                    {candidates.length ? '다른 꽃 직접 고르기' : '꽃 직접 고르기'}
+                  </Text>
+                  <View style={{ transform: [{ rotate: manual ? '-90deg' : '90deg' }] }}>
+                    <Icon name="chevron-right" size={16} color="#1A1A1A" />
+                  </View>
+                </Pressable>
+                {manual ? (
+                  <View className="flex-row flex-wrap gap-2">
+                    {/* AI 추천에 이미 있는 꽃은 빼고 보여 준다 */}
+                    {all
+                      .filter((f) => !candidates.some((c) => c.flower_id === f.flower_id))
+                      .map((f) => (
+                        <Chip
+                          key={f.flower_id}
+                          label={f.name}
+                          selected={selectedIds.includes(f.flower_id)}
+                          onPress={() => toggle(f.flower_id)}
+                        />
+                      ))}
+                  </View>
+                ) : null}
+              </View>
             </View>
 
             {/* 고른 꽃마다 꽃말 · 특징 · 관리 */}

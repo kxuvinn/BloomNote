@@ -41,8 +41,22 @@ export function TextField({ label, right, counter, required, minHeight, multilin
         <TextInput
           placeholderTextColor="#8E8E8E"
           multiline={multiline}
-          className={`text-body text-ink ${multiline ? 'min-h-[22px]' : 'flex-1'}`}
-          style={{ fontFamily: FONT.regular, ...(multiline ? { textAlignVertical: 'top' as const, minHeight } : null) }}
+          // 한 줄 칸에는 줄 높이(lineHeight)를 주지 않는다: 안드로이드 TextInput은 줄 높이가 있으면
+          // 글자·안내 문구가 위로 밀려 윗부분이 잘린다. 대신 칸 높이를 채우고 세로 가운데 정렬
+          className={`text-ink ${multiline ? 'text-body min-h-[22px]' : 'flex-1'}`}
+          style={{
+            fontFamily: FONT.regular,
+            ...(multiline
+              ? { textAlignVertical: 'top' as const, minHeight }
+              : {
+                  fontSize: 15,
+                  letterSpacing: -0.3,
+                  alignSelf: 'stretch' as const,
+                  paddingVertical: 0,
+                  textAlignVertical: 'center' as const,
+                  includeFontPadding: false,
+                }),
+          }}
           onFocus={(e) => {
             setFocused(true);
             onFocus?.(e);
