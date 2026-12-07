@@ -61,7 +61,8 @@ def connected(backend_app, monkeypatch):
     hit = {"id": chunk.id, "doc_id": chunk.doc_id, "doc_type": chunk.doc_type,
            "flower_id": chunk.flower_id, "doc_title": chunk.doc_title,
            "section": chunk.section, "content": chunk.text,
-           "sources_json": json.dumps([{"title": s.title, "url": s.url} for s in chunk.sources])}
+           "sources_json": json.dumps([{"title": s.title, "publisher": s.publisher, "url": s.url}
+                                       for s in chunk.sources])}
     monkeypatch.setattr(azure, "search", lambda *args, **kwargs: [hit])
     captured = {}
     def fake_gpt(messages, settings, deployment=None):
@@ -85,7 +86,7 @@ def connected(backend_app, monkeypatch):
     engine.dispose()
 
 
-@pytest.mark.skip(reason='history 전달 및 객체형 출처를 전제로 함. 이번 범위는 날짜·제목이며 별도 테스트로 검증.')
+@pytest.mark.skip(reason='history 전달을 전제로 함. 대화 저장 정책 확정 후 연동.')
 def test_record_chat_crosses_real_router_service_and_rag_with_fake_azure(connected):
     c = connected
     response = c.client.post("/chat", json={"message": "관리법 알려줘", "record_id": c.record.record_id}, headers=c.headers)
@@ -93,7 +94,7 @@ def test_record_chat_crosses_real_router_service_and_rag_with_fake_azure(connect
     body = response.json()
     assert set(body) == {"answer", "resolved_flower_ids", "sources", "needs_clarification"}
     assert set(body["resolved_flower_ids"]) == {"rose", "tulip"}
-    assert all(set(s) == {"title", "url"} for s in body["sources"])
+    assert all(set(s) == {"title", "publisher", "url"} for s in body["sources"])
     payload = c.captured["payload"]
     assert set(payload["flower_ids"]) == {"rose", "tulip"}
     assert payload["received_date"] == "2026-12-04"
@@ -136,9 +137,9 @@ def test_authorization_stops_before_rag(connected, case, expected):
 
 
 @pytest.mark.parametrize("failure", ["rag_unavailable",
-    pytest.param("bad_source", marks=pytest.mark.skip(reason='객체형 출처 검증은 이번 범위 밖. 기존 string[] 유지.')),
+    "bad_source",
     "missing_answer",
-    pytest.param("bad_boolean", marks=pytest.mark.skip(reason='RAG 응답 전체 strict 검증은 이번 범위 밖.')),
+    "bad_boolean",
     "timeout"])
 def test_invalid_or_failed_rag_is_503_and_not_saved(connected, monkeypatch, failure):
     from bloomnote_rag import azure
@@ -152,7 +153,7 @@ def test_invalid_or_failed_rag_is_503_and_not_saved(connected, monkeypatch, fail
         async def bad_reply(self, url, **kwargs):
             if failure == "timeout": raise httpx.ReadTimeout("fake timeout")
             body = {"answer": "답변", "resolved_flower_ids": ["rose"], "sources": [], "needs_clarification": False}
-            if failure == "bad_source": body["sources"] = ["mock"]
+            if failure == "bad_source": body["sources"] = [{"publisher": "기관", "url": "https://example.test"}]
             if failure == "missing_answer": del body["answer"]
             if failure == "bad_boolean": body["needs_clarification"] = "false"
             return httpx.Response(200, json=body, request=httpx.Request("POST", url))
@@ -182,7 +183,7 @@ def test_backend_seed_projection_fits_models_without_database_updates(backend_ap
     rows = backend_flower_records()
     fields = set(Flower.__table__.columns.keys())
     assert len(rows) == 12
-    assert {r["flower_id"] for r in rows} - {r["flower_id"] for r in FLOWERS} == {"babys-breath"}
+    assert {r["flower_id"] for r in rows} == {r["flower_id"] for r in FLOWERS}
     for row in rows:
         assert set(row) == fields
         Flower(**row)  # 매핑 생성만 검사. DB 저장·커밋 없음.
@@ -223,7 +224,7 @@ def test_record_context_reaches_answer_without_history_or_source_change(connecte
     assert seen["bouquet_title"] == "졸업 선물"
     prompt = c.captured["messages"][-1]["content"]
     assert "받은 지 3일째" in prompt and "졸업 선물" in prompt
-    assert all(isinstance(s, str) for s in response.json()["sources"])
+    assert all(set(s) == {"title", "publisher", "url"} for s in response.json()["sources"])
     assert c.record.received_date == date(2026, 12, 4) and c.record.title == "졸업 선물"
 
 
@@ -248,3 +249,28 @@ def test_record_care_uses_same_authorized_context(connected):
     assert c.captured["payload"]["received_date"] == "2026-12-04"
     assert c.captured["payload"]["bouquet_title"] == "졸업 선물"
     assert "받은 지 3일째" in c.captured["messages"][-1]["content"]
+
+
+def test_legacy_strings_mock_and_mixed_sources_remain_compatible_without_rewriting_history(connected, monkeypatch):
+    from app.schemas import CareOut, ChatOut
+    c = connected
+    old_row = c.db.scalars(select(c.ChatHistory)).first()
+    old_row.sources = ["[1] 과거 자료 | https://example.test/old"]
+    c.db.commit()
+    before = list(old_row.sources)
+    legacy = "[1] 기관 · 과거 자료 | https://example.test/legacy"
+    sources = [legacy, "mock", {"title": "새 자료", "publisher": "기관", "url": "https://example.test/new"},
+               {"title": "기존 객체", "url": "https://example.test/object"}]
+    async def mixed_reply(self, url, **kwargs):
+        return httpx.Response(200, json={"answer": "안내 [1]", "resolved_flower_ids": ["rose"],
+            "sources": sources, "needs_clarification": False}, request=httpx.Request("POST", url))
+    monkeypatch.setattr(httpx.AsyncClient, "post", mixed_reply)
+    response = c.client.post("/chat", json={"message": "관리법"}, headers=c.headers)
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["sources"][:3] == sources[:3]
+    assert body["sources"][3] == {**sources[3], "publisher": ""}
+    assert ChatOut.model_validate(body).model_dump() == body
+    assert CareOut(care=body["answer"], sources=body["sources"]).model_dump()["sources"] == body["sources"]
+    c.db.refresh(old_row)
+    assert old_row.sources == before

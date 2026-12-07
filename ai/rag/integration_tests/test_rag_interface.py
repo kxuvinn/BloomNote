@@ -1,4 +1,4 @@
-"""백엔드 수정 없이 RAG 자체 HTTP 계약과 문맥·출처 처리를 검증한다."""
+"""RAG와 메인 API의 객체 출처 계약 및 실제 문맥 전달을 검증한다."""
 from datetime import date
 import json
 
@@ -23,7 +23,8 @@ def rag_interface(monkeypatch):
     hit = {"id": chunk.id, "doc_id": chunk.doc_id, "doc_type": chunk.doc_type,
            "flower_id": chunk.flower_id, "doc_title": chunk.doc_title,
            "section": chunk.section, "content": chunk.text,
-           "sources_json": json.dumps([{"title": s.title, "url": s.url} for s in chunk.sources])}
+           "sources_json": json.dumps([{"title": s.title, "publisher": s.publisher, "url": s.url}
+                                       for s in chunk.sources])}
     monkeypatch.setattr(azure, "search", lambda *args, **kwargs: [hit])
     seen = {}
     def fake_chat(messages, settings, deployment=None):
@@ -47,7 +48,7 @@ def test_rag_accepts_expected_context_and_returns_object_sources(rag_interface):
     body = response.json()
     assert set(body) == {"answer", "resolved_flower_ids", "sources", "needs_clarification"}
     assert body["resolved_flower_ids"] == ["rose", "tulip"]
-    assert body["sources"] and all(set(s) == {"title", "url"} for s in body["sources"])
+    assert body["sources"] and all(set(s) == {"title", "publisher", "url"} for s in body["sources"])
     assert "[1]" in body["answer"]
     messages = seen["messages"]
     assert [m["content"] for m in messages[1:-1]] == ["이전 질문", "이전 답변"]
@@ -68,13 +69,13 @@ def test_rag_mock_is_available_without_backend_or_azure(rag_interface, monkeypat
     assert "AI 호출 없음" in response.json()["answer"]
 
 
-def test_main_compatible_route_keeps_sources_renderable_as_strings(rag_interface):
+def test_main_route_returns_separate_publisher_and_title(rag_interface):
     client, _ = rag_interface
     response = client.post("/api/chat", json={"message": "관리법", "flower_ids": ["rose"]})
     assert response.status_code == 200
     body = response.json()
-    assert body["sources"] and all(isinstance(s, str) for s in body["sources"])
-    assert body["sources"][0].startswith("[1] ") and "https://" in body["sources"][0]
+    assert body["sources"] and all(set(s) == {"title", "publisher", "url"} for s in body["sources"])
+    assert body["sources"][0]["publisher"]
     assert "_debug" not in body
 
 
@@ -129,7 +130,7 @@ def test_unchanged_main_service_accepts_rag_compatible_reply(existing_main_servi
     service, seen = existing_main_service
     response = service.chat("관리법", ["rose", "tulip"])
     assert ChatOut.model_validate(response).model_dump() == response
-    assert response["sources"] and all(isinstance(s, str) for s in response["sources"])
+    assert response["sources"] and all(set(s) == {"title", "publisher", "url"} for s in response["sources"])
     assert seen["main_payload"]["flower_ids"] == ["rose", "tulip"]
 
 
@@ -176,7 +177,7 @@ def test_existing_main_maps_rag_failure_to_existing_503(existing_main_service, m
     assert caught.value.code == ("AI_TIMEOUT" if code == "TIMEOUT" else "AI_UNAVAILABLE")
 
 
-def test_both_routes_share_rag_answer_and_only_change_source_representation(rag_interface):
+def test_both_routes_return_the_same_answer_and_object_sources(rag_interface):
     client, _ = rag_interface
     payload = {"message": "관리법 알려줘", "flower_ids": ["rose", "tulip"]}
     direct = client.post("/chat", json=payload)
@@ -185,8 +186,7 @@ def test_both_routes_share_rag_answer_and_only_change_source_representation(rag_
     a, b = direct.json(), compatible.json()
     for key in ("answer", "resolved_flower_ids", "needs_clarification"):
         assert a[key] == b[key]
-    assert b["sources"] == [f"[{i}] {source['title']} | {source['url']}"
-                             for i, source in enumerate(a["sources"], 1)]
+    assert b["sources"] == a["sources"]
 
 
 @pytest.mark.parametrize("path", ["/chat", "/api/chat"])
@@ -209,7 +209,7 @@ def test_m7_is_a_successful_refusal_on_both_routes_without_azure(rag_interface, 
 
 
 @pytest.mark.parametrize("route", ["/chat", "/api/chat"])
-def test_uncited_answer_returns_reference_list_without_api_shape_change(rag_interface, monkeypatch, route):
+def test_uncited_answer_returns_at_most_three_object_references(rag_interface, monkeypatch, route):
     from bloomnote_rag import azure
     client, _ = rag_interface
     monkeypatch.setattr(azure, "chat", lambda *args, **kwargs: ("자료에 따른 안내예요.", {}))
@@ -218,4 +218,5 @@ def test_uncited_answer_returns_reference_list_without_api_shape_change(rag_inte
     body = response.json()
     assert "[1]" not in body["answer"]
     assert body["sources"]
-    assert all(isinstance(s, dict if route == "/chat" else str) for s in body["sources"])
+    assert len(body["sources"]) <= 3
+    assert all(set(s) == {"title", "publisher", "url"} for s in body["sources"])

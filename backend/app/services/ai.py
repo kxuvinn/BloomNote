@@ -3,9 +3,11 @@ import asyncio
 from datetime import date
 
 import httpx
+from pydantic import ValidationError
 
 from .. import config
 from ..errors import ApiError
+from ..schemas import ChatOut
 from . import vision
 
 
@@ -104,11 +106,15 @@ def chat(message: str, flower_ids: list[str], *, received_date: date | None = No
         "received_date": received_date.isoformat() if received_date is not None else None,
         "bouquet_title": bouquet_title,
     }))
-    if "answer" not in data:
+    if not isinstance(data, dict) or "answer" not in data:
         raise _unavailable()
-    return {
+    result = {
         "answer": data["answer"],
         "resolved_flower_ids": data.get("resolved_flower_ids", []),
         "sources": data.get("sources", []),
         "needs_clarification": data.get("needs_clarification", False),
     }
+    try:
+        return ChatOut.model_validate(result, strict=True).model_dump()
+    except ValidationError:
+        raise _unavailable() from None

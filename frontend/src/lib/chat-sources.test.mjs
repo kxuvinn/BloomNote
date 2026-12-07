@@ -64,3 +64,16 @@ test('접힌 한 줄 요약: 기관 2곳까지 쓰고 나머지는 "외 N곳"', 
   const items = parseSources(['[1] A · a', '[2] B · b', '[3] A · c', '[4] C · d', '[5] D · e']);
   assert.equal(summarizeSources(items), 'A, B 외 2곳');
 });
+
+test('mock과 빈 항목을 빼도 객체의 원본 위치와 문자열의 명시 번호는 유지한다', () => {
+  const items = parseSources(['', 'mock', null, { title: 'Guide' }, '[9] RHS · Roses']);
+  assert.deepEqual(items.map(s => s.no), [4, 9]);
+});
+
+test('객체와 문자열 모두 http(s) 이외 주소는 링크가 되지 않는다', () => {
+  for (const url of ['javascript:alert(1)', 'file:///tmp/a', 'data:text/html,hi',
+    'mailto:test@example.com', 'intent://example', '//example.com']) {
+    assert.equal(parseSource({ title: 'Guide', url }, 0)?.url, undefined);
+    assert.equal(parseSource(`[1] RHS · Guide | ${url}`, 0)?.url, undefined);
+  }
+});

@@ -3333,7 +3333,16 @@
             "title": "Care"
           },
           "sources": {
-            "items": {},
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/components/schemas/ChatSourceOut"
+                }
+              ]
+            },
             "type": "array",
             "title": "Sources"
           }
@@ -3393,7 +3402,16 @@
             "title": "Resolved Flower Ids"
           },
           "sources": {
-            "items": {},
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/components/schemas/ChatSourceOut"
+                }
+              ]
+            },
             "type": "array",
             "title": "Sources"
           },
@@ -3410,6 +3428,32 @@
           "needs_clarification"
         ],
         "title": "ChatOut"
+      },
+      "ChatSourceOut": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Title"
+          },
+          "publisher": {
+            "type": "string",
+            "title": "Publisher",
+            "default": ""
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "url"
+        ],
+        "title": "ChatSourceOut",
+        "description": "새 RAG 출처. publisher가 없는 기존 객체는 빈 기관명으로 호환한다."
       },
       "ErrorOut": {
         "properties": {

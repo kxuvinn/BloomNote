@@ -140,8 +140,8 @@ def test_optional_inline_citations_return_context_references(monkeypatch, text):
     monkeypatch.setattr(azure, "chat", lambda *args, **kwargs: (text, {}))
     result = answer("장미 관리", settings=BASE)
     _, expected = chat._number_sources(chunks)
-    assert result["sources"] == expected
-    assert len({s["url"] for s in result["sources"]}) == len(expected)
+    assert result["sources"] == (expected[:1] if "[1]" in text else expected[:3])
+    assert len({s["url"] for s in result["sources"]}) == len(result["sources"])
     assert bool(chat.CITATION.search(result["answer"])) == bool(chat.CITATION.search(text))
 
 

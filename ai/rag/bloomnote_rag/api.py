@@ -18,16 +18,10 @@ class BackendChatRequest(BaseModel):
     bouquet_title: str | None = None
 
 
-class BackendChatResponse(BaseModel):
-    answer: str
-    resolved_flower_ids: list[str]
-    sources: list[str]  # 기존 frontend ChatAnswer와 Text 렌더링에 맞춘다.
-    needs_clarification: bool
-
-
-class _Source(BaseModel):
+class SourceResponse(BaseModel):
     model_config = ConfigDict(strict=True)
     title: str = Field(min_length=1)
+    publisher: str = ""
     url: str = Field(min_length=1)
 
 
@@ -35,16 +29,18 @@ class _RagResponse(BaseModel):
     model_config = ConfigDict(strict=True)
     answer: str = Field(min_length=1)
     resolved_flower_ids: list[str]
-    sources: list[_Source]
+    sources: list[SourceResponse]
     needs_clarification: bool
 
 
+class BackendChatResponse(_RagResponse):
+    pass
+
+
 def to_backend_response(result: dict) -> dict:
-    """참고 자료를 기존 번호·제목·URL 문자열 형식으로 반환하며 debug는 노출하지 않는다.
+    """번호와 배열 순서를 유지한 객체 출처를 반환하고 debug는 노출하지 않는다.
 
-    목록 번호는 표시용이며, 본문 번호 사용이나 문장별 근거 검증을 뜻하지 않는다.
-
-    answer() 및 직접 /chat의 객체 출처와 평가 결과 형식은 변경하지 않는다.
+    인용이 없으면 생성 자료 중 최대 3개의 참고 목록이며 문장별 근거 검증을 뜻하지 않는다.
     """
     try:
         result = _RagResponse.model_validate(result)
@@ -52,6 +48,6 @@ def to_backend_response(result: dict) -> dict:
         raise RagUnavailable("BAD_RESPONSE", "RAG 응답을 기존 API 형식으로 변환할 수 없어요.") from None
     return BackendChatResponse(
         answer=result.answer, resolved_flower_ids=result.resolved_flower_ids,
-        sources=[f"[{i}] {s.title} | {s.url}" for i, s in enumerate(result.sources, 1)],
+        sources=result.sources,
         needs_clarification=result.needs_clarification,
     ).model_dump()
