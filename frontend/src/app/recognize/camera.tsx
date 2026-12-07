@@ -8,6 +8,7 @@ import { CameraChrome } from '@/components/camera-chrome';
 import { goBack } from '@/components/ui/nav-bar';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
+import { keepPhoto } from '@/lib/photo-handoff';
 
 /**
  * 피그마 B-03 QR 없을 시 (AI 인식 카메라)
@@ -21,7 +22,9 @@ export default function Recognize() {
   const camera = useRef<CameraView>(null);
   const granted = permission?.granted;
 
-  const openResult = (uri: string) => router.push({ pathname: '/recognize/result', params: { uri } });
+  // 사진 주소는 파라미터로 넘기지 않는다 (Expo Go 경로의 %가 깨짐 → src/lib/photo-handoff.ts)
+  const openResult = (uri: string) =>
+    router.push({ pathname: '/recognize/result', params: { photo: keepPhoto(uri) } });
 
   const shoot = async () => {
     if (!camera.current || busy) return;
