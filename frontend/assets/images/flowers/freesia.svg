@@ -1,0 +1,25 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Flower/Freesia">
+<path d="M40 46V76" stroke-width="3" stroke-linecap="round" stroke="#5F8466"/>
+<path d="M40 64C31 63 26 57 26 52C33 52 39 57 40 64Z" fill="#8FB08F"/>
+<g>
+<path d="M40 47C40 36 46 24 60 16" stroke="#5F8466" stroke-width="2.2" stroke-linecap="round"/>
+<ellipse cx="61" cy="14" rx="2.2" ry="4" fill="#9DBF7A" transform="rotate(55 61 14)"/>
+<ellipse cx="58" cy="17" rx="2.6" ry="4.6" fill="#B6CF83" transform="rotate(45 58 17)"/>
+<ellipse cx="50" cy="16.77" rx="4.2749999999999995" ry="6.175" fill="#F7DE85" transform="rotate(0 50 22)"/>
+<ellipse cx="50" cy="16.77" rx="4.2749999999999995" ry="6.175" fill="#F7DE85" transform="rotate(72 50 22)"/>
+<ellipse cx="50" cy="16.77" rx="4.2749999999999995" ry="6.175" fill="#F7DE85" transform="rotate(144 50 22)"/>
+<ellipse cx="50" cy="16.77" rx="4.2749999999999995" ry="6.175" fill="#F7DE85" transform="rotate(216 50 22)"/>
+<ellipse cx="50" cy="16.77" rx="4.2749999999999995" ry="6.175" fill="#F7DE85" transform="rotate(288 50 22)"/>
+<circle cx="50" cy="22" r="2.85" fill="#EFC64E"/>
+<circle cx="50" cy="22" r="1.14" fill="#FFF7DA"/>
+<ellipse cx="36" cy="23.3" rx="6.3" ry="9.1" fill="#F6D66B" transform="rotate(0 36 31)"/>
+<ellipse cx="36" cy="23.3" rx="6.3" ry="9.1" fill="#F6D66B" transform="rotate(72 36 31)"/>
+<ellipse cx="36" cy="23.3" rx="6.3" ry="9.1" fill="#F6D66B" transform="rotate(144 36 31)"/>
+<ellipse cx="36" cy="23.3" rx="6.3" ry="9.1" fill="#F6D66B" transform="rotate(216 36 31)"/>
+<ellipse cx="36" cy="23.3" rx="6.3" ry="9.1" fill="#F6D66B" transform="rotate(288 36 31)"/>
+<circle cx="36" cy="31" r="4.2" fill="#EDBB3A"/>
+<circle cx="36" cy="31" r="1.68" fill="#FFF7DA"/>
+</g>
+</g>
+</svg>
