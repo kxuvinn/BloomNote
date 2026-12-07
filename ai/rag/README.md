@@ -188,7 +188,7 @@ RAG 서버 기본 주소를 `CHAT_API_URL`로 지정하면 기존 백엔드 코�
 - history는 main에서 아직 전달하지 않습니다. 기존 ChatHistory 저장 방식은 유지하며, 대화 저장·세션 구분 정책 확정 후 연동합니다. 직접 RAG `/chat`의 기존 history 지원은 유지합니다.
 - 앱은 기관명 요약을 펼쳐 제목과 http(s) 링크를 표시합니다. 빈 항목·mock은 원본 위치를 아는 파서에서 제외하므로 객체의 원래 위치와 문자열의 명시 번호를 보존합니다. 폰의 ai-history는 질문·답변만 저장하므로 기존 대화 재열기 시 출처 복원은 지원하지 않습니다.
 - 기존 백엔드는 성공 결과를 ChatHistory JSON에 저장합니다. 통합 검사는 임시 SQLite와 가짜 Session을 사용하며, 실제 서비스 DB에 연결하지 않습니다. 실패·시간 초과 결과는 저장하지 않습니다. RAG는 자체 DB 저장을 하지 않습니다.
-- `dev_server.py`는 인증·운영 보안이 없는 로컬 개발 서버입니다. 운영 내부 접근 제어·배포·실제 Azure 검증은 별도입니다.
+- `dev_server.py`는 인증 없는 로컬 개발 서버입니다. 배포에는 아래 `production_server:create_app`만 사용합니다. 실제 Azure 배포 검증은 별도입니다.
 - main 시드에는 안개꽃을 포함한 12종이 있습니다. 실제 서비스 DB 반영 여부는 이 검사에서 확인하거나 변경하지 않습니다.
 
 ### 출처 선택과 짧은 답변
@@ -204,6 +204,41 @@ RAG 서버 기본 주소를 `CHAT_API_URL`로 지정하면 기존 백엔드 코�
 Azure v1 Chat Completions에는 `response_format=json_schema`와 strict 스키마를 보냅니다. 내부 응답은 `format`(`care_list` 또는 `text`)과 `items` 배열입니다. 관리 목록은 서버에서 비어 있지 않고 내부 개행·목록 기호가 없는 문자열 항목인지 검사한 뒤 `- `와 줄바꿈으로 결합합니다. 3~4개는 생성 목표이며, 유효한 항목의 개수만 벗어나면 형식·개수만 경고로 기록하고 모든 항목을 반환합니다. 일반 문장·근거 없음 안내는 text의 본문 1개를 그대로 사용합니다. 자유 문장을 추측해 나누지 않습니다. 결합 후 기존 인용 번호 검증·재번호·출처 선택을 적용하므로 외부 `answer: string` 계약은 유지됩니다.
 
 프로젝트 예시 모델 gpt-4.1-mini(2025-04-14)와 v1의 지원은 [Azure 공식 문서](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/structured-outputs?view=foundry-classic) 기준입니다. Azure에서 지원하지 않는 minItems/maxItems는 전송하지 않습니다. 서버는 빈 배열·빈 항목·잘못된 자료형을 거부하되 목록 개수만으로 실패시키지 않습니다. 실제 배포 모델의 지원 여부와 의미 분류는 실제 호출로 확인해야 합니다. 거절·길이 제한 종료·잘못된 JSON/항목 구조·API의 스키마 거부는 503 AI_UNAVAILABLE로 처리하며, 빈 성공·평문 대체·추가 GPT 재시도를 하지 않습니다. mock 모드는 기존 로컬 템플릿을 유지합니다. 표시 본문 400자는 생성 목표이며 조건을 삭제하거나 문자열을 잘라 강제하지 않습니다. 출력 토큰 제한과 전체 시간 예산도 유지합니다.
+
+## 배포용 진입점 (리뷰 4)
+
+이 작업은 아직 열린 PR #17의 `ai/fix-rag` 커밋에 의존합니다. 배포 자동화는 추가하지 않았으며 기존 main 백엔드 배포와 분리합니다.
+
+`production_server.py`는 `/api/chat`과 `/health`만 등록합니다. `/chat`, Swagger·ReDoc·OpenAPI 공개 경로가 없으며 `debug`·history 등 미지원 필드를 422로 거부합니다. 오류 응답은 입력·내부 오류 상세를 되돌리지 않습니다. 성공 응답은 공통 API 변환기로 내부 debug 필드를 제외합니다. 챗봇·날짜·인용 처리는 기존 `answer()`를 사용합니다.
+
+두 서버에 동일한 `RAG_SERVICE_API_KEY`를 비밀 설정으로 주입합니다. 메인 백엔드만 `X-RAG-API-Key` 헤더를 보내며 프런트·Expo 설정에는 넣지 않습니다. 누락·잘못된 키는 본문 처리 전에 401로 거부합니다. 충분히 긴 무작위 토큰을 사용하고 키 교체는 양쪽을 함께 조정합니다. 공유키는 앱 사용자 인증을 대체하지 않습니다. 기존 `current_user`·기록 소유권 확인을 유지합니다.
+
+배포 앱은 시작 시 `RAG_MODE=azure`, 공유키, Azure 필수 설정, 포함된 지식 문서를 확인하며 실패하면 시작하지 않습니다. 확인 단계와 `/health`는 외부 서비스를 호출하지 않으므로 health 성공이 Azure 연결·권한의 정상 동작을 보장하지 않습니다. 설정은 프로세스 환경변수에서만 읽고 `.env`를 자동 탐색하지 않습니다.
+
+필수 환경변수:
+
+- 공통 서버 간 비밀: `RAG_SERVICE_API_KEY`
+- RAG: `RAG_MODE=azure`, `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_API_KEY`, `AZURE_OPENAI_CHAT_DEPLOYMENT`, `AZURE_OPENAI_EMBEDDING_DEPLOYMENT`, `AZURE_SEARCH_ENDPOINT`, `AZURE_SEARCH_API_KEY`
+- 기존 인덱스에 맞는 값: `AZURE_SEARCH_INDEX`, `AZURE_OPENAI_EMBEDDING_DIMENSIONS` (기존 기본값도 확인)
+- main: `USE_MOCK=false`, `CHAT_API_URL=https://<rag-app-host>` (끝에 `/api/chat`을 붙이지 않음)
+- 시간 예산 기본값 유지: RAG `RAG_TIMEOUT_SECONDS=15`, `RAG_TOTAL_TIMEOUT_SECONDS=25`, main `CHAT_TIMEOUT_SECONDS=30`, 프런트 채팅 35초
+
+Search 런타임에는 쿼리 키를 사용하며 관리자 키는 주입할 필요가 없습니다. 기존 인덱스를 사용하고 시작 시 재색인하지 않습니다. 기록의 날짜·제목은 기존 main → `/api/chat` 경로로 전달합니다.
+
+Python 3.12에서 `ai/rag`를 작업 디렉터리로 하여 실행 의존성을 설치하고 다음 명령으로 시작합니다. 배포에서 `--reload`를 사용하지 않습니다.
+
+```sh
+python -m pip install -r requirements-runtime.txt
+python -m uvicorn production_server:create_app --factory --host 0.0.0.0 --port 8001 --workers 1 --no-access-log --no-server-header
+```
+
+로컬 인증 검증은 같은 factory를 `--host 127.0.0.1`로 실행합니다. Azure 모드·키 검사는 로컬에서도 적용됩니다. 비밀·실제 외부 호출 없이 검사하려면 아래 `integration_tests/test_production_server.py`의 가짜 Azure 설정·ASGI 검사를 사용합니다. 기존 개발 서버는 `dev_server:app`을 loopback에서 실행하며 mock와 키 없는 호출을 계속 지원합니다. main은 HTTP 주소를 loopback에만 허용하고 원격 연결은 HTTPS·공유키를 요구합니다. 기존 개발 서버로 연결할 때에는 공유키를 비워도 됩니다.
+
+Docker 산출물은 저장소 루트에서 `docker build -t bloomnote-rag:local ai/rag`로 만듭니다. `.dockerignore`의 허용 목록과 Dockerfile의 명시적 COPY로 배포 진입점·패키지 Python 파일·지식 Markdown·실행 의존성만 포함합니다. 실제 `.env`, 키 파일, 가상환경, 평가 결과, 테스트·캐시, 개발 서버는 제외합니다. 이미지의 프로세스는 비루트 사용자로 8001 포트에서 실행합니다. 이미지에 비밀을 넣거나 빌드 인자로 전달하지 않습니다.
+
+권장 후보는 팀의 기존 운영 방식과 맞는 **별도 Azure App Service Linux 앱의 컨테이너 배포**입니다. Docker CMD를 사용하고 컨테이너 대상 포트를 8001로 맞춥니다(기존 방식은 `WEBSITES_PORT=8001`, sidecar 방식은 대상 포트 설정). HTTPS Only·health 경로 `/health`·시작 시크릿 주입·백엔드의 접근 경로를 실제 배포에서 설정해야 합니다. 플랜 재사용 가능 여부·SKU·용량, 레지스트리, 외부/내부 접근 제한, 리전은 팀 승인 후 결정합니다. 기존 백엔드 배포 workflow를 대신 사용하거나 실행하지 않습니다. Container Apps도 대안이지만 scale-to-zero의 시작 지연은 30초 백엔드 제한과 함께 검토해야 합니다.
+
+예상 비용은 App Service 플랜 컴퓨팅(또는 기존 플랜 용량), 이미지 레지스트리·저장/전송, 로그 보관, 기존 Search 서비스, 임베딩·답변 모델 사용량입니다. 정확한 금액은 리전·SKU·사용량에 따라 확인해야 합니다. 컨테이너 빌드·Azure 기동·HTTPS·네트워크 제한·실제 모델 호환성은 로컬 ASGI 검사로 보장하지 않습니다.
 
 ## 문서 검사와 Azure 색인
 

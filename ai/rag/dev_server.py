@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 
 from bloomnote_rag import RagUnavailable, answer
 from bloomnote_rag.config import Settings
+from bloomnote_rag.http_errors import unavailable_response
 from bloomnote_rag.api import BackendChatRequest, BackendChatResponse, ReceivedDate, to_backend_response
 
 app = FastAPI(title="BloomNote RAG 테스트 서버",
@@ -67,10 +68,6 @@ def _chat_reply(body: ChatRequest, *, backend_format: bool = False):
                         history=[t.model_dump() for t in body.history], debug=body.debug)
         return to_backend_response(result) if backend_format else result
     except RagUnavailable as exc:
-        if exc.code == "TIMEOUT":
-            return JSONResponse(status_code=504, content={
-                "error_code": "AI_TIMEOUT", "message": "AI 응답 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요."})
-        return JSONResponse(status_code=503, content={
-            "error_code": "AI_UNAVAILABLE", "message": "AI 답변을 가져오지 못했어요. 잠시 후 다시 시도해 주세요."})
+        return unavailable_response(exc)
     except ValueError as exc:
         return JSONResponse(status_code=400, content={"error_code": "INVALID_REQUEST", "message": str(exc)})
