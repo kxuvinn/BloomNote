@@ -11,10 +11,10 @@ import { SectionHeader } from '@/components/section-header';
 import { ErrorBox, Loading } from '@/components/state-view';
 import { Button } from '@/components/ui/button';
 import { Pill } from '@/components/ui/chip';
-import { Icon } from '@/components/ui/icon';
 import { NavBar } from '@/components/ui/nav-bar';
 import { Screen } from '@/components/ui/screen';
 import { Text } from '@/components/ui/text';
+import { carePlan } from '@/lib/care-plan';
 import type { PhotoSrc } from '@/lib/examples';
 import { formatDateLong } from '@/lib/format';
 
@@ -83,9 +83,9 @@ type Props = {
 
 /**
  * 피그마 B-05 디지털 플라워 카드 화면 (QR 카드 · 아카이브에서 연 내 기록 · 시연용 카드)
- * 탭 없이 한 화면: 위 카드 + 이 꽃다발의 꽃 + 관리법
+ * 탭 없이 한 화면: 위 카드 + 이 꽃다발의 꽃 + 꽃 조합 맞춤 관리 일정(1~5일차)
  * - 기록 전 (QR을 막 찍음): "꽃다발이 도착했어요" + 기록 남기기 → 기록 입력 화면(C-01, cards/[token]/record)
- * - 기록 후: 카드에 사진 · 받은 이유 · 이름 · 날짜 · 선물한 사람, 그 아래 메모
+ * - 기록 후: 카드에 사진 · 받은 이유 · 이름 · 날짜 · 선물한 사람 · 메모
  *   오른쪽 위 ⋯(수정 · 삭제), 아래 "AI에게 물어보기"
  */
 export function FlowerCardScreen({ card, loading, error, reload, token, onDeleted }: Props) {
@@ -153,22 +153,20 @@ function CardBody({ card, onWrite }: { card: CardView; onWrite?: () => void }) {
     <ScrollView contentContainerClassName="gap-6 px-6 pb-7 pt-5">
       {/* 디지털 플라워 카드: 기록했으면 사진 · 받은 이유 · 이름 · 날짜 · 선물한 사람 */}
       {card.record ? (
-        <View className="gap-3">
-          <View className="items-center gap-2 rounded-card bg-primary-soft px-5 pb-7 pt-6">
-            <Pill label="디지털 플라워 카드" tone="primary-on-white" className="self-center" />
-            <PhotoPager photos={card.photos} />
-            {card.record.reason ? (
-              <Pill label={card.record.reason} tone="sage" className="mt-1 self-center" />
-            ) : null}
-            <Text className="text-center text-display font-bold text-ink">{card.title}</Text>
-            <Text className="text-center text-caption text-muted">
-              {[formatDateLong(card.date), card.sub].filter(Boolean).join(' · ')}
-            </Text>
-          </View>
+        <View className="items-center gap-2 rounded-card bg-primary-soft px-5 pb-7 pt-6">
+          <Pill label="디지털 플라워 카드" tone="primary-on-white" className="self-center" />
+          <PhotoPager photos={card.photos} />
+          {card.record.reason ? (
+            <Pill label={card.record.reason} tone="sage" className="mt-1 self-center" />
+          ) : null}
+          <Text className="text-center text-display font-bold text-ink">{card.title}</Text>
+          <Text className="text-center text-caption text-muted">
+            {[formatDateLong(card.date), card.sub].filter(Boolean).join(' · ')}
+          </Text>
+          {/* 메모도 내 기록이라 카드 안에 (아래 꽃 · 관리법과 구분) */}
           {card.record.memo ? (
-            <View className="gap-2 rounded-card bg-surface-alt px-5 py-4">
-              <Text className="text-label font-medium text-muted">메모</Text>
-              <Text className="text-body leading-6 text-ink">{card.record.memo}</Text>
+            <View className="mt-4 self-stretch border-t border-line px-1 pt-4">
+              <Text className="text-center text-body leading-6 text-ink">{card.record.memo}</Text>
             </View>
           ) : null}
         </View>
@@ -207,16 +205,27 @@ function CardBody({ card, onWrite }: { card: CardView; onWrite?: () => void }) {
         </View>
       </View>
 
-      {/* 관리법: 피그마의 작은 카드 3칸 모양으로, 꽃마다 한 칸 (서버 care_info) */}
+      {/* 관리법: 꽃 조합에 맞춘 1~5일차 일정 (lib/care-plan, AI 없이 꽃별 care_info 규칙) */}
       <View>
-        <SectionHeader title="이 꽃다발 관리법" right="꽃다발 구성 기준" />
-        <View className="flex-row flex-wrap gap-2.5">
-          {card.flowers.map((f) => (
-            <View key={f.flower_id} className="min-w-[30%] flex-1 gap-2 rounded-card bg-surface-alt p-3.5">
-              <Icon name="drop" size={18} />
-              <Text className="text-label font-medium text-ink">{f.name}</Text>
-              <Text className="text-caption text-muted">{f.care_info}</Text>
-            </View>
+        <SectionHeader title="이 꽃다발은 이렇게 관리해요" right="꽃 조합 맞춤" />
+        <View className="gap-3.5 rounded-card bg-surface-alt px-5 py-4">
+          {carePlan(card.flowers).map((d, i) => (
+            <Fragment key={d.day}>
+              {i > 0 && <Divider />}
+              <View className="flex-row gap-3">
+                <View className="w-14 gap-0.5">
+                  <Text className="text-label font-bold text-primary">{d.day}</Text>
+                  <Text className="text-caption text-muted">{d.title}</Text>
+                </View>
+                <View className="flex-1 gap-1">
+                  {d.tips.map((t) => (
+                    <Text key={t} className="text-label leading-5 text-ink">
+                      · {t}
+                    </Text>
+                  ))}
+                </View>
+              </View>
+            </Fragment>
           ))}
         </View>
       </View>
