@@ -32,7 +32,7 @@ export type Card = S['CardOut'];
 /** POST /bouquets/{id}/qr */
 export type QrIssue = S['QrOut'];
 
-/** POST /chat — sources: 지금은 "[1] 기관 · 제목 | URL" 문자열, 이후 { title, publisher, url } 객체. 필드가 빠져도 src/lib/chat-sources.ts가 처리 */
+/** POST /chat — 객체 출처 및 기존 문자열 호환. 누락 필드는 공통 파서가 방어한다. */
 export type ChatAnswer = Omit<S['ChatOut'], 'sources'> & { sources: ChatSource[] };
 export type ChatInput = S['ChatIn'];
 /** POST /vision/predict — predicted_flower_ids: 사진에 있다고 판단한 꽃 전부, predicted_flower_id: 1송이 (없으면 null) */

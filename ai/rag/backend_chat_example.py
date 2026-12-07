@@ -14,7 +14,7 @@ from bloomnote_rag.config import Settings
 def chat_example(message: str, flower_ids: list[str] | None = None,
                  *, received_date: date | str | None = None, bouquet_title: str | None = None,
                  settings: Settings | None = None) -> dict:
-    """현재 main과 동일한 최소 입력 → 문자열 출처 응답. 실제 호출 조건은 settings에 따름."""
+    """현재 main과 동일한 입력 → 객체 출처 응답. 실제 호출 조건은 settings에 따름."""
     body = BackendChatRequest(message=message, flower_ids=flower_ids or [],
                               received_date=received_date, bouquet_title=bouquet_title)
     return to_backend_response(answer(body.message, body.flower_ids, received_date=body.received_date,

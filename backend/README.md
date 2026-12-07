@@ -44,7 +44,12 @@ API 문서: http://localhost:8000/docs
 | `AZURE_STORAGE_CONTAINER` | 기본 `photos` |
 | `UPLOAD_DIR` | Blob 미사용 시 저장 폴더 |
 | `VISION_API_URL`, `CHAT_API_URL` | 1번·2번 팀원 API 주소 |
+| `RAG_SERVICE_API_KEY` | 배포용 RAG와 동일한 서버 간 공유키. `X-RAG-API-Key` 헤더 전용이며 프런트·Expo에 전달하지 않음 |
 | `CORS_ORIGINS` | 프론트 주소 |
+
+배포용 RAG 연결 예: main의 `USE_MOCK=false`, `CHAT_API_URL=https://<rag-app-host>`와 양쪽의 동일한 `RAG_SERVICE_API_KEY`를 환경 설정에 주입합니다. main이 `/api/chat`을 덧붙이므로 기본 주소만 지정합니다. HTTPS 연결에 키가 없으면 시작 시 실패하고, RAG 인증 실패는 앱에 기존 503 `AI_UNAVAILABLE`로 반환합니다. 내부 504와 30초 제한은 유지합니다. 키는 응답·URL에 포함하지 않습니다.
+
+로컬은 `CHAT_API_URL=http://127.0.0.1:8001`을 사용합니다. 개발용 `dev_server:app`은 키 없이, 배포용 `production_server:create_app --factory`는 공유키와 Azure 설정을 갖춰 실행합니다. 원격 HTTP는 허용하지 않습니다. RAG 실행·Docker 산출물·환경변수는 [RAG README](../ai/rag/README.md)의 배포용 진입점을 참고하세요.
 
 ## Azure 배포 (smu-team1)
 

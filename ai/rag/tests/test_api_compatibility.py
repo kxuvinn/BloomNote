@@ -19,7 +19,7 @@ def test_backend_conversion_preserves_source_order_urls_and_original_result():
     raw = result()
     before = deepcopy(raw)
     output = to_backend_response(raw)
-    assert output["sources"] == ["[1] 출처 A | https://example.org/a", "[2] 출처 B | https://example.org/b"]
+    assert output["sources"] == [{**s, "publisher": ""} for s in raw["sources"]]
     assert output["answer"] == raw["answer"]
     assert output["resolved_flower_ids"] == ["rose", "tulip"]
     assert "_debug" not in output and raw == before

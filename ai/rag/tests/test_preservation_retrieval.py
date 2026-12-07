@@ -43,7 +43,7 @@ def test_recorded_c6_hits_do_not_add_fresh_flower_care_to_generated_context(monk
     assert by_id["keep-as-memory-2"].text in seen["context"]
     _, expected = chat._number_sources(
         [by_id["keep-as-memory-2"], by_id["keep-as-memory-4"]])
-    assert result["sources"] == expected
+    assert result["sources"] == expected[:3]
 
 
 def test_irrelevant_hits_do_not_trigger_gpt_or_fresh_care_fallback(monkeypatch):

@@ -107,7 +107,7 @@ def test_backend_whole_exchange_timeout_cancels_and_returns_504(backend_app, mon
     monkeypatch.setattr(httpx, "AsyncClient", lambda **kwargs:
                         original(**kwargs, transport=httpx.MockTransport(lambda r: None)))
     monkeypatch.setattr(config, "USE_MOCK", False)
-    monkeypatch.setattr(config, "CHAT_API_URL", "http://rag.test")
+    monkeypatch.setattr(config, "CHAT_API_URL", "http://127.0.0.1:8001")
     monkeypatch.setattr(config, "CHAT_TIMEOUT_SECONDS", 0.05)
     with pytest.raises(ApiError) as caught:
         ai.chat("관리법", [])

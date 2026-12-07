@@ -122,7 +122,7 @@ def test_azure_flow_sends_context_and_returns_cited_sources(monkeypatch):
     assert "[99]" not in result["answer"]
     urls = [s["url"] for s in result["sources"]]
     assert len(urls) == len(set(urls))
-    assert len(urls) > 2  # 번호로 쓰지 않은 생성 문맥의 자료도 참고 목록에 남긴다.
+    assert len(urls) == 2  # 본문에 인용한 자료만 남긴다.
     # 튤립은 검색 결과에 없었으므로 튤립 절이 보충되어야 함
     assert "튤립 - " in seen["prompt"]
     trace = result["_debug"]["retrieval"]

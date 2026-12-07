@@ -7,6 +7,7 @@ import asyncio
 
 from .config import Settings
 from .budget import remaining
+from .answer_format import RESPONSE_FORMAT, render_answer
 
 SEARCH_API_VERSION = "2024-07-01"
 
@@ -88,19 +89,39 @@ def chat(messages: list[dict], settings: Settings, *, deployment: str | None = N
         f"{settings.openai_base}/chat/completions",
         {"api-key": settings.openai_api_key},
         {"model": deployment or settings.chat_deployment, "messages": messages,
-         "temperature": 0.2, "max_tokens": settings.max_answer_tokens},
+         "temperature": 0.2, "max_tokens": settings.max_answer_tokens,
+         "response_format": RESPONSE_FORMAT},
         settings.timeout_seconds, "GPT",
     )
+    usage = data.get("usage", {}) if isinstance(data, dict) else {}
     try:
         choice = data["choices"][0]
-        content = (choice["message"].get("content") or "").strip()
+        message = choice["message"]
+        if not isinstance(choice, dict) or not isinstance(message, dict):
+            raise TypeError
     except (KeyError, IndexError, TypeError):
         raise RagUnavailable("BAD_RESPONSE", "GPT 응답 형식이 예상과 달라요.",
-                             usage=data.get("usage")) from None
+                             usage=usage) from None
+    if choice.get("finish_reason") == "length":
+        raise RagUnavailable("INCOMPLETE_RESPONSE", "모델 응답이 완료되기 전에 길이 제한에 도달했어요.", usage=usage)
+    if message.get("refusal") or choice.get("finish_reason") == "content_filter":
+        raise RagUnavailable("MODEL_REFUSAL", "모델이 답변 생성을 거절했어요.", usage=usage)
+    if choice.get("finish_reason") != "stop":
+        raise RagUnavailable("BAD_RESPONSE", "모델 응답이 정상 완료되지 않았어요.", usage=usage)
+    content = message.get("content")
+    if not isinstance(content, str):
+        raise RagUnavailable("BAD_RESPONSE", "모델의 구조화 응답을 읽을 수 없어요.", usage=usage)
+    content = content.strip()
     if not content:
         raise RagUnavailable("EMPTY", "GPT가 빈 답변을 돌려줬어요.",
-                             usage=data.get("usage"), raw_answer=content)
-    return content, data.get("usage", {})
+                             usage=usage, raw_answer=content)
+    try:
+        rendered = render_answer(content)
+    except (ValueError, TypeError, RecursionError):
+        # No plain-text fallback or second GPT call: malformed structure is a failure.
+        raise RagUnavailable("STRUCTURED_OUTPUT_ERROR", "모델의 답변 구조를 검증하지 못했어요.",
+                             usage=usage) from None
+    return rendered, usage
 
 
 # ---------- Azure AI Search ----------

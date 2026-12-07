@@ -83,7 +83,7 @@ def test_validation_errors_preserve_usage_and_raw_answer(monkeypatch, azure_sett
 
 def test_empty_gpt_response_preserves_reported_usage(monkeypatch, azure_settings):
     monkeypatch.setattr(azure, "_post", lambda *args: {
-        "choices": [{"message": {"content": ""}}],
+        "choices": [{"finish_reason": "stop", "message": {"content": ""}}],
         "usage": {"prompt_tokens": 10, "completion_tokens": 2},
     })
     with pytest.raises(azure.RagUnavailable) as caught:

@@ -152,7 +152,7 @@ export function ChatView({ recordId, flowerId, bouquet, showBack, question, sess
           from: 'bot',
           text: res.answer,
           heading: context?.flowerNames ? `${context.flowerNames} 기준` : undefined,
-          sources: res.sources.filter((s) => s && s !== 'mock'),
+          sources: res.sources,
         },
       ]);
       // 마이페이지 "AI 질문 내역"에 남긴다 (답변을 받은 질문만)
