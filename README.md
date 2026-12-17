@@ -1,57 +1,60 @@
-# BloomNote 
+# 🌷 BloomNote
 
-QR코드와 AI를 활용한 디지털 플라워 카드 · 꽃 관리 앱
+**꽃다발에 붙은 QR 하나로 시작하는 디지털 플라워 카드 · 꽃 관리 앱**
 
-| 폴더 | 내용 | 담당 |
-| --- | --- | --- |
-| [`backend/`](backend/README.md) | FastAPI + Azure PostgreSQL. 배포 주소 · API는 [`backend/API.md`](backend/API.md) | 나이현 |
-| [`frontend/`](frontend/README.md) | React Native + Expo 앱 | 김수빈 · 김하영 |
-| [`ai/vision/`](ai/vision/README.md) | 꽃 10종 이미지 분류 (Custom Vision · ResNet50) | 김예나 |
-| [`ai/rag/`](ai/rag/README.md) | 꽃 문서 · RAG 챗봇 · 평가 | 오서진 |
-| `shared/openapi.json` | API 형식 파일. 백엔드 코드에서 자동 생성, **손으로 고치지 않기** | – |
+<br>
 
-기능 · 화면 · API 정리는 노션의 「기능 명세서」 · 「API 명세」, 디자인은 Figma 「BloomNote」.
+## 📌 소개
 
-## 처음 한 번
+꽃을 선물받으면 카드는 버려지고, 꽃은 며칠 만에 시들어 버립니다.
+BloomNote는 꽃집이 꽃다발에 QR을 붙여 주면, 받는 사람이 QR을 찍어 보낸 사람의 메시지 카드를 열어 보고, 꽃의 하루하루를 기록하고, AI에게 꽃 관리 방법을 물어볼 수 있는 앱입니다.
 
-```powershell
-git clone https://github.com/aneyna/flower.git
-cd flower
-```
+<br>
 
-- 앱 실행: [`frontend/README.md`](frontend/README.md) (`npm install` → `.env.example`을 `.env`로 복사 → `npx expo start`)
-- 백엔드 실행: [`backend/README.md`](backend/README.md)
+## ✨ 주요 기능
 
-## 작업 방법
+| 기능 | 설명 |
+| --- | --- |
+| QR 플라워 카드 | 꽃집이 꽃다발을 등록하면 QR이 발급되고, 받는 사람이 QR을 찍으면 메시지 카드가 열림 |
+| 꽃 인식 | 사진을 찍으면 꽃 10종 중 어떤 꽃인지 인식 |
+| 꽃 기록 · 아카이브 | 꽃 사진과 메모를 날짜별로 남기고 모아 보기 |
+| AI 꽃 관리 챗봇 | 꽃 관리 문서를 근거로 답하는 RAG 챗봇, 답변 출처 표시 |
+| 꽃 도감 | 꽃별 특징 · 꽃말 · 관리법 |
+| 꽃집 관리 | 꽃집 등록, 꽃다발 등록, QR 라벨 출력 |
 
-`main`은 시연용 통합본입니다. **`main`에 직접 push하지 않고** 기능 브랜치 → PR로 합칩니다.
+<br>
 
-```powershell
-git checkout main
-git pull
-git checkout -b fe/qr-gallery      # 앱 fe/ · 백엔드 be/ · AI ai/ · 문서 docs/
-# 작업 → 커밋
-git push -u origin fe/qr-gallery
-```
+## 🛠 기술 스택
 
-1. 깃허브에서 PR을 만들고 화면 ID나 기능 ID를 적습니다 (템플릿이 자동으로 뜸)
-2. 자동 검사(CI)가 통과하고, 담당 폴더 밖을 고쳤다면 그 담당자가 확인한 뒤 합칩니다
-3. 합친 브랜치는 지웁니다
+| 영역 | 기술 |
+| --- | --- |
+| 앱 | React Native · Expo (Expo Router) · TypeScript · NativeWind |
+| 백엔드 | FastAPI · Azure PostgreSQL · Azure Blob Storage · Azure App Service |
+| AI | Azure Custom Vision · ResNet50 · Azure OpenAI · Azure AI Search (RAG) |
 
-### API를 바꿀 때
+<br>
+
+## 📁 폴더 구조
 
 ```
-백엔드 app/schemas.py · 라우터 수정
-  → backend에서  python -m scripts.export_openapi   (shared/openapi.json 다시 생성)
-  → 같은 PR에 openapi.json 포함
-  → frontend에서 npm run gen:api   (src/api/schema.d.ts 다시 생성)
-  → 타입 오류가 나는 화면 수정
+BloomNote/
+├── frontend/   # React Native + Expo 앱
+├── backend/    # FastAPI 서버
+├── ai/
+│   ├── vision/ # 꽃 이미지 분류
+│   └── rag/    # 꽃 문서 · RAG 챗봇
+└── shared/     # OpenAPI 명세 (앱 타입 자동 생성)
 ```
 
-`openapi.json`이 코드와 다르거나 앱 타입이 맞지 않으면 CI가 실패합니다.
+<br>
 
-## 약속
+## ▶️ 실행
 
-- `.env`, API 키, DB 비밀번호는 커밋하지 않습니다 (`.env.example`만). 노션에도 적지 않습니다
-- 로그인은 없습니다. 사용자 구분은 `X-User-Id` 헤더이고, 시연 때는 앱 `.env`의 `EXPO_PUBLIC_DEMO_USER_ID`로 모든 폰이 같은 사용자가 됩니다
-- AI는 개발 중 mock 응답(`USE_MOCK=true`)이고, 실제 연동은 통합 테스트 · 리허설 때만 켭니다
+```bash
+cd frontend
+npm install
+cp .env.example .env
+npx expo start
+```
+
+백엔드 실행 방법은 [`backend/README.md`](backend/README.md)를 참고하세요.
